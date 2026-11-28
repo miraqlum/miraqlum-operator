@@ -1,0 +1,6 @@
+MiraQlum Operator
+Author: Márkus Péter / MiraQlum (as in the existing canonical source).
+License: GPL-2.0-or-later; see LICENSE.txt.
+Runtime PHP, JavaScript and CSS are provided as readable source. No external executable library or CDN is bundled.
+The bundled MiraQlum PNG symbols are owner-supplied project branding carried forward from the canonical Connector. WordPress.org listing icons are distributed separately, not in this plugin ZIP.
+WordPress and its Dashicons, and optional providers such as Elementor, are not bundled here. Third-party product names describe interoperability and do not imply endorsement.

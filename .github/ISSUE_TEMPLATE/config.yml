@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private account and site support
+    url: https://operator.miraqlum.com/legal-compliance/
+    about: Contact support@operator.miraqlum.com. Do not post private data in issues.
+  - name: Security reporting
+    url: https://github.com/miraqlum/miraqlum-operator/security/policy
+    about: Report vulnerabilities privately using the security policy.
