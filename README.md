@@ -7,7 +7,7 @@
 
 Connect WordPress to ChatGPT and Claude through MCP. Ask for supported website work, then see verified results.
 
-[**Download the WordPress plugin**](https://github.com/miraqlum/miraqlum-operator/releases/latest/download/miraqlum-operator-1.3.22.zip) · [Getting started](docs/getting-started.md) · [Official website](https://operator.miraqlum.com/)
+[**Download the WordPress plugin**](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip) · [Getting started](docs/getting-started.md) · [Official website](https://operator.miraqlum.com/)
 
 ![Connector release](https://img.shields.io/badge/Connector-1.3.22-blue) ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
 </div>
