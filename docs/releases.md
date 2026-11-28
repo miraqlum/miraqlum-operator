@@ -22,4 +22,6 @@ The manifest records the hash of each of the 26 shipped files. The original rele
 
 Rebuilding the same files with another ZIP tool can change archive bytes and compression metadata. Content equivalence is distinct from the original archive checksum; never claim byte-reproducibility without checking it. The initial release asset is the untouched original ZIP.
 
+For an exact checkout of the initial tag on Windows, disable automatic line-ending conversion: `git -c core.autocrlf=false clone --branch v1.3.22 https://github.com/miraqlum/miraqlum-operator.git`. The initial tag predates the repository-level line-ending rule. Current main uses `.gitattributes` to preserve Connector bytes. A manifest failure after a CRLF-converting checkout is not proof that the release asset changed; use a byte-preserving checkout and verify again.
+
 No automated publishing service or new production infrastructure is required. A code rollback must account for WordPress/provider database changes; downloading an old ZIP does not reverse those changes.
