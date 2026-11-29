@@ -9,14 +9,14 @@
 Connect WordPress to ChatGPT or Claude through the **Model Context Protocol (MCP)**.  
 Ask for real website work, keep control of permissions, and check the result.
 
-[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.22-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip)
+[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.23-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip)
 
-[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/)
+[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/)
 
 [![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
 [![Free plan](https://img.shields.io/badge/Start-Free-238636)](https://operator.miraqlum.com/plans/)
-[![Release](https://img.shields.io/badge/Release-v1.3.22-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.22)
+[![Release](https://img.shields.io/badge/Release-v1.3.23-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.23)
 [![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 
 [Official MCP Registry — public server record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest) · [mcptry — independent availability status](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
@@ -54,7 +54,7 @@ Capabilities depend on your WordPress installation, native provider interfaces, 
 
 ## Get started
 
-1. **[Download MiraQlum Operator 1.3.22](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
+1. **[Download MiraQlum Operator 1.3.23](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
 2. In WordPress, open **Plugins → Add New → Upload Plugin**. Install and activate.
 3. In **MiraQlum → Connection**, choose the local permissions and link your MiraQlum account using Google.
 4. Follow **MiraQlum → Setup Guide**, or [install the Claude Community connector](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC). Use a compatible AI client.
@@ -63,6 +63,14 @@ Capabilities depend on your WordPress installation, native provider interfaces, 
 **Requirements:** WordPress 6.5+, PHP 8.0+, HTTPS, a WordPress administrator and a MiraQlum account. Start with the [Free plan](https://operator.miraqlum.com/plans/); hosted-service and AI-client terms apply separately.
 
 Already using the same public Connector? See [update and migration guidance](docs/getting-started.md#existing-and-legacy-installations).
+
+## What is new in 1.3.23
+
+- Clearer documentation of the required hosted service, local permissions, data exchange and native installed-software updates.
+- Existing service-portal script embeds are preserved only for the same content target, field and prior occurrence count. This does not grant new script-insertion permission.
+- Compatible same-channel updates retain the existing connection and local permissions.
+
+The WordPress.org 1.3.23 submission passed automated checks and is awaiting manual review. This is not WordPress.org approval or Directory availability. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 
 ## Built for real work
 
@@ -101,11 +109,11 @@ WordPress-side authorization is locally granted and revocable. A Connector-speci
 | [Distribution & updates](docs/distribution.md) | Independent distribution and future update channel |
 | [AI-readable product facts](llms.txt) | Current canonical product and setup links |
 
-The latest official MCP Registry metadata and public WordPress Connector release both use version 1.3.22. Earlier Registry versions are historical metadata records. Claude is listed in the Community directory, not Anthropic Verified.
+The official MCP Registry record describes the same hosted MCP endpoint; its version history is separate from the running service version. Earlier Registry entries and Connector releases remain available as history. Claude is listed in the Community directory, not Anthropic Verified.
 
 ## Releases and licensing
 
-[**Release v1.3.22**](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.22) includes the original installable ZIP, SHA-256 checksum and source manifest. The hosted service is separate from the public Connector.
+[**Release v1.3.23**](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.23) includes the original installable ZIP, SHA-256 checksum and source manifest. The hosted service is separate from the public Connector.
 
 [Changelog](CHANGELOG.md) · [GPL-2.0-or-later license](LICENSE.txt) · [Notices](connector/miraqlum-operator/NOTICE.txt)
 

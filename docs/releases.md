@@ -1,6 +1,18 @@
 # Release process
 
-## Release 1.3.22
+## Current release 1.3.23
+
+Install [miraqlum-operator-1.3.23.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip), the named plugin asset, not GitHub's automatic Source code archive. The original package is 108,315 bytes and contains 26 files.
+
+SHA-256:
+
+`cdc71743a0bca1aaffcfd2e0d949c6469082a5bb18cfa6a73aa81511c0187201`
+
+Tag [v1.3.23](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.23) identifies the matching public source. The release manifest records every shipped file; the uploaded ZIP retains its original bytes. This is the same public package submitted for WordPress.org review, with automated checks passed and manual review pending. GitHub availability is independent of WordPress.org approval.
+
+The release clarifies service/data/maintenance disclosures and corrects existing service-portal embed preservation. It introduces no new delegated permission or automatic updater. See the [changelog](../CHANGELOG.md).
+
+## Historical release 1.3.22
 
 Tag `v1.3.22` identifies the public source imported from the frozen release. Install **miraqlum-operator-1.3.22.zip**, not the automatic Source code archive.
 
@@ -8,7 +20,7 @@ Original ZIP SHA-256:
 
 `ed0d1883f41c6dfcd04918119a365ba7f5b7d12d8e6d8866e837dc31ec81d3f8`
 
-The manifest records the hash of each of the 26 shipped files. The original release ZIP predates this repository; its source provenance is Connector commit `ef7027dae30835934d492dd989d4b0e686b9a3f8`. This is provenance, not a claim that the private development repository or its history is published.
+The original release ZIP predates this repository. Its 26-file manifest and public source are preserved at [v1.3.22](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.22). The new release does not move that tag or replace its assets.
 
 ## Maintainer checklist
 

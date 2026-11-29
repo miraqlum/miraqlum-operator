@@ -1,10 +1,24 @@
 {
-  "version": "1.3.22",
-  "tag": "v1.3.22",
-  "artifact": "miraqlum-operator-1.3.22.zip",
-  "artifact_sha256": "ed0d1883f41c6dfcd04918119a365ba7f5b7d12d8e6d8866e837dc31ec81d3f8",
-  "source_provenance": "ef7027dae30835934d492dd989d4b0e686b9a3f8",
+  "version": "1.3.23",
+  "tag": "v1.3.23",
+  "artifact": "miraqlum-operator-1.3.23.zip",
+  "artifact_bytes": 108315,
+  "artifact_sha256": "cdc71743a0bca1aaffcfd2e0d949c6469082a5bb18cfa6a73aa81511c0187201",
+  "source_repository": "https://github.com/miraqlum/miraqlum-operator",
+  "source_ref": "v1.3.23",
+  "source_directory": "connector/miraqlum-operator",
+  "license": "GPL-2.0-or-later",
   "files": [
+    {
+      "path": "miraqlum-operator/LICENSE.txt",
+      "bytes": 18072,
+      "sha256": "b90ed8150a6d371c84b7dbaa680cd0e9893ef7c2558765e1e00930513efcfe3b"
+    },
+    {
+      "path": "miraqlum-operator/NOTICE.txt",
+      "bytes": 620,
+      "sha256": "30dbeedf1fd40776eebb119e835951139983219c2508331dee97d4c0c333342a"
+    },
     {
       "path": "miraqlum-operator/admin/authority-ui.php",
       "bytes": 7304,
@@ -38,7 +52,7 @@
     {
       "path": "miraqlum-operator/channel-profile.php",
       "bytes": 417,
-      "sha256": "cb4e85f8b12c3dd91483452cfd5371a238d2b3e15c55b5eafc702f924e80f5b2"
+      "sha256": "c1b6bb1d85bf819afc4561c93a704c6671df73299c76e2d12934491aa9d63fd4"
     },
     {
       "path": "miraqlum-operator/includes/authority-contracts.php",
@@ -87,8 +101,8 @@
     },
     {
       "path": "miraqlum-operator/includes/class-portal-integrity.php",
-      "bytes": 4958,
-      "sha256": "561e3a8e783cea5c1ff13c26017ebff8892a3e1ba6a3eca00fcea8be31847485"
+      "bytes": 6623,
+      "sha256": "03cd990352e0c7870446b1b3aae990664c4597af20eb0526f1003ed394c2ae72"
     },
     {
       "path": "miraqlum-operator/includes/class-rest.php",
@@ -97,8 +111,8 @@
     },
     {
       "path": "miraqlum-operator/includes/class-site-authority.php",
-      "bytes": 95064,
-      "sha256": "0e1f95c9865c2ac2489aec8cf63775f31167f54757bc2c9d18fc45717f1f942d"
+      "bytes": 96027,
+      "sha256": "ef25752c476b4013dc0937f068b11a2a3a0b3d4fb237c11e5c10ba2b5b788d68"
     },
     {
       "path": "miraqlum-operator/includes/class-sitewide-layout.php",
@@ -111,24 +125,14 @@
       "sha256": "7e12415192e365fbd8abe1c62e739f5ce68d5319044f7632821e7eefab85a484"
     },
     {
-      "path": "miraqlum-operator/LICENSE.txt",
-      "bytes": 18072,
-      "sha256": "b90ed8150a6d371c84b7dbaa680cd0e9893ef7c2558765e1e00930513efcfe3b"
-    },
-    {
       "path": "miraqlum-operator/miraqlum-operator.php",
       "bytes": 3203,
-      "sha256": "df4c87d679d4745042c63e8e0bcc6d14bf28cacd078c05987a54dbc7ebcb2b42"
-    },
-    {
-      "path": "miraqlum-operator/NOTICE.txt",
-      "bytes": 620,
-      "sha256": "30dbeedf1fd40776eebb119e835951139983219c2508331dee97d4c0c333342a"
+      "sha256": "db86622dcd9c09da894e278720eda77151f30f5de88e1b67f21ce42a14037849"
     },
     {
       "path": "miraqlum-operator/readme.txt",
-      "bytes": 10695,
-      "sha256": "715f06ed42b50b71de6139b8c1e09589892d950447944b1f02cfa673ade7ae45"
+      "bytes": 15834,
+      "sha256": "b7224819158ded8c4167ccb85b59d7937682f77e958047f8b972360e7e4833f3"
     },
     {
       "path": "miraqlum-operator/uninstall.php",

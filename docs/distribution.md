@@ -2,9 +2,9 @@
 
 ## Current distribution
 
-GitHub Releases hosts the named public Connector ZIP. The website can link directly to the release asset or release page. Installation and compatible updates are manual WordPress ZIP uploads. The 1.3.22 plugin has no GitHub updater, no new Update URI and no changed runtime behavior.
+GitHub Releases hosts the named public Connector ZIP. The website can link directly to the release asset or release page. Installation and compatible updates are manual WordPress ZIP uploads. The current 1.3.23 public plugin has no GitHub updater or independent Update URI.
 
-The same frozen 1.3.22 bytes are publicly available here; no review-only variant, hidden feature or alternate execution path is introduced. The existing WordPress.org review is independent of this distribution. No directory approval is claimed.
+The named 1.3.23 release asset preserves the exact public ZIP submitted for WordPress.org review. No review-only variant, hidden feature or alternate execution path is introduced. Automated submission checks passed; manual review is pending. No Directory approval or availability is claimed. The earlier v1.3.22 tag and assets remain unchanged.
 
 ## Smallest future self-distributed update model — proposal, not implemented
 

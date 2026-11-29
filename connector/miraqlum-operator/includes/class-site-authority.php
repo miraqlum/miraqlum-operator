@@ -17,6 +17,7 @@ final class Site_Authority {
     private ?array $completed_plugin_update = null;
     private array $css_text = array();
     private array $plain_url_literals = array();
+    private array $portal_baselines = array();
     private bool $observing_url_metadata = false;
     private array $native_content_ids = array();
     private int $native_content_creates = 0;
@@ -192,6 +193,7 @@ final class Site_Authority {
     private function execute( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
         $this->css_text = array();
         $this->plain_url_literals = array();
+        $this->portal_baselines = array();
         $this->observing_url_metadata = false;
         // Recheck authentication when called internally too, never assume a dispatcher did it.
         $authenticated = $this->authenticate( $request );
@@ -333,6 +335,7 @@ final class Site_Authority {
             $this->executing = false;
             $this->css_text = array();
             $this->plain_url_literals = array();
+            $this->portal_baselines = array();
             $this->observing_url_metadata = false;
             self::$remote_depth--;
             $this->admitted = array();
@@ -1031,6 +1034,20 @@ final class Site_Authority {
     }
 
 
+    /** Request-local pre-write baseline, keyed by the actual target and individual field. */
+    private function portal_baseline( array $data, array $postarr, string $field, bool $update ): string {
+        $id = 'revision' === ( $data['post_type'] ?? '' ) ? (int) ( $data['post_parent'] ?? 0 ) : ( $update ? (int) ( $postarr['ID'] ?? 0 ) : 0 );
+        if ( $id <= 0 ) { return ''; }
+        if ( ! isset( $this->portal_baselines[ $id ] ) ) {
+            $post = get_post( $id );
+            $this->portal_baselines[ $id ] = array(
+                'post_content' => $post ? $post->post_content : '',
+                'post_excerpt' => $post ? $post->post_excerpt : '',
+            );
+        }
+        return $this->portal_baselines[ $id ][ $field ] ?? '';
+    }
+
     public function protect_post( array $data, array $postarr, array $unsanitized, bool $update ): array {
         if ( ! $this->executing ) { return $data; }
         $this->assert_bound_actor();
@@ -1046,7 +1063,7 @@ final class Site_Authority {
         if ( ! $this->safe_input( wp_unslash( array_intersect_key( $data, array_flip( array( 'post_content', 'post_excerpt', 'post_title' ) ) ) ) ) ) { throw $this->violation( 'authority_post_content_forbidden' ); }
         foreach ( array( 'post_content', 'post_excerpt' ) as $field ) {
             if ( isset( $data[ $field ] ) ) {
-                $restored = $this->presentation_html( Portal_Integrity::restore( wp_unslash( $data[ $field ] ) ), true );
+                $restored = $this->presentation_html( Portal_Integrity::restore( wp_unslash( $data[ $field ] ), $this->portal_baseline( $data, $postarr, $field, $update ) ), true );
                 if ( false === $restored ) { throw $this->violation( 'authority_post_content_forbidden' ); }
                 $data[ $field ] = wp_slash( $restored );
             }

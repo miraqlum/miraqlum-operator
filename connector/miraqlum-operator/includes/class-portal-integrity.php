@@ -18,8 +18,33 @@ final class Portal_Integrity {
         $fragments = self::fragments();
         return str_replace( array_keys( $fragments ), array_values( $fragments ), $html );
     }
-    public static function restore( string $html ): string {
+    /** Count only actual, empty, exactly pinned SCRIPT elements in trusted stored HTML. */
+    private static function existing_fragments( string $baseline ): array {
+        $counts = array_fill_keys( array_values( self::fragments() ), 0 );
+        $processor = new \WP_HTML_Tag_Processor( $baseline );
+        if ( ! method_exists( $processor, 'get_modifiable_text' ) ) { return $counts; }
+        while ( $processor->next_tag( 'SCRIPT' ) ) {
+            if ( '' !== $processor->get_modifiable_text() ) { continue; }
+            foreach ( self::fragments() as $tag => $marker ) {
+                $expected = new \WP_HTML_Tag_Processor( $tag );
+                $expected->next_tag( 'SCRIPT' );
+                $names = $processor->get_attribute_names_with_prefix( '' ) ?? array();
+                $expected_names = $expected->get_attribute_names_with_prefix( '' ) ?? array();
+                sort( $names ); sort( $expected_names );
+                if ( $names !== $expected_names ) { continue; }
+                foreach ( $names as $name ) {
+                    if ( $processor->get_attribute( $name ) !== $expected->get_attribute( $name ) ) { continue 2; }
+                }
+                ++$counts[ $marker ];
+            }
+        }
+        return $counts;
+    }
+    public static function restore( string $html, string $baseline ): string {
         $fragments = self::fragments();
+        $remaining = self::existing_fragments( $baseline );
+        // Both an incoming exact tag and a marker must consume the same stored-field provenance.
+        $html = self::placeholders( $html );
         $processor = new \WP_HTML_Tag_Processor( $html );
         if ( ! method_exists( $processor, 'set_modifiable_text' ) ) {
             if ( str_contains( $html, '<!--mqsa-pinned-' ) ) { throw new \RuntimeException( 'authority_portal_preservation_unavailable' ); }
@@ -30,6 +55,8 @@ final class Portal_Integrity {
             if ( '#comment' !== $processor->get_token_type() ) { continue; }
             foreach ( $fragments as $tag => $marker ) {
                 if ( substr( $marker, 4, -3 ) !== $processor->get_modifiable_text() ) { continue; }
+                if ( empty( $remaining[ $marker ] ) ) { throw new \RuntimeException( 'authority_portal_introduction_forbidden' ); }
+                --$remaining[ $marker ];
                 // Replace only parser-confirmed comment nodes, never attribute text.
                 $nonce = 'mqsa-approved-' . wp_generate_uuid4();
                 $processor->set_modifiable_text( $nonce );

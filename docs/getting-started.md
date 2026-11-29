@@ -2,7 +2,7 @@
 
 ## Install
 
-Use the named **miraqlum-operator-1.3.22.zip** asset in [Releases](https://github.com/miraqlum/miraqlum-operator/releases). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
+Use the named **miraqlum-operator-1.3.23.zip** asset in [Releases](https://github.com/miraqlum/miraqlum-operator/releases). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
 
 Requirements: WordPress 6.5+, PHP 8.0+, an HTTPS website, a WordPress administrator and a MiraQlum account. The hosted service is required. AI-client features and subscriptions are separate.
 
