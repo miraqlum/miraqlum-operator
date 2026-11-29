@@ -1,55 +1,48 @@
-name: Verify public MCP Registry and discovery links
+name: Publish MCP Registry metadata 1.3.23
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/publish-mcp-registry.yml', 'server.json']
+    paths: ['.github/workflows/publish-mcp-registry.yml']
   workflow_dispatch:
 permissions: {}
 jobs:
-  verify:
+  publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Public registry and website readback
+      - name: Validate pinned metadata and check duplicate
         run: |
-          python - <<'PY'
-          import urllib.request, json, re, concurrent.futures
-          from html.parser import HTMLParser
-          from xml.etree import ElementTree
-          base='https://operator.miraqlum.com'
-          ua='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-          claude='https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC'
-          chat_icon='https://chatgpt.com/cdn/assets/favicon-180x180.9e0103ce69.png'
-          claude_icon='https://claude.ai/favicon.ico'
-          def get(url):
-              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':ua,'Accept':'*/*','Accept-Language':'en-US,en;q=0.9'}),timeout=20) as r:
-                  return r.status,r.url,r.headers.get('Content-Type'),r.read(4000000)
-          class P(HTMLParser):
-              def __init__(self):super().__init__();self.links=[];self.images=[];self.meta={};self.lang=None;self.cards=0
-              def handle_starttag(self,t,attrs):
-                  a=dict(attrs)
-                  if t=='html':self.lang=a.get('lang')
-                  if t in ('a','link'):self.links.append(a)
-                  if t=='img':self.images.append(a.get('src'))
-                  if t=='meta':self.meta[a.get('name','').lower()]=a.get('content')
-                  if t=='div' and 'mq-client-card' in a.get('class','').split():self.cards+=1
-          status,_,_,data=get('https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest')
-          j=json.loads(data);s=j['server'];m=j['_meta']['io.modelcontextprotocol.registry/official']
-          print(json.dumps({'registry':s['name'],'version':s['version'],'status':m['status'],'latest':m['isLatest']}))
-          assert status==200 and s['name']=='io.github.miraqlum/miraqlum-operator' and s['version']=='1.3.22' and m['isLatest'] and m['status']=='active'
-          def inspect(p):
-              status,url,typ,data=get(base+p);html=data.decode('utf8','replace');q=P();q.feed(html)
-              links=[a.get('href') for a in q.links];canonical=[a.get('href') for a in q.links if a.get('rel')=='canonical']
-              o={'page':p,'status':status,'cards':q.cards,'claude_direct':claude in links,'chatgpt_guide':base+('/how-it-works/' if p=='/' else '/hogyan-mukodik/') in links,'claude_icon':claude_icon in q.images,'chatgpt_icon':chat_icon in q.images,'canonical':canonical,'lang':q.lang,'hreflang':[{'href':a.get('href'),'lang':a.get('hreflang')} for a in q.links if a.get('hreflang')],'robots':q.meta.get('robots'),'software_schema':'SoftwareApplication' in html,'organization':'"Organization"' in html}
-              print(json.dumps(o));return o
-          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-              pages=list(ex.map(inspect,['/','/hu/','/sample-page/']))
-          for o in pages[:2]:assert o['status']==200 and o['cards']==2 and o['claude_direct'] and o['chatgpt_guide'] and o['claude_icon'] and o['chatgpt_icon']
-          assert 'noindex' in (pages[2]['robots'] or '').lower()
-          for icon in [claude_icon,chat_icon]:
-              status,url,typ,data=get(icon);print(json.dumps({'icon':icon,'status':status,'type':typ,'bytes':len(data)}));assert status==200 and typ.startswith('image/')
-          status,_,typ,data=get(base+'/page-sitemap.xml')
-          urls=[e.text for e in ElementTree.fromstring(data).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-          print(json.dumps({'sitemap_status':status,'en_home':base+'/' in urls,'hu_home':base+'/hu/' in urls,'sample_page_present':base+'/sample-page/' in urls}))
-          assert status==200 and base+'/sample-page/' not in urls
-          PY
+          set -euo pipefail
+          curl -fsSL 'https://raw.githubusercontent.com/miraqlum/miraqlum-operator/0daadd959c3f62a25c26ed655cdac54fe6635c8f/server.json' -o server.json
+          jq -e '.name=="io.github.miraqlum/miraqlum-operator" and .version=="1.3.23" and .remotes==[{"type":"streamable-http","url":"https://mcp.miraqlum-operator.com/mcp"}] and .repository.url=="https://github.com/miraqlum/miraqlum-operator" and (.icons|length)==1' server.json
+          http=$(curl -sS -o existing.json -w '%{http_code}' 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/1.3.23')
+          if [ "$http" = 200 ]; then
+            jq -e --slurpfile expected server.json '.server == $expected[0]' existing.json
+            echo 'already=true' >> "$GITHUB_ENV"
+          elif [ "$http" != 404 ]; then exit 1; fi
+      - name: Publish exact metadata only
+        if: env.already != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz' -o publisher.tar.gz
+          echo '6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          trap './mcp-publisher logout' EXIT
+          ./mcp-publisher publish server.json
+      - name: Verify latest public record
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            if curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest' -o published.json && jq -e '.server.version=="1.3.23" and .server.name=="io.github.miraqlum/miraqlum-operator" and .server.remotes[0].url=="https://mcp.miraqlum-operator.com/mcp" and ._meta["io.modelcontextprotocol.registry/official"].isLatest==true and ._meta["io.modelcontextprotocol.registry/official"].status=="active"' published.json; then
+              cat published.json
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
