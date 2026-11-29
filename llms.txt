@@ -7,7 +7,8 @@ Current public Connector: 1.3.22, independently distributed through GitHub.
 - Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.22
 - Setup: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/getting-started.md
 - Security: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/security-architecture.md
-- Roadmap: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/roadmap.md
+- Public product roadmap: https://operator.miraqlum.com/roadmap/
+- Hungarian product roadmap: https://operator.miraqlum.com/fejlodesi-terkep/
 - Plans and current prices: https://operator.miraqlum.com/plans/
 - MCP endpoint: https://mcp.miraqlum-operator.com/mcp
 - Claude Community connector: https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC?via=directory

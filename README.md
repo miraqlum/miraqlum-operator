@@ -29,7 +29,7 @@ Describe the work you want done. Keep control of permissions. Get verified resul
 | :--- | :--- |
 | 🚀 [Install & connect](docs/getting-started.md) | 🧩 [Supported capabilities](#from-a-request-to-checked-wordpress-work) |
 | 📦 [Verified releases](https://github.com/miraqlum/miraqlum-operator/releases) | 🛡️ [Security architecture](docs/security-architecture.md) |
-| 🗺️ [Development roadmap](docs/roadmap.md) | 💬 [Support & community](SUPPORT.md) |
+| 🗺️ [Development roadmap](https://operator.miraqlum.com/roadmap/) | 💬 [Support & community](SUPPORT.md) |
 | 🤖 [AI-readable product facts](llms.txt) | 🔍 [Open Connector source](connector/miraqlum-operator/) |
 
 > **Available now:** independent GitHub distribution of the original 1.3.22 Connector. Free service access is subject to the current plan; an eligible AI client and MiraQlum account are required. No WordPress.org approval or automatic GitHub updater is claimed.
@@ -107,7 +107,7 @@ Installation is currently a manual ZIP upload. **No GitHub auto-updater has been
 
 ## Development roadmap
 
-Keep the Connector thin, preserve native WordPress capabilities and local authority, improve clarity from task planning to verified results, and maintain transparent releases. [Roadmap and non-promises](docs/roadmap.md).
+Keep the Connector thin, preserve native WordPress capabilities and local authority, improve clarity from task planning to verified results, and maintain transparent releases. [Public product roadmap](https://operator.miraqlum.com/roadmap/) · [Magyar fejlődési térkép](https://operator.miraqlum.com/fejlodesi-terkep/).
 
 ## Support and community
 
