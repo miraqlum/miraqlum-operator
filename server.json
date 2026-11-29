@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.miraqlum/miraqlum-operator",
   "title": "MiraQlum Operator",
-  "description": "AI-assisted WordPress management. Public repo: GPL Connector; hosted MCP service is separate.",
-  "version": "1.0.1",
+  "description": "AI WordPress management with ChatGPT and Claude via MCP. GPL WordPress Connector; hosted service.",
+  "version": "1.3.22",
   "websiteUrl": "https://operator.miraqlum.com/",
   "remotes": [
     {
