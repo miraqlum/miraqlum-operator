@@ -1,16 +1,59 @@
 <div align="center">
-<img src="connector/miraqlum-operator/assets/miraqlum-symbol.png" alt="MiraQlum" width="88">
+  <img src="connector/miraqlum-operator/assets/miraqlum-symbol.png" width="96" alt="MiraQlum logo">
 
 # MiraQlum Operator
 
-**Your AI can work on your WordPress site. You stay in control.**
+### Your AI can work on your WordPress site.
 
-Connect WordPress to ChatGPT and Claude through MCP. Ask for supported website work, then see verified results.
+Connect WordPress to ChatGPT or Claude through the **Model Context Protocol (MCP)**.  
+Describe the work you want done. Keep control of permissions. Get verified results.
 
-[**Download the WordPress plugin**](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip) · [Getting started](docs/getting-started.md) · [Official website](https://operator.miraqlum.com/)
+[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-1.3.22-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip)
 
-![Connector release](https://img.shields.io/badge/Connector-1.3.22-blue) ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
+[Download the installable ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip) · [Installation guide](docs/getting-started.md)
+
+[![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
+[![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/)
+[![Free plan](https://img.shields.io/badge/Start-Free-238636)](https://operator.miraqlum.com/plans/)
+[![Release](https://img.shields.io/badge/Release-v1.3.22-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.22)
+
+[Official website](https://operator.miraqlum.com/) · [Claude connector](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC?via=directory) · [Plans](https://operator.miraqlum.com/plans/)
+
+**Install → Connect → Ask → Verify**
+
 </div>
+
+---
+
+| Start here | Explore |
+| :--- | :--- |
+| 🚀 [Install & connect](docs/getting-started.md) | 🧩 [Supported capabilities](#from-a-request-to-checked-wordpress-work) |
+| 📦 [Verified releases](https://github.com/miraqlum/miraqlum-operator/releases) | 🛡️ [Security architecture](docs/security-architecture.md) |
+| 🗺️ [Development roadmap](docs/roadmap.md) | 💬 [Support & community](SUPPORT.md) |
+| 🤖 [AI-readable product facts](llms.txt) | 🔍 [Open Connector source](connector/miraqlum-operator/) |
+
+> **Available now:** independent GitHub distribution of the original 1.3.22 Connector. Free service access is subject to the current plan; an eligible AI client and MiraQlum account are required. No WordPress.org approval or automatic GitHub updater is claimed.
+
+## Try real WordPress work
+
+| Ask your AI | What MiraQlum can verify |
+| --- | --- |
+| “List my pages and inspect site health. Don't change anything.” | Authorized site information and supported diagnostics |
+| “Create a draft with an image and update supported SEO fields.” | Native WordPress content, media and supported SEO results |
+| “Edit this Elementor heading and keep the existing design.” | Supported native editable elements and saved result |
+| “Check eligible installed plugin updates.” | Installed inventory and supported maintenance offers |
+
+Availability is discovered from each connected website. A task outside the current capability or local grant is reported as such.
+
+## Evidence from actual use
+
+| Demonstrated workflow | Observed result |
+| --- | --- |
+| Gutenberg development map | A previously accepted edit completed and was recovered after the AI conversation ended |
+| Native Elementor development map | 75 element-setting operations in 3 verified jobs; 157 milestones and 30 explanatory topics preserved |
+| ChatGPT and Claude editorial workflows | 11/11 accepted jobs verified across two scoped owner-operated tests |
+
+These are specific November 2026 owner-controlled demonstrations, not a population-wide success rate or universal compatibility guarantee. Accepted jobs can continue independently of the client conversation; unfinished planning and unaccepted requests still require client coordination.
 
 ## From a request to checked WordPress work
 
