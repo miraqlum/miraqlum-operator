@@ -17,6 +17,7 @@ Ask for real website work, keep control of permissions, and check the result.
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
 [![Free plan](https://img.shields.io/badge/Start-Free-238636)](https://operator.miraqlum.com/plans/)
 [![Release](https://img.shields.io/badge/Release-v1.3.22-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.22)
+[![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 
 **Install → Connect → Ask → Verify**
 
