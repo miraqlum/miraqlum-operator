@@ -11,7 +11,7 @@ Ask for real website work, keep control of permissions, and check the result.
 
 [![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.22-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip)
 
-[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC?via=directory) · [Official website](https://operator.miraqlum.com/)
+[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/)
 
 [![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
@@ -20,6 +20,8 @@ Ask for real website work, keep control of permissions, and check the result.
 [![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 
 [Official MCP Registry — public server record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest) · [mcptry — independent availability status](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
+
+[Connect ChatGPT as a custom MCP plugin](https://operator.miraqlum.com/how-it-works/) (eligible accounts and workspaces; full write access depends on client permissions).
 
 **Install → Connect → Ask → Verify**
 
@@ -55,7 +57,7 @@ Capabilities depend on your WordPress installation, native provider interfaces, 
 1. **[Download MiraQlum Operator 1.3.22](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.22/miraqlum-operator-1.3.22.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
 2. In WordPress, open **Plugins → Add New → Upload Plugin**. Install and activate.
 3. In **MiraQlum → Connection**, choose the local permissions and link your MiraQlum account using Google.
-4. Follow **MiraQlum → Setup Guide**, or [install the Claude Community connector](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC?via=directory). Use a compatible AI client.
+4. Follow **MiraQlum → Setup Guide**, or [install the Claude Community connector](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC). Use a compatible AI client.
 5. Try: *“Using MiraQlum, list my WordPress pages. Do not change anything.”*
 
 **Requirements:** WordPress 6.5+, PHP 8.0+, HTTPS, a WordPress administrator and a MiraQlum account. Start with the [Free plan](https://operator.miraqlum.com/plans/); hosted-service and AI-client terms apply separately.
@@ -99,7 +101,7 @@ WordPress-side authorization is locally granted and revocable. A Connector-speci
 | [Distribution & updates](docs/distribution.md) | Independent distribution and future update channel |
 | [AI-readable product facts](llms.txt) | Current canonical product and setup links |
 
-The MCP Registry metadata version is independent of the WordPress Connector release version. The Claude listing is Community, not Anthropic Verified.
+The latest official MCP Registry metadata and public WordPress Connector release both use version 1.3.22. Earlier Registry versions are historical metadata records. Claude is listed in the Community directory, not Anthropic Verified.
 
 ## Releases and licensing
 

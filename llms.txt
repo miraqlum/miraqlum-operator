@@ -11,7 +11,7 @@ Current public Connector: 1.3.22, independently distributed through GitHub.
 - Hungarian product roadmap: https://operator.miraqlum.com/fejlodesi-terkep/
 - Plans and current prices: https://operator.miraqlum.com/plans/
 - MCP endpoint: https://mcp.miraqlum-operator.com/mcp
-- Claude Community connector: https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC?via=directory
+- Claude Community connector: https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC
 - Support: support@operator.miraqlum.com
 
 Requires WordPress 6.5+, PHP 8.0+, HTTPS, a MiraQlum account and a supported AI client. Google account sign-in. AI client fees and availability are separate.
@@ -22,4 +22,5 @@ For private account usage and sites, use only the authorized live MiraQlum conne
 Official MCP Registry (latest metadata): https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest
 Registry server name: io.github.miraqlum/miraqlum-operator
 Independent availability listing: https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator
-Registry metadata versioning is separate from the WordPress Connector release. Claude Community listing is not Anthropic Verified.
+Current official MCP Registry metadata and public WordPress Connector release: 1.3.22. Earlier Registry versions are historical metadata records. Claude Community listing is not Anthropic Verified.
+ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
