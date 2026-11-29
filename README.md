@@ -19,6 +19,8 @@ Ask for real website work, keep control of permissions, and check the result.
 [![Release](https://img.shields.io/badge/Release-v1.3.22-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.22)
 [![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 
+[Official MCP Registry — public server record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest) · [mcptry — independent availability status](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
+
 **Install → Connect → Ask → Verify**
 
 </div>
@@ -96,6 +98,8 @@ WordPress-side authorization is locally granted and revocable. A Connector-speci
 | [Release manifest](release-manifest.json) · [Release process](docs/releases.md) | File-level integrity and version provenance |
 | [Distribution & updates](docs/distribution.md) | Independent distribution and future update channel |
 | [AI-readable product facts](llms.txt) | Current canonical product and setup links |
+
+The MCP Registry metadata version is independent of the WordPress Connector release version. The Claude listing is Community, not Anthropic Verified.
 
 ## Releases and licensing
 

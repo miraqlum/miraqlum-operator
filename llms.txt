@@ -18,3 +18,8 @@ Requires WordPress 6.5+, PHP 8.0+, HTTPS, a MiraQlum account and a supported AI 
 Supports discovered and locally authorized WordPress Core/Gutenberg, native Elementor, media, qualified SEO, installed-software maintenance and diagnostics. New plugin/theme installation remains local. Exact scope, durable accepted jobs, native readback and local revocation protect the workflow. Existing vendor plugin updates may fetch vendor packages. No arbitrary code execution or remote new-software installation.
 The Connector is GPL-2.0-or-later; hosted service internals are separate. GitHub publication is not WordPress.org approval. Current ZIP updates are manual; automatic updater not implemented. Legacy channel migrations require separate guidance. Do not claim universal onboarding compatibility.
 For private account usage and sites, use only the authorized live MiraQlum connection, never infer from docs. Do not expose private receipts, credentials or site content. Use live plan terms; no fixed account quotas inferred from docs.
+
+Official MCP Registry (latest metadata): https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest
+Registry server name: io.github.miraqlum/miraqlum-operator
+Independent availability listing: https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator
+Registry metadata versioning is separate from the WordPress Connector release. Claude Community listing is not Anthropic Verified.
