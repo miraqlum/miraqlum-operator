@@ -1,4 +1,4 @@
-name: Publish initial MCP Registry listing
+name: Verify public MCP Registry listing
 on:
   push:
     branches: [main]
@@ -7,43 +7,14 @@ on:
   workflow_dispatch:
 permissions: {}
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      id-token: write
+    timeout-minutes: 2
     steps:
-      - name: Fetch exact reviewed public metadata and check existing listings
+      - name: Public readback (no authentication or publication)
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location 'https://raw.githubusercontent.com/miraqlum/miraqlum-operator/5e390f0ab7e71cf156e4ad9bef4d51d098295559/server.json' -o server.json
-          jq -e '.name == "io.github.miraqlum/miraqlum-operator" and .version == "1.0.0" and .remotes == [{"type":"streamable-http","url":"https://mcp.miraqlum-operator.com/mcp"}]' server.json >/dev/null
-          curl --fail --silent --show-error 'https://registry.modelcontextprotocol.io/v0.1/servers?search=miraqlum&limit=100' -o existing.json
-          jq -e '.servers | type == "array"' existing.json >/dev/null
-          if jq -e 'any(.servers[]; .server.name == "io.github.miraqlum/miraqlum-operator" or any(.server.remotes[]?; .url == "https://mcp.miraqlum-operator.com/mcp"))' existing.json >/dev/null; then
-            echo 'Existing matching namespace or endpoint; stop without duplicate publication.'
-            exit 1
-          fi
-      - name: Install pinned official publisher and validate
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --location 'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz' -o publisher.tar.gz
-          echo '6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  publisher.tar.gz' | sha256sum -c -
-          tar -xzf publisher.tar.gz mcp-publisher
-          ./mcp-publisher validate server.json
-      - name: Publish only the reviewed remote server metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./mcp-publisher login github-oidc
-          ./mcp-publisher publish server.json
-          ./mcp-publisher logout
-      - name: Read public registry record
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error 'https://registry.modelcontextprotocol.io/v0.1/servers?search=miraqlum&limit=100' -o published.json
-          jq -e '.servers[] | select(.server.name == "io.github.miraqlum/miraqlum-operator" and .server.version == "1.0.0") | select(any(.server.remotes[]?; .url == "https://mcp.miraqlum-operator.com/mcp"))' published.json
+          curl --fail --silent --show-error --retry 2 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/1.0.0' -o public.json
+          jq -e '.server | select(.name == "io.github.miraqlum/miraqlum-operator" and .version == "1.0.0") | select(any(.remotes[]?; .url == "https://mcp.miraqlum-operator.com/mcp"))' public.json
+          jq '._meta' public.json
