@@ -1,4 +1,4 @@
-name: Publish MCP Registry metadata 1.3.22
+name: Verify public MCP Registry listing
 on:
   push:
     branches: [main]
@@ -6,42 +6,57 @@ on:
   workflow_dispatch:
 permissions: {}
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      id-token: write
+    timeout-minutes: 4
     steps:
-      - name: Validate pinned metadata and check duplicate
-        run: |
-          set -euo pipefail
-          curl -fsSL 'https://raw.githubusercontent.com/miraqlum/miraqlum-operator/737ef037b56267c62fb0332404df5e40d1e9e946/server.json' -o server.json
-          jq -e '.name=="io.github.miraqlum/miraqlum-operator" and .version=="1.3.22" and .remotes==[{"type":"streamable-http","url":"https://mcp.miraqlum-operator.com/mcp"}] and .repository.url=="https://github.com/miraqlum/miraqlum-operator" and (.icons|length)==1' server.json
-          http=$(curl -sS -o existing.json -w '%{http_code}' 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/1.3.22')
-          if [ "$http" = 200 ]; then
-            jq -e '.server.version=="1.3.22"' existing.json
-            echo 'already=true' >> "$GITHUB_ENV"
-          elif [ "$http" != 404 ]; then exit 1; fi
-      - name: Publish exact metadata only
-        if: env.already != 'true'
-        run: |
-          set -euo pipefail
-          curl -fsSL 'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz' -o publisher.tar.gz
-          echo '6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  publisher.tar.gz' | sha256sum -c -
-          tar -xzf publisher.tar.gz mcp-publisher
-          ./mcp-publisher validate server.json
-          ./mcp-publisher login github-oidc
-          trap './mcp-publisher logout' EXIT
-          ./mcp-publisher publish server.json
       - name: Verify latest public record
         run: |
           set -euo pipefail
-          for i in $(seq 1 12); do
-            if curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest' -o published.json && jq -e '.server.version=="1.3.22" and .server.name=="io.github.miraqlum/miraqlum-operator" and .server.remotes[0].url=="https://mcp.miraqlum-operator.com/mcp" and ._meta["io.modelcontextprotocol.registry/official"].isLatest==true and ._meta["io.modelcontextprotocol.registry/official"].status=="active"' published.json; then
-              cat published.json
-              exit 0
-            fi
-            sleep 5
-          done
-          exit 1
+          curl -fsSL --retry 2 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest' -o public.json
+          jq -e '.server.version=="1.3.22" and ._meta["io.modelcontextprotocol.registry/official"].isLatest==true and ._meta["io.modelcontextprotocol.registry/official"].status=="active"' public.json
+      - name: Public website discovery audit
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, re, json, concurrent.futures
+          from html.parser import HTMLParser
+          base='https://operator.miraqlum.com'
+          class Parser(HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]; self.meta=[]; self.schemas=[]; self.capture=False; self.buf=''
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='link' and any(v in a.get('rel','').split() for v in ['canonical','alternate']): self.links.append({k:a.get(k) for k in ['rel','href','hreflang']})
+                  if tag=='meta' and a.get('name','').lower() in ['robots','googlebot','bingbot','google-site-verification','msvalidate.01']: self.meta.append({'name':a.get('name'),'content':('[present]' if 'verification' in a.get('name','') or a.get('name')=='msvalidate.01' else a.get('content'))})
+                  if tag=='script' and a.get('type')=='application/ld+json': self.capture=True; self.buf=''
+              def handle_data(self,d):
+                  if self.capture:self.buf+=d
+              def handle_endtag(self,t):
+                  if t=='script' and self.capture:
+                      self.capture=False
+                      try:
+                          def walk(o):
+                              if isinstance(o,dict):
+                                  if '@type' in o:self.schemas.append(o['@type'])
+                                  for v in o.values():walk(v)
+                              elif isinstance(o,list):
+                                  for v in o:walk(v)
+                          walk(json.loads(self.buf))
+                      except Exception:self.schemas.append('INVALID_JSON')
+          targets=[(base+'/', 'Mozilla/5.0'),(base+'/hu/','Mozilla/5.0'),(base+'/robots.txt','Mozilla/5.0'),(base+'/llms.txt','Mozilla/5.0'),(base+'/sitemap_index.xml','Mozilla/5.0'),(base+'/wp-sitemap.xml','Mozilla/5.0'),(base+'/sitemap.xml','Mozilla/5.0'),(base+'/','GPTBot'),(base+'/','OAI-SearchBot'),(base+'/','ClaudeBot'),(base+'/','Claude-SearchBot'),(base+'/','Googlebot'),(base+'/','bingbot'),('https://claude.ai/favicon.ico','Mozilla/5.0'),('https://chatgpt.com/favicon.ico','Mozilla/5.0'),('https://glama.ai/mcp/connectors/io.github.miraqlum/miraqlum-operator','Mozilla/5.0'),('https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator','Mozilla/5.0')]
+          def check(t):
+              url,ua=t
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':ua}),timeout=15) as r:
+                      b=r.read(2500000); typ=r.headers.get('Content-Type',''); s=b.decode('utf-8','replace')
+                      out={'url':url,'ua':ua,'status':r.status,'final':r.url,'type':typ,'xrobots':r.headers.get('X-Robots-Tag'),'bytes':len(b)}
+                      if url.startswith(base) and url.endswith(('/robots.txt','/llms.txt')):out['body']=s[:6000]
+                      elif 'sitemap' in url:out['xml']=s[:1800]
+                      elif url.startswith(base):
+                          p=Parser();p.feed(s);out.update(links=p.links[:30],meta=p.meta,schemas=p.schemas,registry='registry.modelcontextprotocol.io' in s,claude='plugin_01W4g4sYRKFDDb9NbdSasqQC' in s,version='1.3.22' in s)
+                      elif 'glama.ai' in url or 'mcptry.com' in url:out.update(product='MiraQlum Operator' in s,version='1.3.22' in s,not_tested='Not tested' in s)
+                      return out
+              except urllib.error.HTTPError as e:return {'url':url,'ua':ua,'status':e.code,'final':e.url,'type':e.headers.get('Content-Type')}
+              except Exception as e:return {'url':url,'ua':ua,'error':str(e)}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+              for out in ex.map(check,targets): print(json.dumps(out,ensure_ascii=False))
+          PY
