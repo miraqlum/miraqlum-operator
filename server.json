@@ -2,13 +2,27 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.miraqlum/miraqlum-operator",
   "title": "MiraQlum Operator",
-  "description": "AI-assisted WordPress management with native editing, local permissions and verified results.",
-  "version": "1.0.0",
+  "description": "AI-assisted WordPress management. Public repo: GPL Connector; hosted MCP service is separate.",
+  "version": "1.0.1",
   "websiteUrl": "https://operator.miraqlum.com/",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://mcp.miraqlum-operator.com/mcp"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/miraqlum/miraqlum-operator",
+    "source": "github",
+    "id": "1476087055"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/miraqlum/miraqlum-operator/122cffb6a42dd762566ee9e4fb82b2c1cd2a477b/connector/miraqlum-operator/assets/miraqlum-symbol.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "500x500"
+      ]
     }
   ]
 }
