@@ -1,20 +1,47 @@
-name: Verify public MCP Registry listing
+name: Publish MCP Registry metadata 1.3.22
 on:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/publish-mcp-registry.yml'
+    paths: ['.github/workflows/publish-mcp-registry.yml']
   workflow_dispatch:
 permissions: {}
 jobs:
-  verify:
+  publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Public registry readback without authentication
-        shell: bash
+      - name: Validate pinned metadata and check duplicate
         run: |
           set -euo pipefail
-          curl -fsSL --retry 2 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/1.0.1' -o public.json
-          jq -e '.server | select(.name == "io.github.miraqlum/miraqlum-operator" and .version == "1.0.1" and .repository.url == "https://github.com/miraqlum/miraqlum-operator" and .icons[0].mimeType == "image/png") | select(any(.remotes[]?; .url == "https://mcp.miraqlum-operator.com/mcp"))' public.json
-          jq -e '._meta["io.modelcontextprotocol.registry/official"] | select(.status == "active" and .isLatest == true)' public.json
+          curl -fsSL 'https://raw.githubusercontent.com/miraqlum/miraqlum-operator/737ef037b56267c62fb0332404df5e40d1e9e946/server.json' -o server.json
+          jq -e '.name=="io.github.miraqlum/miraqlum-operator" and .version=="1.3.22" and .remotes==[{"type":"streamable-http","url":"https://mcp.miraqlum-operator.com/mcp"}] and .repository.url=="https://github.com/miraqlum/miraqlum-operator" and (.icons|length)==1' server.json
+          http=$(curl -sS -o existing.json -w '%{http_code}' 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/1.3.22')
+          if [ "$http" = 200 ]; then
+            jq -e '.server.version=="1.3.22"' existing.json
+            echo 'already=true' >> "$GITHUB_ENV"
+          elif [ "$http" != 404 ]; then exit 1; fi
+      - name: Publish exact metadata only
+        if: env.already != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz' -o publisher.tar.gz
+          echo '6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          trap './mcp-publisher logout' EXIT
+          ./mcp-publisher publish server.json
+      - name: Verify latest public record
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            if curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest' -o published.json && jq -e '.server.version=="1.3.22" and .server.name=="io.github.miraqlum/miraqlum-operator" and .server.remotes[0].url=="https://mcp.miraqlum-operator.com/mcp" and ._meta["io.modelcontextprotocol.registry/official"].isLatest==true and ._meta["io.modelcontextprotocol.registry/official"].status=="active"' published.json; then
+              cat published.json
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
