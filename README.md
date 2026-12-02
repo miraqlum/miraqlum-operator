@@ -18,6 +18,7 @@ Ask for real website work, keep control of permissions, and check the result.
 [![Free plan](https://img.shields.io/badge/Start-Free-238636)](https://operator.miraqlum.com/plans/)
 [![Release](https://img.shields.io/badge/Release-v1.3.27-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.27)
 [![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
+[![M8ven Score](https://m8ven.ai/badge/mcp/miraqlum-miraqlum-operator-xehuvu?v=3cc82d2e8a8130221a3d4b29e8dfeab0)](https://m8ven.ai/mcp/miraqlum-miraqlum-operator-xehuvu?s=readme)
 
 [Official MCP Registry — public server record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest) · [mcptry — independent availability status](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 
