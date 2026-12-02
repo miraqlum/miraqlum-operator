@@ -904,8 +904,9 @@ class Abilities {
         if ( sanitize_key( $slug ) !== $slug || ! preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug ) ) {
             return $this->maintenance_error( 'miraqlum_theme_slug_invalid', __( 'The WordPress.org theme slug is invalid.', 'miraqlum-operator' ), 400 );
         }
+        // REST does not load the admin library that defines themes_api().
+        // No installer-page renderer is needed for this read-only native API call.
         require_once ABSPATH . 'wp-admin/includes/theme.php';
-        require_once ABSPATH . 'wp-admin/includes/theme-install.php';
         $api = themes_api( 'theme_information', array( 'slug' => $slug, 'fields' => array( 'description' => false, 'sections' => false, 'rating' => false, 'ratings' => false, 'reviews_url' => false ) ) );
         if ( is_wp_error( $api ) ) { return $api; }
         if ( ! is_object( $api ) || ! isset( $api->slug, $api->version, $api->download_link ) || ! hash_equals( $slug, (string) $api->slug ) ) {
@@ -930,7 +931,7 @@ class Abilities {
         $official = $this->official_wordpress_org_theme_information( $slug );
         if ( is_wp_error( $official ) ) { return $official; }
         require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/update.php';
+        // Native upgrader classes are an admin library, not a WordPress bootstrap.
         require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         wp_update_themes();
         $updates = get_site_transient( 'update_themes' );
@@ -1040,7 +1041,6 @@ class Abilities {
         // is not loaded implicitly. The upgrader skin needs the Filesystem API
         // functions from that file before it can acquire native filesystem access.
         require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/update.php';
         require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         if ( ! function_exists( 'request_filesystem_credentials' ) || ! function_exists( 'WP_Filesystem' ) ) {
             return $this->maintenance_error( 'miraqlum_plugin_filesystem_api_unavailable', __( 'The WordPress Filesystem API is unavailable for this plugin update.', 'miraqlum-operator' ), 500 );
@@ -1070,7 +1070,6 @@ class Abilities {
             return $this->maintenance_error( 'miraqlum_plugin_version_unavailable', __( 'The approved older version is not available from the verified WordPress.org release history.', 'miraqlum-operator' ), 409 );
         }
         require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/update.php';
         require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         if ( ! function_exists( 'request_filesystem_credentials' ) || ! function_exists( 'WP_Filesystem' ) ) {
             return $this->maintenance_error( 'miraqlum_plugin_filesystem_api_unavailable', __( 'The WordPress Filesystem API is unavailable for this plugin restore.', 'miraqlum-operator' ), 500 );
@@ -1209,6 +1208,8 @@ class Abilities {
 
     private function load_plugin_api(): void {
         if ( ! function_exists( 'get_plugins' ) || ! function_exists( 'is_plugin_active' ) ) {
+            // These native functions are not loaded by ordinary REST bootstrap.
+            // Callers immediately use them for exact installed-target inspection.
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
     }

@@ -1,10 +1,11 @@
 # MiraQlum Operator
 > AI-powered WordPress management through Model Context Protocol (MCP), with a GPL WordPress Connector and a separate hosted service.
 
-Current public Connector: 1.3.23, independently distributed through GitHub.
+Current public Connector: 1.3.27, independently distributed through GitHub.
+Hosted Gateway reference: 0.15.33, maintained separately from Connector releases.
 - Product: https://operator.miraqlum.com/
-- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip
-- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.23
+- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip
+- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.27
 - Setup: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/getting-started.md
 - Security: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/security-architecture.md
 - Public product roadmap: https://operator.miraqlum.com/roadmap/
@@ -15,15 +16,15 @@ Current public Connector: 1.3.23, independently distributed through GitHub.
 - Support: support@operator.miraqlum.com
 
 Requires WordPress 6.5+, PHP 8.0+, HTTPS, a MiraQlum account and a supported AI client. Google account sign-in. AI client fees and availability are separate.
-Supports discovered and locally authorized WordPress Core/Gutenberg, native Elementor, media, qualified SEO, installed-software maintenance and diagnostics. New plugin/theme installation remains local. Exact scope, durable accepted jobs, native readback and local revocation protect the workflow. Existing vendor plugin updates may fetch vendor packages. No arbitrary PHP, SQL, shell or caller-supplied executable ZIP interface, and no remote new-software installation.
+Supports discovered and locally authorized WordPress Core/Gutenberg, native Elementor, media, qualified SEO, installed-software maintenance and diagnostics. New plugin/theme installation remains local. Exact scope, durable accepted jobs, native readback and local revocation protect the workflow. Pending server-side revocation is reported honestly and retried; it does not keep local execution authorized. Existing vendor plugin updates may fetch vendor packages. No arbitrary PHP, SQL, shell or caller-supplied executable ZIP interface, and no remote new-software installation.
 The Connector is GPL-2.0-or-later; hosted service internals are separate. GitHub publication is not WordPress.org approval. Current ZIP updates are manual; automatic updater not implemented. Legacy channel migrations require separate guidance. Do not claim universal onboarding compatibility.
 For private account usage and sites, use only the authorized live MiraQlum connection, never infer from docs. Do not expose private receipts, credentials or site content. Use live plan terms; no fixed account quotas inferred from docs.
 
 Official MCP Registry (latest metadata): https://registry.modelcontextprotocol.io/v0.1/servers/io.github.miraqlum%2Fmiraqlum-operator/versions/latest
 Registry server name: io.github.miraqlum/miraqlum-operator
 Independent availability listing: https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator
-The official MCP Registry record describes the same hosted endpoint. Registry version history and Connector release versions are not the running Gateway version. Earlier records remain historical. Claude Community listing is not Anthropic Verified.
-The WordPress.org 1.3.23 submission passed automated checks and is awaiting manual review. This is not WordPress.org approval or Directory availability. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
+The published official MCP Registry metadata is version 1.3.23 and describes the same hosted endpoint. Registry version history and Connector release versions are not the running Gateway version. Earlier records remain historical. Claude Community listing is not Anthropic Verified.
+WordPress.org review is in progress. GitHub publication does not imply WordPress.org approval or Directory availability. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
 
-Release 1.3.23 clarifies service/data/native-maintenance disclosures and restricts pinned portal-script preservation to the same existing target, field and occurrence count. No new delegated permission or automatic updater.
+Release 1.3.27 preserves supported native editor markup and existing design under field-local checks; supports derived page-assets cache invalidation after native edits; adds truthful pending-revocation retries and plugin Allow selection controls; and checks the native capability before creating a connection-test draft. Identifier initialization avoids unrelated option lookups. No new delegated permission, general code-insertion endpoint or automatic updater.

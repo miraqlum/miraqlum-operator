@@ -17,7 +17,7 @@ class Admin {
 
     public function register_hooks(): void {
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
-        add_action( 'admin_head', array( $this, 'menu_icon_css' ) );
+        add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_menu_icon_style' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
         add_action( 'admin_post_mqwc_connect', array( $this, 'handle_connect' ) );
         add_action( 'admin_post_mqwc_disconnect', array( $this, 'handle_disconnect' ) );
@@ -33,9 +33,13 @@ class Admin {
         remove_submenu_page( 'options-general.php', ADMIN_SLUG );
     }
 
-    public function menu_icon_css(): void {
+    public function enqueue_menu_icon_style(): void {
         $selector = '#toplevel_page_' . sanitize_html_class( ADMIN_SLUG ) . ' .wp-menu-image img';
-        echo '<style id="miraqlum-menu-icon-size">' . esc_html( $selector ) . '{width:20px!important;height:20px!important;object-fit:contain;padding:7px 0 0!important;margin:0 auto;display:block}</style>';
+        // The plugin-owned menu icon is visible beyond our own settings page.
+        // Let WordPress print this small channel-specific rule on admin screens.
+        wp_register_style( 'miraqlum-wp-connector-menu', false, array(), VERSION );
+        wp_enqueue_style( 'miraqlum-wp-connector-menu' );
+        wp_add_inline_style( 'miraqlum-wp-connector-menu', $selector . '{width:20px!important;height:20px!important;object-fit:contain;padding:7px 0 0!important;margin:0 auto;display:block}' );
     }
 
     public function enqueue_assets( string $hook_suffix ): void {
@@ -131,7 +135,7 @@ class Admin {
 
     private function render_notices( string $error, string $message, string $notice, string $info, array $connection_state ): void {
         if ( $error ) { echo '<div class="notice notice-error"><p><strong>' . esc_html( $error ) . '</strong> — ' . esc_html( $message ) . '</p></div>'; }
-        $messages = array( 'access_reconnected' => __( 'WordPress access reconnected for the existing MiraQlum Site ID.', 'miraqlum-operator' ), 'draft_created' => __( 'The unpublished test draft was created.', 'miraqlum-operator' ), 'health_checked' => __( 'The connection checks finished.', 'miraqlum-operator' ), 'disconnected' => __( 'The site was disconnected.', 'miraqlum-operator' ) );
+        $messages = array( 'access_reconnected' => __( 'WordPress access reconnected for the existing MiraQlum Site ID.', 'miraqlum-operator' ), 'draft_created' => __( 'The unpublished test draft was created.', 'miraqlum-operator' ), 'health_checked' => __( 'The connection checks finished.', 'miraqlum-operator' ), 'disconnected' => __( 'Local access and server-side revocation were confirmed.', 'miraqlum-operator' ) );
         if ( isset( $messages[ $notice ] ) ) { echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>'; }
         if ( 'account_linked' === $notice && 'connected' === ( $connection_state['status'] ?? '' ) ) { echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'MiraQlum account linked and verified successfully.', 'miraqlum-operator' ) . '</p></div>'; }
         if ( 'account_linked' === $notice && 'connected' !== ( $connection_state['status'] ?? '' ) ) { echo '<div class="notice notice-warning"><p>' . esc_html__( 'The account-link callback returned, but the complete linked state could not be verified yet. Retry from Connection if needed.', 'miraqlum-operator' ) . '</p></div>'; }
@@ -170,12 +174,13 @@ class Admin {
     }
 
 
-    private function render_connection( array $connection, array $connection_state ): void { require __DIR__ . '/authority-ui.php'; $local_connected = $this->connection->is_connected(); $fully_connected = 'connected' === ( $connection_state['status'] ?? '' ); $site_id = (string) ( $connection['site_id'] ?? '' ); ?>
+    private function render_connection( array $connection, array $connection_state ): void { require __DIR__ . '/authority-ui.php'; $local_connected = $this->connection->is_connected(); $revocation_pending = $this->connection->revocation_pending(); $fully_connected = 'connected' === ( $connection_state['status'] ?? '' ); $site_id = (string) ( $connection['site_id'] ?? '' ); ?>
+        <?php if ( $revocation_pending ) : ?><div class="notice notice-warning"><p><?php echo esc_html__( 'Local WordPress access is revoked. Server-side cleanup is pending and retries automatically. Keep this plugin installed until confirmation. You can retry now.', 'miraqlum-operator' ); ?></p></div><?php endif; ?>
         <section class="mqwc-section-heading"><span class="mqwc-eyebrow"><?php echo esc_html__( 'Site access', 'miraqlum-operator' ); ?></span><h2><?php echo esc_html__( 'Connection', 'miraqlum-operator' ); ?></h2><p><?php echo esc_html__( 'Manage this WordPress site’s MiraQlum connection and account link.', 'miraqlum-operator' ); ?></p></section>
         <section class="mqwc-card mqwc-status-card"><div><span class="mqwc-status <?php echo esc_attr( (string) ( $connection_state['class'] ?? 'is-unknown' ) ); ?>"><span></span><?php echo esc_html( (string) ( $connection_state['label'] ?? '' ) ); ?></span><h3><?php echo esc_html__( 'MiraQlum WordPress connection', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html( (string) ( $connection_state['description'] ?? '' ) ); ?></p></div><dl><div><dt><?php echo esc_html__( 'Plugin version', 'miraqlum-operator' ); ?></dt><dd><code>v<?php echo esc_html( VERSION ); ?></code></dd></div><?php if ( $local_connected && $site_id ) : ?><div><dt><?php echo esc_html__( 'Site ID', 'miraqlum-operator' ); ?></dt><dd class="mqwc-inline-copy"><code><?php echo esc_html( $site_id ); ?></code><?php $this->copy_button( $site_id ); ?></dd></div><?php endif; ?></dl></section>
         <section class="mqwc-card mqwc-connection-steps"><h3><?php echo esc_html__( 'Complete the connection', 'miraqlum-operator' ); ?></h3><ol><li class="<?php echo $local_connected ? 'is-complete' : 'is-current'; ?>"><strong><?php echo esc_html__( 'Connect WordPress access', 'miraqlum-operator' ); ?></strong><span><?php echo esc_html( $local_connected ? __( 'Gateway access is configured.', 'miraqlum-operator' ) : __( 'Creates dedicated, revocable WordPress access.', 'miraqlum-operator' ) ); ?></span></li><li class="<?php echo $fully_connected ? 'is-complete' : ( $local_connected ? 'is-current' : '' ); ?>"><strong><?php echo esc_html__( 'Link the MiraQlum account', 'miraqlum-operator' ); ?></strong><span><?php echo esc_html( $fully_connected ? __( 'Account ownership is verified.', 'miraqlum-operator' ) : __( 'Requires browser sign-in and consent for the correct account.', 'miraqlum-operator' ) ); ?></span></li></ol><?php if ( ! $local_connected ) : ?><?php $this->action_form( 'mqwc_connect', __( 'Connect WordPress and continue', 'miraqlum-operator' ), 'button button-primary' ); ?><?php elseif ( ! $fully_connected ) : ?><?php $this->action_form( 'mqwc_link_account', __( 'Continue with account sign-in', 'miraqlum-operator' ), 'button button-primary' ); ?><?php else : ?><p class="mqwc-callout mqwc-callout-success"><?php echo esc_html__( 'The WordPress site and MiraQlum account link are both verified. AI client sessions are managed separately in ChatGPT or Claude AI.', 'miraqlum-operator' ); ?></p><?php endif; ?><details class="mqwc-details"><summary><?php echo esc_html__( 'Advanced / Recovery', 'miraqlum-operator' ); ?></summary><?php if ( $local_connected ) : ?><p><?php echo esc_html__( 'Repair the existing WordPress access if the credential needs recovery. Your Site ID stays the same.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_reconnect_access', __( 'Reconnect WordPress access', 'miraqlum-operator' ) ); ?><?php else : ?><p><?php echo esc_html__( 'Recovery actions become available after WordPress access has been created.', 'miraqlum-operator' ); ?></p><?php endif; ?></details></section>
         <section class="mqwc-card"><h3><?php echo esc_html__( 'Updating or removing MiraQlum Operator', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'For a normal version update of this same plugin and channel, replace the installed plugin with the new ZIP. Do not Disconnect: your Site ID is preserved. The first Site Authority upgrade requires local permission setup and Reconnect WordPress access to replace the legacy credential. To stop site access or remove the plugin, use Disconnect first, wait for confirmed server-side revocation, then deactivate/remove it. Deactivation closes the local Connector entry and invalidates its grant. Native website content is preserved. Disconnect does not necessarily cancel a subscription or erase historical account, security or task records.', 'miraqlum-operator' ); ?></p></section>
-        <?php if ( $local_connected ) : ?><section class="mqwc-card mqwc-danger"><h3><?php echo esc_html__( 'Disconnect site', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Disconnect the site and revoke its dedicated WordPress access. Existing content stays in WordPress.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_disconnect', __( 'Disconnect', 'miraqlum-operator' ), 'button mqwc-button-danger' ); ?></section><?php endif;
+        <?php if ( $local_connected || $revocation_pending ) : ?><section class="mqwc-card mqwc-danger"><h3><?php echo esc_html__( 'Disconnect site', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Disconnect the site and revoke its dedicated WordPress access. Existing content stays in WordPress.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_disconnect', $revocation_pending ? __( 'Retry server-side revocation', 'miraqlum-operator' ) : __( 'Disconnect', 'miraqlum-operator' ), 'button mqwc-button-danger' ); ?></section><?php endif;
     }
 
     private function render_diagnostics( array $health ): void { ?>

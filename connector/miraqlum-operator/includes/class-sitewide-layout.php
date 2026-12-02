@@ -13,7 +13,6 @@ class Sitewide_Layout {
     private const CSS_START = '/* MiraQlum sitewide layout start */';
     private const CSS_END = '/* MiraQlum sitewide layout end */';
     private const MAX_CONTENT_BYTES = 120000;
-    private const MAX_STYLES_BYTES = 120000;
     private string $diagnostic_stage = 'idle';
     private ?\WP_Customize_Manager $customize_manager = null;
 
@@ -22,7 +21,7 @@ class Sitewide_Layout {
     }
 
     public function diagnostic_stage(): string {
-        $allowed = array( 'idle', 'support', 'recovery_snapshot', 'current_snapshot', 'header_write', 'footer_write', 'css_read', 'css_merge', 'css_native_write', 'css_native_result', 'activation', 'verify_snapshot', 'verify_compare', 'rollback', 'header_source', 'footer_source', 'enabled_state', 'custom_css', 'binding_contract' );
+        $allowed = array( 'idle', 'support', 'recovery_snapshot', 'current_snapshot', 'header_write', 'footer_write', 'activation', 'verify_snapshot', 'verify_compare', 'rollback', 'header_source', 'footer_source', 'enabled_state', 'custom_css', 'binding_contract' );
         return in_array( $this->diagnostic_stage, $allowed, true ) ? $this->diagnostic_stage : 'unknown';
     }
 
@@ -32,14 +31,13 @@ class Sitewide_Layout {
         $sources = $this->bound_sources( $bindings );
         $header = $sources['header'] ?? null;
         $footer = $sources['footer'] ?? null;
-        $available = $header instanceof \WP_Post && $footer instanceof \WP_Post && is_array( $bindings )
-            && function_exists( 'wp_get_custom_css_post' ) && function_exists( 'wp_update_custom_css_post' );
+        $available = $header instanceof \WP_Post && $footer instanceof \WP_Post && is_array( $bindings );
         $post_type = $available && $header->post_type === $footer->post_type ? (string) $header->post_type : '';
-        $supported_fields = $available ? array( 'header_content', 'footer_content', 'styles' ) : array();
+        $supported_fields = $available ? array( 'header_content', 'footer_content' ) : array();
         if ( $available && $this->toggle_contract_available() ) array_unshift( $supported_fields, 'enabled' );
         return array(
             'state' => $available ? 'available' : 'unsupported',
-            'storage' => $available ? $post_type . '+wordpress_custom_css' : '',
+            'storage' => $available ? $post_type : '',
             'render_binding' => $available ? 'registered_theme_mod_relations' : '',
             'automatic_inheritance' => $available,
             'connector_runtime_required' => false,
@@ -76,7 +74,7 @@ class Sitewide_Layout {
     }
 
     public function validate_changes( mixed $value ): array|\WP_Error {
-        if ( ! is_array( $value ) || ! $value || array_diff( array_keys( $value ), array( 'enabled', 'header_content', 'footer_content', 'styles' ) ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'The sitewide layout change set is invalid.', 'miraqlum-operator' ) );
+        if ( ! is_array( $value ) || ! $value || array_diff( array_keys( $value ), array( 'enabled', 'header_content', 'footer_content' ) ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'The sitewide layout change set is invalid.', 'miraqlum-operator' ) );
         $out = array();
         if ( array_key_exists( 'enabled', $value ) ) {
             if ( ! is_bool( $value['enabled'] ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'The sitewide layout enabled value is invalid.', 'miraqlum-operator' ) );
@@ -89,12 +87,6 @@ class Sitewide_Layout {
             $validity = $this->validate_block_markup( $value[ $key ] );
             if ( is_wp_error( $validity ) ) return $validity;
             $out[ $key ] = $value[ $key ];
-        }
-        if ( array_key_exists( 'styles', $value ) ) {
-            if ( ! is_string( $value['styles'] ) || strlen( $value['styles'] ) > self::MAX_STYLES_BYTES ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'The sitewide layout stylesheet is invalid.', 'miraqlum-operator' ) );
-            $validity = $this->validate_css_with_wordpress( $value['styles'] );
-            if ( is_wp_error( $validity ) || $this->contains_legacy_executable_css( $value['styles'] ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'The sitewide layout stylesheet is invalid.', 'miraqlum-operator' ) );
-            $out['styles'] = trim( $value['styles'] );
         }
         return $out;
     }
@@ -115,16 +107,6 @@ class Sitewide_Layout {
                 if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) return $this->error( 'mqwc_sitewide_layout_identity_invalid', __( 'The shared-layout source identity or authority is invalid.', 'miraqlum-operator' ) );
                 $saved = wp_update_post( array( 'ID' => $post->ID, 'post_content' => $changes[ $key ] ), true );
                 if ( is_wp_error( $saved ) ) { $this->restore( $before ); return $this->error( 'mqwc_sitewide_layout_' . $role . '_save_failed', __( 'WordPress could not save a shared-layout source.', 'miraqlum-operator' ), 500 ); }
-            }
-            if ( array_key_exists( 'styles', $changes ) ) {
-                $this->diagnostic_stage = 'css_read';
-                $existing_css = $this->raw_custom_css();
-                $this->diagnostic_stage = 'css_merge';
-                $updated_css = $this->replace_managed_css( $existing_css, $changes['styles'] );
-                $this->diagnostic_stage = 'css_native_write';
-                $saved_css = wp_update_custom_css_post( $updated_css );
-                $this->diagnostic_stage = 'css_native_result';
-                if ( is_wp_error( $saved_css ) ) { $this->restore( $before ); return $this->error( 'mqwc_sitewide_layout_css_save_failed', __( 'WordPress could not save the shared-layout stylesheet.', 'miraqlum-operator' ), 500 ); }
             }
             $enabled = array_key_exists( 'enabled', $changes ) ? $changes['enabled'] : $current['enabled'];
             $this->diagnostic_stage = 'activation';
@@ -162,7 +144,6 @@ class Sitewide_Layout {
             : $this->saved_binding_set( 'baseline_theme_mods' );
         $this->restore( array(
             'content' => $before,
-            'custom_css' => $this->replace_managed_css( $this->raw_custom_css(), (string) ( $before['styles'] ?? '' ) ),
             'theme_mods' => is_array( $theme_mods ) ? $theme_mods : $this->current_binding_snapshot(),
         ) );
     }
@@ -282,7 +263,7 @@ class Sitewide_Layout {
         }
     }
 
-    private function recovery_snapshot(): array { return array( 'content' => $this->snapshot(), 'custom_css' => $this->raw_custom_css(), 'theme_mods' => $this->current_binding_snapshot() ); }
+    private function recovery_snapshot(): array { return array( 'content' => $this->snapshot(), 'theme_mods' => $this->current_binding_snapshot() ); }
     private function restore( array $before ): void {
         $snapshot = isset( $before['content'] ) && is_array( $before['content'] ) ? $before['content'] : $before;
         foreach ( array( 'header' => 'header_content', 'footer' => 'footer_content' ) as $role => $key ) {
@@ -290,31 +271,11 @@ class Sitewide_Layout {
             $post = $sources[ $role ] ?? null;
             if ( $post && isset( $snapshot[ $key ] ) ) wp_update_post( array( 'ID' => $post->ID, 'post_content' => (string) $snapshot[ $key ] ) );
         }
-        if ( isset( $before['custom_css'] ) ) wp_update_custom_css_post( (string) $before['custom_css'] );
         if ( isset( $before['theme_mods'] ) && is_array( $before['theme_mods'] ) ) $this->apply_theme_mod_snapshot( $before['theme_mods'] );
     }
 
     private function managed_css( string $css ): string { $start = strpos( $css, self::CSS_START ); $end = false === $start ? false : strpos( $css, self::CSS_END, $start ); return false === $start || false === $end ? '' : trim( substr( $css, $start + strlen( self::CSS_START ), $end - $start - strlen( self::CSS_START ) ) ); }
     private function raw_custom_css(): string { $post = wp_get_custom_css_post(); return $post instanceof \WP_Post ? (string) $post->post_content : ''; }
-    private function replace_managed_css( string $css, string $managed ): string { $pattern = '/' . preg_quote( self::CSS_START, '/' ) . '[\s\S]*?' . preg_quote( self::CSS_END, '/' ) . '\s*/'; $base = rtrim( (string) preg_replace( $pattern, '', $css ) ); return '' === trim( $managed ) ? $base : $base . "\n\n" . self::CSS_START . "\n" . trim( $managed ) . "\n" . self::CSS_END . "\n"; }
-
-    private function validate_css_with_wordpress( string $css ): bool|\WP_Error {
-        try {
-            if ( ! class_exists( '\\WP_Customize_Manager' ) ) require_once ABSPATH . WPINC . '/class-wp-customize-manager.php';
-            if ( ! class_exists( '\\WP_Customize_Setting' ) ) require_once ABSPATH . WPINC . '/class-wp-customize-setting.php';
-            if ( ! class_exists( '\\WP_Customize_Custom_CSS_Setting' ) ) require_once ABSPATH . WPINC . '/customize/class-wp-customize-custom-css-setting.php';
-            $manager = ( new \ReflectionClass( '\\WP_Customize_Manager' ) )->newInstanceWithoutConstructor();
-            $setting = new \WP_Customize_Custom_CSS_Setting( $manager, 'custom_css[' . get_stylesheet() . ']' );
-            $validity = $setting->validate( $css );
-            return is_wp_error( $validity ) ? $validity : true;
-        } catch ( \Throwable $error ) { return $this->error( 'mqwc_sitewide_layout_css_validation_unavailable', __( 'WordPress could not validate the shared-layout stylesheet.', 'miraqlum-operator' ), 500 ); }
-    }
-    private function contains_legacy_executable_css( string $css ): bool {
-        $without_comments = (string) preg_replace( '!/\*[\s\S]*?\*/!', '', $css );
-        return 1 === preg_match( '/expression\s*\(/i', $without_comments )
-            || 1 === preg_match( '/(?:^|[;{])\s*(?:behavior|-moz-binding)\s*:/i', $without_comments )
-            || 1 === preg_match( '/url\s*\(\s*[\'\"]?\s*javascript\s*:/i', $without_comments );
-    }
     private function validate_block_markup( string $markup ): bool|\WP_Error {
         $sanitized = wp_kses_post( $markup );
         if ( '' === trim( $sanitized ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'A shared-layout block contains unsupported markup.', 'miraqlum-operator' ) );

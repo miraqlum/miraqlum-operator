@@ -23,10 +23,16 @@ if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/inc
             <p><label><input type="radio" name="maintenance_mode" value="locally_trusted_dynamic" <?php checked( $miraqlum_dynamic ); ?>> <?php esc_html_e( 'Plugins I install now or later, except those I exclude', 'miraqlum-operator' ); ?></label></p>
             <p id="mqwc-maintenance-help" class="description"><?php esc_html_e( 'This permission does not run updates by itself. MiraQlum only acts on approved tasks from your AI client. Install new plugins locally in WordPress. Select installed themes below if you want MiraQlum to manage them.', 'miraqlum-operator' ); ?></p>
         </fieldset>
-        <details class="mqwc-package-details"><summary><?php esc_html_e( 'Advanced: choose plugins and exceptions', 'miraqlum-operator' ); ?></summary>
+        <details class="mqwc-package-details" data-mqwc-package-permissions><summary><?php esc_html_e( 'Advanced: choose plugins and exceptions', 'miraqlum-operator' ); ?></summary>
             <p><?php esc_html_e( 'In "Only the plugins I choose" mode, select the ones MiraQlum may maintain. Exclusions block maintenance in either mode. The MiraQlum Connector and its copies are always protected.', 'miraqlum-operator' ); ?></p>
             <label for="mqwc-package-search"><?php esc_html_e( 'Search installed plugins', 'miraqlum-operator' ); ?></label>
             <input type="search" id="mqwc-package-search" class="regular-text" data-mqwc-package-search autocomplete="off">
+            <p>
+                <strong><?php esc_html_e( 'Allow:', 'miraqlum-operator' ); ?></strong>
+                <button type="button" class="button" data-mqwc-package-select="all"><?php esc_html_e( 'Select all', 'miraqlum-operator' ); ?></button>
+                <button type="button" class="button" data-mqwc-package-select="none"><?php esc_html_e( 'Deselect all', 'miraqlum-operator' ); ?></button>
+            </p>
+            <p class="description"><?php esc_html_e( 'Changes Allow selections for all listed plugins, including those hidden by search. Exclusions still apply.', 'miraqlum-operator' ); ?></p>
             <ul class="mqwc-package-list">
             <?php foreach ( get_plugins() as $miraqlum_file => $miraqlum_metadata ) : ?>
                 <?php if ( Site_Authority::protected_plugin( $miraqlum_file ) ) { continue; } ?>

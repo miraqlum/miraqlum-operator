@@ -1,6 +1,22 @@
 # Release process
 
-## Current release 1.3.23
+## Current release 1.3.27
+
+Install [miraqlum-operator-1.3.27.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip), the named plugin asset, not GitHub's automatic Source code archive. The unchanged original package is **113,593 bytes** and contains **26 files**.
+
+SHA-256:
+
+`bb1b37a988c7b09394c2910c5b3464825537b8987cdb7389b443a41ca5499fba`
+
+Tag [v1.3.27](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.27) identifies the matching public source. The [release manifest](../release-manifest.json) records the package checksum and every shipped file. GitHub availability is independent of WordPress.org approval; no Directory approval is claimed.
+
+Since 1.3.23, the Connector improves native editor/content compatibility, scopes existing-content preservation to its actual target, confirms or retries server-side disconnect cleanup, and adds Select all / Deselect all controls for the local Allow column. Version 1.3.27 also checks the native post-creation capability for the connection-test draft and avoids unnecessary internal option lookups. The local authorization boundary remains in WordPress. See the [changelog](../CHANGELOG.md).
+
+For a normal compatible upgrade, upload this ZIP and replace the existing MiraQlum Operator plugin without disconnecting, reconnecting or saving permissions again. Bulk-selection buttons only change the unsaved form; save permissions only when you intentionally change the delegated scope.
+
+The published MCP Registry record remains **1.3.23**. It describes the hosted MCP connection and is separate from the downloadable Connector release **1.3.27**. This release does not publish or change the Registry entry.
+
+## Historical release 1.3.23
 
 Install [miraqlum-operator-1.3.23.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip), the named plugin asset, not GitHub's automatic Source code archive. The original package is 108,315 bytes and contains 26 files.
 
@@ -27,12 +43,12 @@ The original release ZIP predates this repository. Its 26-file manifest and publ
 1. Review only intended public source and disclosures; never publish the service worktree or internal evidence wholesale.
 2. Update the plugin version, profile version, readme stable tag, changelog and release manifest together for a code release.
 3. Run the relevant native/security checks, Plugin Check, Readme Validator and focused PHP debug checks for changed code. Documentation-only publication does not imply a new runtime test pass.
-4. Build from the exact reviewed `connector/miraqlum-operator` tree. `python tools/package.py --verify path/to/plugin.zip` checks archive contents against the manifest. `--build output.zip` can produce a package from the same file set.
+4. Synchronize `connector/miraqlum-operator` from the exact reviewed public ZIP. `python tools/package.py --verify path/to/plugin.zip` checks the original archive checksum, byte length and all source/archive files. `--build output.zip` uses the recorded ZIP metadata and writes output only when it reproduces the original checksum. A differing compressor result is rejected; use the original named release ZIP.
 5. Commit source and documentation; create the matching version tag. Publish the named installable ZIP, `SHA256SUMS.txt` and `release-manifest.json` on that tag's GitHub Release.
 6. Download the published asset without authentication and compare SHA-256 and file manifest. Check the README download and setup journey.
 7. Keep a release immutable in practice: do not replace assets or move an existing version tag. Publish a corrected version if code/package contents change.
 
-Rebuilding the same files with another ZIP tool can change archive bytes and compression metadata. Content equivalence is distinct from the original archive checksum; never claim byte-reproducibility without checking it. The initial release asset is the untouched original ZIP.
+Rebuilding the same files with another ZIP tool can change archive bytes and compression metadata. Content equivalence is distinct from the original archive checksum. The current packager pins the archive metadata and checks the resulting checksum; this does not promise identical compression across every Python/zlib implementation. Release assets remain the untouched original ZIPs, not an unchecked rebuild.
 
 For an exact checkout of the initial tag on Windows, disable automatic line-ending conversion: `git -c core.autocrlf=false clone --branch v1.3.22 https://github.com/miraqlum/miraqlum-operator.git`. The initial tag predates the repository-level line-ending rule. Current main uses `.gitattributes` to preserve Connector bytes. A manifest failure after a CRLF-converting checkout is not proof that the release asset changed; use a byte-preserving checkout and verify again.
 

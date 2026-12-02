@@ -3,7 +3,7 @@ Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.3.23
+Stable tag: 1.3.27
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -31,6 +31,8 @@ You request and approve work in your chosen AI client, outside the WordPress das
 * **Site checks:** inspect available WordPress capabilities, check supported website health information and review the results of tasks.
 
 Capabilities depend on installed plugins, WordPress versions, available native APIs and your permissions. Not every plugin or setting is supported.
+
+Supported native editors handle their own structured design properties and validation. The Connector does not provide a general custom-code insertion endpoint. Existing locally stored design and service-portal content is preserved only within its actual target and field during supported edits.
 
 = One connection. Clear permissions. Verifiable work. =
 
@@ -81,6 +83,8 @@ When you request AI work, the site, MiraQlum service and your chosen ChatGPT or 
 
 **Revoking access:** You can revoke local permission even if the service is unreachable. Disconnecting or deactivating stops new tasks through that grant. Normal compatible updates preserve the site connection. Removing the plugin keeps WordPress content, but does not erase service records or cancel subscriptions. The plugin's local audit records task/connection metadata and sanitized error codes; service-side retention and privacy rights are described in the Privacy Notice.
 
+If the service cannot confirm a disconnect, local access remains revoked and the Connection screen shows remote cleanup as pending. The plugin retains only the connection identifiers and cleanup credential needed to finish that revocation, and retries through WordPress scheduling or before reconnecting. Keep the plugin installed and active until cleanup is confirmed; removing it stops those retries. This cleanup material does not authorize WordPress tasks.
+
 Read the [Terms of Service](https://operator.miraqlum.com/terms-of-service/), [Privacy Notice](https://operator.miraqlum.com/privacy-notice/), and [Data Processing Agreement](https://operator.miraqlum.com/data-processing-agreement/). Your AI provider's own terms also apply.
 
 == Installation ==
@@ -124,6 +128,25 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.27 =
+* Check the native post-creation capability as well as connection-management permission before creating a connection-test draft.
+* Read an existing identifier option only after the current native initialization contract requires it; avoid unrelated option lookups.
+
+= 1.3.26 =
+* Allow native Elementor editing to invalidate its derived page-assets cache without granting option-value writes or unrelated option deletion.
+* Add Select all and Deselect all controls for plugin Allow selections; exclusions and Connector self-protection remain in force.
+
+= 1.3.25 =
+* Validate native post HTML after WordPress filtering, allowing harmless editor-generated markup normalization while retaining input and existing-content protections.
+
+= 1.3.24 =
+* Scope existing-content preservation to the actual native target and field instead of global HTML filters.
+* Preserve supported native editor styling and unchanged, previously stored Global Styles CSS during authorized edits.
+* Remove the Connector's raw sitewide stylesheet writer and new style-element insertion path.
+* Enqueue the admin menu icon through WordPress and remove unused Core library includes.
+* Revoke local access immediately and retain minimal, generation-bound remote disconnect cleanup until confirmed.
+* Check the native attachment deletion lifecycle before side effects.
 
 = 1.3.23 =
 * Clarify the required hosted management service, AI-client interaction and local WordPress authorization.

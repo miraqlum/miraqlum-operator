@@ -7,7 +7,7 @@ return array(
     // No request, discovery result or Gateway recipe can add to this ceiling.
     '_compatibility_option_effects' => array(
         // Installed native stylesheet-file invalidation; not an option-value setter.
-        'delete_exact' => array( '_elementor_design_system_sync_css_meta' ),
+        'delete_exact' => array( '_elementor_design_system_sync_css_meta', '_elementor_assets_data' ),
         'exact' => array( '_elementor_element_cache_unique_id', 'elementor_m_exists', 'wpseo', 'wpseo_titles', 'wpseo_social', 'wpseo_taxonomy_meta', 'wpseo_llmstxt', 'wpseo_notifications' ),
         'prefixes' => array( 'elementor_atomic_styles_fonts-', 'elementor_atomic_cache_validity__' ),
     ),

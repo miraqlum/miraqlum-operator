@@ -98,7 +98,7 @@ class Rest_API {
             array(
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => array( $this, 'create_test_draft' ),
-                'permission_callback' => array( $this, 'manage_permission' ),
+                'permission_callback' => array( $this, 'create_test_draft_permission' ),
                 'args'                => array(
                     'request_id' => array(
                         'required'          => true,
@@ -146,6 +146,17 @@ class Rest_API {
         return true;
     }
 
+    /** Preserve connection management authority and require Core's native post-creation capability. */
+    public function create_test_draft_permission(): bool|\WP_Error {
+        $permission = $this->manage_permission();
+        if ( is_wp_error( $permission ) ) { return $permission; }
+        $post_type = get_post_type_object( 'post' );
+        if ( ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
+            return new \WP_Error( 'mqwc_cannot_create_test_draft', __( 'You are not allowed to create posts on this site.', 'miraqlum-operator' ), array( 'status' => 403 ) );
+        }
+        return true;
+    }
+
     public function site_info(): \WP_REST_Response {
         $user = wp_get_current_user();
         return new \WP_REST_Response(
@@ -157,13 +168,16 @@ class Rest_API {
                 'wp_version'     => get_bloginfo( 'version' ),
                 'user_login'     => (string) $user->user_login,
                 'display_name'   => (string) $user->display_name,
-                'can_write_test' => current_user_can( 'manage_options' ) && ! empty( Site_Authority::state()['active'] ) && ! empty( Site_Authority::state()['content'] ) && 'connected' === ( get_option( OPTION_CONNECTION, array() )['status'] ?? '' ),
+                'can_write_test' => true === $this->create_test_draft_permission() && ! empty( Site_Authority::state()['active'] ) && ! empty( Site_Authority::state()['content'] ) && 'connected' === ( get_option( OPTION_CONNECTION, array() )['status'] ?? '' ),
             ),
             200
         );
     }
 
     public function create_test_draft( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+        $permission = $this->create_test_draft_permission();
+        if ( is_wp_error( $permission ) ) { return $permission; }
+
         $request_id = sanitize_text_field( (string) $request->get_param( 'request_id' ) );
 
         $post_id = wp_insert_post(
@@ -398,6 +412,9 @@ class Rest_API {
         }
         $this->global_configuration_stage = 'manager_include';
         if ( ! class_exists( '\\WP_Customize_Manager' ) ) {
+            // Native library dependency inside the authenticated WordPress REST lifecycle,
+            // not a WordPress bootstrap. Instantiate it immediately to obtain the
+            // current theme's registered controls and their native sanitizers.
             require_once ABSPATH . WPINC . '/class-wp-customize-manager.php';
         }
         $this->global_configuration_stage = 'manager_construct';

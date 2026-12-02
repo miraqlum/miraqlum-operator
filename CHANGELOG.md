@@ -1,12 +1,24 @@
 # Changelog
 
+## 1.3.27
+
+- Preserve supported native editor markup, query-string links and existing design through field-local checks and normal WordPress filtering.
+- Preserve unchanged, previously stored Global Styles CSS during authorized typed design edits. Remove the Connector's general raw sitewide CSS writer and new style-element insertion path.
+- Let native Elementor edits invalidate their derived page-assets cache without allowing cache-value writes or unrelated option deletion.
+- Revoke local access immediately and show server-side disconnect cleanup as pending until confirmed, with scoped retries.
+- Add Select all and Deselect all for plugin Allow selections, preserving exclusions and Connector self-protection.
+- Require the native post-creation capability, alongside connection-management permission, for connection-test drafts; avoid unrelated option reads during native identifier initialization.
+- Enqueue admin styling through WordPress, remove unused Core library includes and check the native attachment-deletion lifecycle.
+
+This public release includes the focused improvements since 1.3.23. Compatible same-channel ZIP updates preserve existing connections and local permissions. No automatic updater or new delegated permission is introduced.
+
 ## 1.3.23
 
 - Clarify the required hosted management service, local permissions, data exchange and supported native update/recovery paths.
 - Bind existing service-portal script preservation to the same target, field and prior occurrence count, without enabling new script insertion.
 - Preserve the existing connection and local authorization model during a compatible update.
 
-The independent GitHub release preserves the exact public ZIP submitted for WordPress.org review. Automated submission checks passed; manual review remains pending. This is not a WordPress.org release or approval.
+The independent GitHub release preserves the exact public ZIP submitted for WordPress.org review. Automated submission checks passed at submission. This was not a WordPress.org release or approval.
 
 ## 1.3.22
 

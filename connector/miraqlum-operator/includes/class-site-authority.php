@@ -15,10 +15,12 @@ final class Site_Authority {
     private array $last_native_failure = array();
     private array $admitted = array();
     private ?array $completed_plugin_update = null;
-    private array $css_text = array();
+    
     private array $plain_url_literals = array();
     private array $portal_baselines = array();
     private bool $observing_url_metadata = false;
+    private array $metadata_preservation_baselines = array();
+    private array $metadata_preservation_hooks = array();
     private array $native_content_ids = array();
     private int $native_content_creates = 0;
 
@@ -42,8 +44,6 @@ final class Site_Authority {
         // Defense in depth during an admitted native callback, not a PHP sandbox.
         add_filter( 'user_has_cap', array( $this, 'filter_caps' ), PHP_INT_MAX, 4 );
         add_filter( 'map_meta_cap', array( $this, 'filter_meta_caps' ), PHP_INT_MAX, 4 );
-        add_filter( 'wp_kses_allowed_html', array( $this, 'native_html_tags' ), PHP_INT_MAX, 2 );
-        add_filter( 'pre_kses', array( $this, 'preserve_pinned_scripts' ), -9999, 3 );
         add_filter( 'get_post_metadata', array( $this, 'observe_url_metadata' ), PHP_INT_MAX, 5 );
         add_action( 'set_current_user', array( $this, 'assert_bound_actor' ), PHP_INT_MAX );
         add_action( 'switch_blog', array( $this, 'assert_bound_blog' ), -9999, 3 );
@@ -70,6 +70,7 @@ final class Site_Authority {
         add_filter( 'delete_post_metadata', array( $this, 'protect_frame_meta_delete' ), -9999, 5 );
         add_action( 'wp_insert_post', array( $this, 'capture_frame_post' ), -9999, 3 );
         add_filter( 'pre_delete_post', array( $this, 'protect_frame_delete' ), -9999, 3 );
+        add_filter( 'pre_delete_attachment', array( $this, 'protect_frame_delete' ), -9999, 3 );
         add_filter( 'pre_trash_post', array( $this, 'protect_frame_trash' ), -9999, 3 );
         add_filter( 'pre_insert_term', array( $this, 'protect_frame_term_create' ), -9999, 3 );
         add_action( 'edit_terms', array( $this, 'protect_frame_term_effect' ), -9999, 3 );
@@ -191,7 +192,6 @@ final class Site_Authority {
     }
 
     private function execute( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-        $this->css_text = array();
         $this->plain_url_literals = array();
         $this->portal_baselines = array();
         $this->observing_url_metadata = false;
@@ -332,9 +332,11 @@ final class Site_Authority {
             return self::error( 'authority_native_outcome_requires_readback', 409, array_merge( self::native_failure( $error ), $this->last_native_failure ) );
         } finally {
             if ( $raw_media_check ) { remove_filter( 'wp_handle_sideload_prefilter', $raw_media_check ); }
+            foreach ( $this->metadata_preservation_hooks as $hook ) { remove_filter( $hook, array( $this, 'preserve_observed_metadata' ), PHP_INT_MAX ); }
+            $this->metadata_preservation_hooks = array();
+            $this->metadata_preservation_baselines = array();
             $this->executing = false;
-            $this->css_text = array();
-            $this->plain_url_literals = array();
+                $this->plain_url_literals = array();
             $this->portal_baselines = array();
             $this->observing_url_metadata = false;
             self::$remote_depth--;
@@ -482,7 +484,7 @@ final class Site_Authority {
         }
         if ( '' === $family ) { $family = $this->core_controller_family( $route, $method ); }
         if ( '' === $family || 'content' === $family && empty( $state['content'] ) || 'maintenance' === $family && empty( $state['maintenance'] ) ) { return self::error( 'authority_effect_not_delegated', 403 ); }
-        if ( ! $this->safe_input( $body ) || ! $this->safe_input( $query ) ) { return self::error( 'authority_active_input_forbidden', 403 ); }
+        if ( ! $this->safe_input( $body, 0, null, true ) || ! $this->safe_input( $query, 0, null, true ) ) { return self::error( 'authority_active_input_forbidden', 403 ); }
         return array( 'family' => $family, 'mutation' => isset( $contract ) ? ! $contract['read_only'] : ! $read, 'package_intent' => isset( $maintenance ) && is_array( $maintenance ) ? $maintenance : null, 'plugin_changes' => $plugin_changes, 'core_post_target' => $core_post_target ?? null, 'core_input' => $core_input ?? null, 'core_ability' => $core_ability ?? null, 'native_content_frame' => $contract['native_content_frame'] ?? null, 'theme_target' => $theme_target ?? null, 'theme_maintenance_target' => $theme_maintenance_target ?? null );
     }
 
@@ -751,28 +753,38 @@ final class Site_Authority {
         return self::error( 'authority_native_contract_not_qualified', 403 );
     }
 
-    private function safe_input( mixed $value, int $depth = 0 ): bool {
+    private function safe_input( mixed $value, int $depth = 0, mixed $baseline = null, bool $defer_preservation = false ): bool {
         if ( $depth > 64 ) { return false; }
         if ( is_array( $value ) ) {
             foreach ( $value as $key => $item ) {
                 // User/role/policy authority is denied by route and effect guards,
                 // not by banning ordinary business-data field names like "policy".
-                if ( is_string( $key ) && in_array( strtolower( $key ), array( 'custom_js', 'custom_javascript', 'custom_code', '_wp_attached_file', '__proto__', 'constructor', 'prototype' ), true ) ) { return false; }
+                $prior = is_array( $baseline ) ? ( $baseline[ $key ] ?? null ) : null;
+                // Preserve the established active-code boundary. A CSS-labelled
+                // native schema field is not, by its name alone, a code executor:
+                // providers may convert CSS input into validated typed properties.
+                $code_field = is_string( $key ) && in_array( strtolower( $key ), array( 'custom_js', 'custom_javascript', 'custom_code' ), true );
+                if ( is_string( $key ) && in_array( strtolower( $key ), array( '_wp_attached_file', '__proto__', 'constructor', 'prototype' ), true ) ) { return false; }
+                if ( $code_field && $item !== $prior && '' !== $item && null !== $item ) { return false; }
                 if ( is_string( $key ) && is_string( $item ) && in_array( strtolower( $key ), array( 'url', 'href', 'src', 'action', 'formaction', 'poster', 'xlink:href', 'link' ), true ) && wp_kses_bad_protocol( $item, self::content_protocols() ) !== $item ) { return false; }
                 if ( 'xml_structure' === $key ) {
                     if ( ! is_string( $item ) || ! $this->safe_structure( $item ) ) { return false; }
-                } elseif ( ! $this->safe_input( $item, $depth + 1 ) ) { return false; }
+                } elseif ( ! $this->safe_input( $item, $depth + 1, $prior, $defer_preservation ) ) { return false; }
             }
         } elseif ( is_string( $value ) ) {
             // Native metadata may encode structured data whose leaf values contain HTML.
             // Validate the decoded values, not JSON escaping as if it were rendered markup.
             if ( strlen( $value ) > 1 && in_array( $value[0], array( '{', '[' ), true ) ) {
                 $decoded = json_decode( $value, true );
-                if ( is_array( $decoded ) ) { return $this->safe_input( $decoded, $depth + 1 ); }
+                if ( is_array( $decoded ) ) { return $this->safe_input( $decoded, $depth + 1, is_string( $baseline ) ? json_decode( $baseline, true ) : $baseline, $defer_preservation ); }
             }
             if ( str_contains( $value, '<' ) ) {
+                $controls = new \WP_HTML_Tag_Processor( $value );
+                while ( $controls->next_tag( 'INPUT' ) ) {
+                    if ( ! in_array( strtolower( (string) $controls->get_attribute( 'type' ) ), array( 'radio', 'checkbox' ), true ) ) { return false; }
+                }
                 $tags = self::content_tags( wp_kses_allowed_html( 'post' ) );
-                $analyzed = $this->presentation_html( Portal_Integrity::placeholders( $value ) );
+                $analyzed = $this->preservation_markup( $value, is_string( $baseline ) ? $baseline : '', $defer_preservation );
                 if ( false === $analyzed ) { return false; }
                 $filtered = wp_kses( $analyzed, $tags, self::content_protocols() );
                 if ( $filtered !== $analyzed ) {
@@ -840,31 +852,60 @@ final class Site_Authority {
                 if ( str_starts_with( strtolower( (string) $attribute ), 'on' ) || 'srcdoc' === strtolower( (string) $attribute ) ) { unset( $tags[ $tag ][ $attribute ] ); }
             }
         }
-        // CSS is native presentation data. SCRIPT is never generally allowed.
-        $tags['style'] = array( 'id' => true, 'type' => true, 'media' => true );
+        // Native safe inline style attributes remain governed by Core safecss.
+        // STYLE/SCRIPT elements are never a new remote insertion capability.
+        unset( $tags['style'] );
         // Non-submitting native controls support CSS-only presentation, not form actions.
         $tags['input'] = array_fill_keys( array( 'type', 'class', 'id', 'name', 'value', 'checked', 'disabled', 'style', 'role', 'tabindex', 'aria-label', 'aria-labelledby', 'aria-describedby' ), true );
         return $tags;
     }
     private static function content_protocols(): array { return array( 'http', 'https', 'ftp', 'ftps', 'mailto', 'news', 'irc', 'ircs', 'gopher', 'nntp', 'feed', 'telnet', 'mms', 'rtsp', 'sms', 'svn', 'tel', 'fax', 'xmpp', 'webcal', 'urn' ); }
-    public function native_html_tags( array $tags, string $context ): array { return $this->executing && 'post' === $context ? self::content_tags( $tags ) : $tags; }
-    /** KSES parses HTML text, whereas STYLE is native RAWTEXT. Keep its exact text opaque to KSES. */
-    private function presentation_html( string $html, bool $restore = false ): string|false {
-        $parser = new \WP_HTML_Tag_Processor( $html );
-        while ( $parser->next_tag() ) {
-            if ( ! $restore && 'INPUT' === $parser->get_tag() && ! in_array( strtolower( (string) $parser->get_attribute( 'type' ) ), array( 'radio', 'checkbox' ), true ) ) { return false; }
-            if ( 'STYLE' !== $parser->get_tag() || ! method_exists( $parser, 'set_modifiable_text' ) ) { continue; }
-            $text = $parser->get_modifiable_text();
-            if ( $restore ) {
-                if ( isset( $this->css_text[ $text ] ) && ! $parser->set_modifiable_text( $this->css_text[ $text ] ) ) { return false; }
-            } elseif ( ! isset( $this->css_text[ $text ] ) ) {
-                $marker = 'mqsa-css-' . wp_generate_uuid4();
-                $this->css_text[ $marker ] = $text;
-                if ( ! $parser->set_modifiable_text( $marker ) ) { return false; }
-            }
+    /** Field-local analysis only: never registered on global KSES hooks. */
+    private function preservation_markup( string $html, string $baseline, bool $defer = false, ?array &$fragments = null ): string|false {
+        $fragments = array();
+        $remaining = array_count_values( $this->style_fragments( $baseline ) );
+        $marked = '';
+        $tags = array();
+        $this->style_fragments( $html, $marked, $tags );
+        $html = $marked;
+        foreach ( $tags as $tag => $fragment ) {
+            if ( ! $defer && empty( $remaining[ $fragment ] ) ) { return false; }
+            if ( ! $defer ) { --$remaining[ $fragment ]; }
+            $marker = '<!--mqsa-preserved-' . wp_generate_uuid4() . '-->';
+            $at = strpos( $html, $tag );
+            if ( false === $at ) { return false; }
+            $html = substr_replace( $html, $marker, $at, strlen( $tag ) );
+            $fragments[ $marker ] = $fragment;
         }
-        return $parser->get_updated_html();
+        $masked = Portal_Integrity::placeholders( $html );
+        if ( ! $defer ) {
+            try { Portal_Integrity::restore( $masked, $baseline ); }
+            catch ( \Throwable $error ) { return false; }
+        }
+        return $masked;
     }
+    /** Complete STYLE elements, with parser-confirmed raw-text contents. */
+    private function style_fragments( string $html, ?string &$marked = null, ?array &$tags = null ): array {
+        $parser = new \WP_HTML_Tag_Processor( $html );
+        $texts = array();
+        while ( $parser->next_tag( 'STYLE' ) ) {
+            if ( ! method_exists( $parser, 'set_modifiable_text' ) ) { throw $this->violation( 'authority_preservation_unavailable' ); }
+            $nonce = 'mqsa-style-token-' . wp_generate_uuid4();
+            $texts[ $nonce ] = $parser->get_modifiable_text();
+            if ( ! $parser->set_modifiable_text( $nonce ) ) { throw $this->violation( 'authority_preservation_unavailable' ); }
+        }
+        $result = array();
+        $marked = $parser->get_updated_html();
+        $tags = array();
+        foreach ( $texts as $nonce => $text ) {
+            if ( ! preg_match( '~<style\b[^>]*>' . preg_quote( $nonce, '~' ) . '</style\s*>~i', $marked, $match ) ) { throw $this->violation( 'authority_preservation_unavailable' ); }
+            $fragment = str_replace( $nonce, $text, $match[0] );
+            $result[] = $fragment;
+            $tags[ $match[0] ] = $fragment;
+        }
+        return $result;
+    }
+
     /** Preserve only exact admitted non-HTML URL data through native deep KSES. */
     private function pin_plain_url_literals( mixed $value, int $depth = 0 ): void {
         if ( $depth > 64 ) { return; }
@@ -892,35 +933,103 @@ final class Site_Authority {
         $this->observing_url_metadata = true;
         try {
             if ( ! current_user_can( 'edit_post', $object_id ) ) { return $value; }
-            if ( null !== $value ) { $values = array( $single && is_array( $value ) ? ( $value[0] ?? null ) : $value ); }
+            if ( null !== $value ) { return $value; }
             else {
                 $cache = wp_cache_get( $object_id, 'post_meta' );
                 if ( false === $cache ) { $loaded = update_meta_cache( 'post', array( $object_id ) ); $cache = $loaded[ $object_id ] ?? array(); }
-                $values = '' === $meta_key ? array_values( (array) $cache ) : ( $cache[ $meta_key ] ?? array() );
-                if ( $single && '' !== $meta_key ) { $values = array_slice( $values, 0, 1 ); }
+                $keys = '' === $meta_key ? array_keys( (array) $cache ) : array( $meta_key );
+                foreach ( $keys as $observed_key ) {
+                    $stored_values = $cache[ $observed_key ] ?? array();
+                    // Multi-valued metadata is ambiguous. A missing value is a
+                    // known absence, sufficient for an admitted plain URL leaf.
+                    if ( count( $stored_values ) > 1 ) { continue; }
+                    $stored = $stored_values[0] ?? null;
+                    if ( is_string( $stored ) && is_serialized( $stored ) ) { $stored = @unserialize( trim( $stored ), array( 'allowed_classes' => false, 'max_depth' => 64 ) ); }
+                    $this->metadata_preservation_baselines[ $object_id ][ $observed_key ] ??= $stored;
+                    $subtype = get_post_type( $object_id );
+                    $typed_hook = 'sanitize_post_meta_' . $observed_key . '_for_' . $subtype;
+                    // Keep WordPress's existing generic/subtype selection unchanged.
+                    $hook = has_filter( $typed_hook ) ? $typed_hook : 'sanitize_post_meta_' . $observed_key;
+                    if ( ! in_array( $hook, $this->metadata_preservation_hooks, true ) ) {
+                        add_filter( $hook, array( $this, 'preserve_observed_metadata' ), PHP_INT_MAX, 4 );
+                        $this->metadata_preservation_hooks[] = $hook;
+                    }
+                }
             }
-            foreach ( $values as $stored ) { $this->pin_metadata_url_literals( $stored ); }
+            // Prior metadata is restored only from its exact object/key/leaf.
+            // Never mix its URLs into the separate admitted-input literal map.
         } finally { $this->observing_url_metadata = false; }
         // Never short-circuit or replace the native metadata read.
         return $value;
     }
-    private function pin_metadata_url_literals( mixed $value, int $depth = 0 ): void {
-        if ( $depth > 64 ) { return; }
-        if ( is_array( $value ) ) { foreach ( $value as $item ) { $this->pin_metadata_url_literals( $item, $depth + 1 ); } return; }
-        // Inspect native stored data without instantiating objects or re-running metadata filters.
-        if ( is_string( $value ) && is_serialized( $value ) ) {
-            $this->pin_metadata_url_literals( @unserialize( trim( $value ), array( 'allowed_classes' => false, 'max_depth' => 64 ) ), $depth + 1 );
-            return;
+    /** Restore only an unchanged, natively normalized leaf actually read for this target/key. */
+    public function preserve_observed_metadata( mixed $value, string $key, string $type, string $subtype = '' ): mixed {
+        if ( ! $this->executing || 'post' !== $type || get_current_user_id() !== (int) ( $this->admitted['actor_id'] ?? 0 ) ) { return $value; }
+        $object_id = 0;
+        foreach ( debug_backtrace( DEBUG_BACKTRACE_PROVIDE_OBJECT, 24 ) as $frame ) {
+            $function = $frame['function'] ?? '';
+            if ( ! in_array( $function, array( 'add_metadata', 'update_metadata' ), true ) || isset( $frame['class'] ) ) { continue; }
+            // sanitize_meta() omits the object ID. Bind it to the actual Core metadata
+            // write frame, not another same-key object or a direct sanitizer call.
+            $source = ( new \ReflectionFunction( $function ) )->getFileName();
+            $core = ABSPATH . WPINC . '/meta.php';
+            if ( wp_normalize_path( realpath( $source ) ?: $source ) !== wp_normalize_path( realpath( $core ) ?: $core ) ) { return $value; }
+            $args = $frame['args'] ?? array();
+            if ( 'post' !== ( $args[0] ?? null ) || $key !== wp_unslash( $args[2] ?? '' ) ) { return $value; }
+            $object_id = (int) ( $args[1] ?? 0 );
+            break;
         }
-        $this->pin_plain_url_literals( $value, $depth );
+        $baseline = null;
+        if ( ! $this->observed_metadata_baseline( $object_id, $key, $baseline ) ) { return $value; }
+        return $this->preserve_metadata_leaves( $value, $baseline );
     }
-    public function preserve_pinned_scripts( string $html, mixed $allowed, array $protocols ): string {
-        if ( ! $this->executing ) { return $html; }
-        $literal = $this->plain_url_literals[ $html ] ?? null;
-        if ( is_string( $literal ) && wp_kses_bad_protocol( $literal, $protocols ) === $literal ) { $html = $literal; }
-        // This pre_kses filter does not skip the following native KSES split.
-        $masked = $this->presentation_html( Portal_Integrity::placeholders( $html ) );
-        return is_string( $masked ) ? $masked : $html;
+    private function observed_metadata_baseline( int $object_id, string $key, mixed &$baseline ): bool {
+        $observed = array_key_exists( $key, $this->metadata_preservation_baselines[ $object_id ] ?? array() );
+        if ( $observed && null !== $this->metadata_preservation_baselines[ $object_id ][ $key ] ) {
+            $baseline = $this->metadata_preservation_baselines[ $object_id ][ $key ];
+            return true;
+        }
+        // Core creates a revision of the same target during the native save.
+        // Its new metadata may preserve only the already-observed parent's key.
+        $revision = get_post( $object_id );
+        if ( $revision && 'revision' === $revision->post_type && current_user_can( 'edit_post', (int) $revision->post_parent ) && ! metadata_exists( 'post', $object_id, $key ) && array_key_exists( $key, $this->metadata_preservation_baselines[ (int) $revision->post_parent ] ?? array() ) ) {
+            $baseline = $this->metadata_preservation_baselines[ (int) $revision->post_parent ][ $key ];
+            return true;
+        }
+        $baseline = null;
+        return $observed;
+    }
+    private function preserve_metadata_leaves( mixed $value, mixed $baseline, int $depth = 0 ): mixed {
+        if ( $depth > 64 ) { return $value; }
+        if ( is_string( $value ) && isset( $this->plain_url_literals[ $value ] ) && $this->plain_url_literals[ $value ] !== null && wp_kses_post( $this->plain_url_literals[ $value ] ) === $value ) {
+            // Only a unique validated plain URL actually supplied to this admitted
+            // request; never markup, code, another object's prior content or a grant.
+            return $this->plain_url_literals[ $value ];
+        }
+        if ( is_array( $value ) ) {
+            // Native document nodes retain their own identity even if a provider reorders them.
+            if ( is_array( $baseline ) && isset( $value['id'], $baseline['id'] ) && $value['id'] !== $baseline['id'] ) { return $value; }
+            foreach ( $value as $key => $item ) {
+                $prior = is_array( $baseline ) && array_key_exists( $key, $baseline ) ? $baseline[ $key ] : null;
+                $value[ $key ] = $this->preserve_metadata_leaves( $item, $prior, $depth + 1 );
+            }
+            return $value;
+        }
+        if ( ! is_string( $value ) || $value === $baseline ) { return $value; }
+        if ( strlen( $value ) > 1 && in_array( $value[0], array( '{', '[' ), true ) ) {
+            $decoded = json_decode( $value, true ); $prior = is_string( $baseline ) ? json_decode( $baseline, true ) : $baseline;
+            if ( is_array( $decoded ) ) {
+                $restored = $this->preserve_metadata_leaves( $decoded, $prior, $depth + 1 );
+                return $restored === $decoded ? $value : wp_json_encode( $restored );
+            }
+        }
+        if ( ! is_string( $baseline ) ) { return $value; }
+        if ( wp_kses_post( $baseline ) !== $value || ! $this->safe_input( $baseline, 0, $baseline ) ) { return $value; }
+        // This is now bound to one observed object/key/leaf, so a different
+        // field's HTML-normalized URL cannot make this exact source ambiguous.
+        $plain_url = false !== filter_var( $baseline, FILTER_VALIDATE_URL ) && ! preg_match( '/[\x00-\x20\x7f<>"\'`]/', $baseline ) && esc_url_raw( $baseline, self::content_protocols() ) === $baseline && wp_kses_bad_protocol( $baseline, wp_allowed_protocols() ) === $baseline;
+        $existing_markup = $this->style_fragments( $baseline ) || Portal_Integrity::placeholders( $baseline ) !== $baseline;
+        return $plain_url || $existing_markup ? $baseline : $value;
     }
     public function assert_bound_actor(): void {
         if ( $this->executing && get_current_user_id() !== (int) ( $this->admitted['actor_id'] ?? 0 ) ) { throw $this->violation( 'authority_actor_switch_forbidden' ); }
@@ -1048,6 +1157,41 @@ final class Site_Authority {
         return $this->portal_baselines[ $id ][ $field ] ?? '';
     }
 
+    /** Restore only unchanged, already stored stylesheet leaves after Core's native filtering. */
+    private function preserve_global_style_leaves( array &$filtered, array $incoming, array $baseline ): bool {
+        $changed = false;
+        foreach ( $baseline as $key => $prior ) {
+            if ( 'css' === $key ) {
+                if ( is_string( $prior ) && '' !== $prior && isset( $incoming[ $key ] ) && $incoming[ $key ] === $prior && ! array_key_exists( $key, $filtered ) ) {
+                    $filtered[ $key ] = $prior;
+                    $changed = true;
+                }
+            } elseif ( is_array( $prior ) && isset( $incoming[ $key ] ) && is_array( $incoming[ $key ] ) ) {
+                $branch = isset( $filtered[ $key ] ) && is_array( $filtered[ $key ] ) ? $filtered[ $key ] : array();
+                if ( $this->preserve_global_style_leaves( $branch, $incoming[ $key ], $prior ) ) { $filtered[ $key ] = $branch; $changed = true; }
+            }
+        }
+        return $changed;
+    }
+
+    private function preserve_global_styles( array &$data, array $postarr, array $unsanitized, bool $update ): bool {
+        if ( 'wp_global_styles' !== ( $data['post_type'] ?? '' ) || ! $update ) { return false; }
+        $raw = wp_unslash( $unsanitized['post_content'] ?? $data['post_content'] ?? '' );
+        $incoming = json_decode( $raw, true );
+        $filtered = json_decode( wp_unslash( $data['post_content'] ?? '' ), true );
+        $baseline = json_decode( $this->portal_baseline( $data, $postarr, 'post_content', $update ), true );
+        if ( ! is_array( $incoming ) || ! is_array( $filtered ) || ! is_array( $baseline ) || empty( $incoming['isGlobalStylesUserThemeJSON'] ) || ! is_array( $incoming['styles'] ?? null ) || ! is_array( $baseline['styles'] ?? null ) ) { return false; }
+        $styles = is_array( $filtered['styles'] ?? null ) ? $filtered['styles'] : array();
+        if ( ! $this->preserve_global_style_leaves( $styles, $incoming['styles'], $baseline['styles'] ) ) { return false; }
+        // Do not undo a third-party save transform. Reuse Core's exact native projection,
+        // without granting edit_css/unfiltered_html or installing global filter overrides.
+        $expected = json_decode( wp_kses_post( wp_unslash( wp_filter_global_styles_post( wp_slash( $raw ) ) ) ), true );
+        if ( $expected !== $filtered ) { throw $this->violation( 'authority_preservation_transform_conflict' ); }
+        $filtered['styles'] = $styles;
+        $data['post_content'] = wp_slash( wp_json_encode( $filtered, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) );
+        return true;
+    }
+
     public function protect_post( array $data, array $postarr, array $unsanitized, bool $update ): array {
         if ( ! $this->executing ) { return $data; }
         $this->assert_bound_actor();
@@ -1058,14 +1202,29 @@ final class Site_Authority {
             if ( ! $revision && (int) ( $postarr['ID'] ?? 0 ) !== $target ) { throw $this->violation( 'authority_core_target_changed' ); }
         }
         $type = get_post_type_object( $data['post_type'] ?? '' );
-        $native = array( 'post', 'page', 'attachment', 'revision', 'nav_menu_item', 'wp_block', 'wp_navigation', 'wp_template', 'wp_template_part', 'wp_global_styles', 'custom_css' );
+        $native = array( 'post', 'page', 'attachment', 'revision', 'nav_menu_item', 'wp_block', 'wp_navigation', 'wp_template', 'wp_template_part', 'wp_global_styles' );
         if ( ! $type || ! in_array( $type->name, $native, true ) && ! $type->public ) { throw $this->violation( 'authority_post_type_forbidden' ); }
-        if ( ! $this->safe_input( wp_unslash( array_intersect_key( $data, array_flip( array( 'post_content', 'post_excerpt', 'post_title' ) ) ) ) ) ) { throw $this->violation( 'authority_post_content_forbidden' ); }
+        if ( ! $this->safe_input( wp_unslash( $data['post_title'] ?? '' ) ) ) { throw $this->violation( 'authority_post_content_forbidden' ); }
+        $preserved_global_styles = $this->preserve_global_styles( $data, $postarr, $unsanitized, $update );
         foreach ( array( 'post_content', 'post_excerpt' ) as $field ) {
+            if ( 'post_content' === $field && $preserved_global_styles ) { continue; }
             if ( isset( $data[ $field ] ) ) {
-                $restored = $this->presentation_html( Portal_Integrity::restore( wp_unslash( $data[ $field ] ), $this->portal_baseline( $data, $postarr, $field, $update ) ), true );
-                if ( false === $restored ) { throw $this->violation( 'authority_post_content_forbidden' ); }
-                $data[ $field ] = wp_slash( $restored );
+                $baseline = $this->portal_baseline( $data, $postarr, $field, $update );
+                $raw = wp_unslash( $unsanitized[ $field ] ?? $data[ $field ] );
+                // Validate the actual Core-filtered effect; native producers may emit harmless HTML that Core normalizes.
+                // Caller admission and exact prior-fragment checks remain independent and unchanged.
+                if ( ! $this->safe_input( wp_unslash( $data[ $field ] ), 0, $baseline ) ) { throw $this->violation( 'authority_post_content_forbidden' ); }
+                $fragments = array();
+                $masked = $this->preservation_markup( $raw, $baseline, false, $fragments );
+                if ( false === $masked ) { throw $this->violation( 'authority_post_content_forbidden' ); }
+                if ( $masked !== $raw ) {
+                    // Preserve only prior exact fragments in this actual target/field.
+                    // Never overwrite another plugin's save transform silently.
+                    if ( wp_kses_post( $raw ) !== wp_unslash( $data[ $field ] ) ) { throw $this->violation( 'authority_preservation_transform_conflict' ); }
+                    $clean = wp_kses( $masked, self::content_tags( wp_kses_allowed_html( 'post' ) ), self::content_protocols() );
+                    $clean = Portal_Integrity::restore( $clean, $baseline );
+                    $data[ $field ] = wp_slash( strtr( $clean, $fragments ) );
+                }
             }
         }
         return $data;
@@ -1080,7 +1239,9 @@ final class Site_Authority {
             if ( ! is_string( $value ) || str_contains( $value, '..' ) || str_starts_with( $value, '/' ) || str_contains( $value, ':' ) ) { throw $this->violation( 'authority_media_path_forbidden' ); }
             return $check;
         }
-        if ( ! $this->safe_input( array( $key => $value ) ) ) { throw $this->violation( 'authority_meta_effect_forbidden' ); }
+        $baseline = get_post_meta( $object_id, $key, true );
+        if ( 'revision' === get_post_type( $object_id ) && ! metadata_exists( 'post', $object_id, $key ) ) { $this->observed_metadata_baseline( $object_id, $key, $baseline ); }
+        if ( ! $this->safe_input( array( $key => $value ), 0, array( $key => $baseline ) ) ) { throw $this->violation( 'authority_meta_effect_forbidden' ); }
         return $check;
     }
 
@@ -1100,7 +1261,7 @@ final class Site_Authority {
         $this->assert_frame_write();
         if ( $this->executing && 'active_plugins' === $option ) { $this->assert_plugin_activation_changes( $value, get_option( $option, array() ) ); }
         if ( $this->native_theme_option( $option, $value ) ) { return; }
-        if ( $this->native_initial_identifier( $option, $value, get_option( $option, false ) ) ) { return; }
+        if ( $this->native_initial_identifier( $option, $value, null, true ) ) { return; }
         $this->assert_bound_actor();
         if ( $this->executing && ! $this->option_allowed( $option, $operation ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
     }
@@ -1117,11 +1278,14 @@ final class Site_Authority {
         return in_array( $option, array( 'theme_switched', 'theme_switch_menu_locations' ), true );
     }
 
-    private function native_initial_identifier( string $option, mixed $value, mixed $old ): bool {
-        if ( ! $this->executing || 'content' !== ( $this->admitted['family'] ?? '' ) || ! empty( $old ) || ! is_string( $value ) ) { return false; }
+    private function native_initial_identifier( string $option, mixed $value, mixed $old, bool $load_old = false ): bool {
+        if ( ! $this->executing || 'content' !== ( $this->admitted['family'] ?? '' ) || ! is_string( $value ) ) { return false; }
         foreach ( require __DIR__ . '/authority-transports.php' as $binding ) {
             $pattern = $binding['initialize_once_options'][ $option ] ?? null;
-            if ( is_string( $pattern ) && preg_match( $pattern, $value ) ) { return true; }
+            if ( is_string( $pattern ) && preg_match( $pattern, $value ) ) {
+                // Read prior state only for an exact locally declared, valid identifier.
+                return empty( $load_old ? get_option( $option, false ) : $old );
+            }
         }
         return false;
     }

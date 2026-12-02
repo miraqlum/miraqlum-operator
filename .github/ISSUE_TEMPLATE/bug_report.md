@@ -8,6 +8,7 @@ assignees: ''
 
 **Versions**
 WordPress / PHP / MiraQlum Connector:
+AI client and relevant installed provider/version:
 
 **Steps to reproduce**
 
@@ -15,4 +16,7 @@ WordPress / PHP / MiraQlum Connector:
 
 **Actual result and sanitized error code**
 
-Do not include credentials, private content or customer data. For account/site-specific help email support@operator.miraqlum.com. For vulnerabilities use SECURITY.md.
+**How was the result checked?**
+For example: current task status, native editor/readback, or the published page. If the result is unknown, do not repeat the write merely to reproduce it.
+
+Do not include credentials, private URLs/content, task payloads, customer data or account-specific identifiers. For private account/site help email support@operator.miraqlum.com. For vulnerabilities use SECURITY.md.

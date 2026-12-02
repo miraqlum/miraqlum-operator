@@ -7,6 +7,11 @@ if ( '' === $miraqlum_connection_option || '' === $miraqlum_audit_option ) { exi
 
 delete_option( $miraqlum_connection_option . '_authority_v1' );
 delete_option( $miraqlum_connection_option . '_pairing_pending' );
+// Explicit removal discards this channel's cleanup-only state; the Connection UI
+// tells administrators to wait for server-side confirmation before uninstalling.
+delete_option( $miraqlum_connection_option . '_revoke_pending' );
+delete_option( $miraqlum_connection_option . '_action_lock' );
+wp_clear_scheduled_hook( $miraqlum_connection_option . '_revoke_retry' );
 delete_option( $miraqlum_connection_option );
 delete_option( $miraqlum_audit_option );
 // Delete only this channel's replay markers. Never touch native content or design.

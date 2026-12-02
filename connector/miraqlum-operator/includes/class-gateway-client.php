@@ -36,8 +36,10 @@ class Gateway_Client {
         return $this->request( 'GET', '/api/sites/' . rawurlencode( $site_id ) . '/audit', null, $control_token );
     }
 
-    public function revoke( string $site_id, string $control_token ): array|\WP_Error {
-        return $this->request( 'POST', '/api/sites/' . rawurlencode( $site_id ) . '/revoke', array(), $control_token );
+    public function revoke( string $site_id, string $control_token, string $generation, string $previous_generation = '' ): array|\WP_Error {
+        $payload = array( 'expected_generation' => $generation );
+        if ( '' !== $previous_generation && $previous_generation !== $generation ) { $payload['previous_generation'] = $previous_generation; }
+        return $this->request( 'POST', '/api/sites/' . rawurlencode( $site_id ) . '/revoke', $payload, $control_token );
     }
 
     public function reconnect_credential( string $site_id, string $control_token, array $payload ): array|\WP_Error {

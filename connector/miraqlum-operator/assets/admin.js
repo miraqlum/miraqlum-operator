@@ -1,4 +1,4 @@
-/* MiraQlum clipboard controls. GPL-2.0-or-later. */
+/* MiraQlum admin controls. GPL-2.0-or-later. */
 (function () {
     'use strict';
 
@@ -51,6 +51,16 @@
     });
 
     document.addEventListener('click', function (event) {
+        var selection = event.target.closest('[data-mqwc-package-select]');
+        if (selection) {
+            var permissions = selection.closest('[data-mqwc-package-permissions]');
+            if (permissions) {
+                permissions.querySelectorAll('input[name="packages[]"]:not(:disabled)').forEach(function (input) {
+                    input.checked = selection.dataset.mqwcPackageSelect === 'all';
+                });
+            }
+            return;
+        }
         var button = event.target.closest('[data-mqwc-copy],[data-mqwc-value]');
         if (button) {
             var input = button.dataset.mqwcCopy ? document.getElementById(button.dataset.mqwcCopy) : null;
