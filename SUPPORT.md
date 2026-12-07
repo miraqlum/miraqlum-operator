@@ -7,7 +7,7 @@
 - Vulnerabilities: [private security reporting](SECURITY.md)
 - Plans and terms: [official website](https://operator.miraqlum.com/)
 
-For a bug, include WordPress/PHP/Connector versions, the AI client used, minimal steps, expected and actual behavior and a sanitized error code. Connector **1.3.27** is the current public release. Capabilities depend on your installed plugins, their native APIs and your locally delegated permissions; describe the intended task rather than assuming every provider field is writable.
+For a bug, include WordPress/PHP/Connector versions, the AI client used, minimal steps, expected and actual behavior and a sanitized error code. Connector **1.3.28** is the current public release. Capabilities depend on your installed plugins, their native APIs and your locally delegated permissions; describe the intended task rather than assuming every provider field is writable.
 
 If a task reports an unknown result, ask for its current status and a fresh readback before retrying. Do not assume that an error means no WordPress change occurred. If Disconnect reports cleanup pending, keep the plugin installed until confirmation or contact private support.
 

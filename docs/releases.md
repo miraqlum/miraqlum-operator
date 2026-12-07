@@ -1,20 +1,24 @@
 # Release process
 
-## Current release 1.3.27
+## Current release 1.3.28
 
-Install [miraqlum-operator-1.3.27.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip), the named plugin asset, not GitHub's automatic Source code archive. The unchanged original package is **113,593 bytes** and contains **26 files**.
+Install [miraqlum-operator-1.3.28.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.28/miraqlum-operator-1.3.28.zip), the named plugin asset, not GitHub's automatic Source code archive. The unchanged original package is **115,787 bytes** and contains **27 files**.
 
 SHA-256:
 
-`bb1b37a988c7b09394c2910c5b3464825537b8987cdb7389b443a41ca5499fba`
+`bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`
 
-Tag [v1.3.27](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.27) identifies the matching public source. The [release manifest](../release-manifest.json) records the package checksum and every shipped file. GitHub availability is independent of WordPress.org approval; no Directory approval is claimed.
+Tag [v1.3.28](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.28) identifies the matching public source. The [release manifest](../release-manifest.json) records the package checksum and every shipped file. GitHub availability is independent of WordPress.org approval; no Directory approval is claimed.
 
-Since 1.3.23, the Connector improves native editor/content compatibility, scopes existing-content preservation to its actual target, confirms or retries server-side disconnect cleanup, and adds Select all / Deselect all controls for the local Allow column. Version 1.3.27 also checks the native post-creation capability for the connection-test draft and avoids unnecessary internal option lookups. The local authorization boundary remains in WordPress. See the [changelog](../CHANGELOG.md).
+Version 1.3.28 strengthens security and connection-state handling, improves local revocation reliability and preserves established native editing and maintenance workflows. The local authorization boundary remains in WordPress. See the [changelog](../CHANGELOG.md).
 
 For a normal compatible upgrade, upload this ZIP and replace the existing MiraQlum Operator plugin without disconnecting, reconnecting or saving permissions again. Bulk-selection buttons only change the unsaved form; save permissions only when you intentionally change the delegated scope.
 
-The published MCP Registry record remains **1.3.23**. It describes the hosted MCP connection and is separate from the downloadable Connector release **1.3.27**. This release does not publish or change the Registry entry.
+The published MCP Registry record remains **1.3.23**. It describes the hosted MCP connection and is separate from the downloadable Connector release **1.3.28**. This release does not publish or change the Registry entry.
+
+## Historical release 1.3.27
+
+[Release v1.3.27](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.27) remains unchanged, including its original 113,593-byte ZIP and 26-file source manifest. Original ZIP SHA-256: `bb1b37a988c7b09394c2910c5b3464825537b8987cdb7389b443a41ca5499fba`.
 
 ## Historical release 1.3.23
 

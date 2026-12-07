@@ -3,7 +3,7 @@ Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.3.27
+Stable tag: 1.3.28
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -128,6 +128,11 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.28 =
+* Keep local revocation and newer permissions authoritative during concurrent connection actions.
+* Preserve current identities during delayed replies, cleanup retries and connection replacement.
+* Retain native WordPress editing and installed-software maintenance within local permissions.
 
 = 1.3.27 =
 * Check the native post-creation capability as well as connection-management permission before creating a connection-test draft.

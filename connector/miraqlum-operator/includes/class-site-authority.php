@@ -3,6 +3,7 @@ namespace MiraQlum\WPConnector;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once __DIR__ . '/class-native-content-frame.php';
+require_once __DIR__ . '/class-local-state.php';
 
 /**
  * Site-local admission boundary. This is NOT a WordPress authentication provider.
@@ -80,8 +81,7 @@ final class Site_Authority {
     }
 
     public static function state(): array {
-        $value = get_option( self::option(), array() );
-        return is_array( $value ) ? $value : array();
+        return Local_State::value( self::option() );
     }
 
     /** Only called by a local, nonce-checked admin action (also used by isolated QA). */
@@ -89,7 +89,9 @@ final class Site_Authority {
         if ( ! current_user_can( 'manage_options' ) ) {
             return self::error( 'local_admin_required', 403 );
         }
-        $state = self::state();
+        $snapshot = Local_State::read( self::option() );
+        if ( is_wp_error( $snapshot ) ) { return $snapshot; }
+        $state = $snapshot['value'];
         // A remote request can never invoke this local-only action.
         if ( self::$remote_depth > 0 || defined( 'REST_REQUEST' ) && REST_REQUEST ) { return self::error( 'local_admin_required', 403 ); }
         $state['actor_id'] = get_current_user_id();
@@ -104,7 +106,7 @@ final class Site_Authority {
         $state['maintenance_policy']['excluded_identity'] = array();
         foreach ( $state['maintenance_policy']['excluded'] as $file ) {
             $identity = self::plugin_identity( $file );
-            $old_identity = self::state()['maintenance_policy']['excluded_identity'][ $file ] ?? null;
+            $old_identity = $snapshot['value']['maintenance_policy']['excluded_identity'][ $file ] ?? null;
             if ( $identity || $old_identity ) { $state['maintenance_policy']['excluded_identity'][ $file ] = $identity['metadata'] ?? $old_identity; }
         }
         $state['consented_at'] = gmdate( 'c' );
@@ -113,7 +115,7 @@ final class Site_Authority {
         $state['generation'] = wp_generate_uuid4();
         unset( $state['secret'] );
         $state['site_key'] = $state['site_key'] ?? wp_generate_uuid4();
-        update_option( self::option(), $state, false );
+        if ( ! Local_State::write( self::option(), $snapshot, $state ) ) { return Local_State::failure(); }
         if ( 'locally_trusted_dynamic' === $state['maintenance_policy']['mode'] ) {
             if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/includes/plugin.php'; }
             foreach ( get_plugins() as $file => $metadata ) { self::record_plugin_trust( $file, $state ); }
@@ -153,17 +155,35 @@ final class Site_Authority {
     public function revoke_local(): void {
         if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Local administrator permission is required.', 'miraqlum-operator' ) ); }
         check_admin_referer( 'mqwc_authority_revoke' );
-        self::revoke();
+        $result = self::revoke();
+        if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_code() ) ); }
         wp_safe_redirect( admin_url( 'admin.php?page=' . ADMIN_SLUG . '&tab=connection' ) );
         exit;
     }
 
-    public static function revoke(): void {
-        $state = self::state();
+    public static function revoke( ?string $expected_generation = null ): bool|\WP_Error {
+        $snapshot = Local_State::read( self::option() );
+        if ( is_wp_error( $snapshot ) ) { return $snapshot; }
+        $original = $snapshot['value'];
+        $result = self::revoke_snapshot( $snapshot, $expected_generation );
+        if ( ! is_wp_error( $result ) ) { return $result; }
+        // The only same-generation writer initializes its secret once. If it
+        // wins this CAS, revoke that same grant; never retry over a new consent.
+        $current = Local_State::read( self::option() );
+        if ( is_wp_error( $current ) || ! empty( $original['secret'] ) || empty( $current['value']['secret'] ) ) { return $result; }
+        $without_secret = $current['value'];
+        unset( $without_secret['secret'] );
+        if ( $without_secret !== $original ) { return $result; }
+        return self::revoke_snapshot( $current, $expected_generation );
+    }
+
+    private static function revoke_snapshot( array $snapshot, ?string $expected_generation ): bool|\WP_Error {
+        $state = $snapshot['value'];
+        if ( null !== $expected_generation && ( $state['generation'] ?? '' ) !== $expected_generation ) { return Local_State::failure(); }
         $state['active'] = false;
         $state['generation'] = wp_generate_uuid4();
         unset( $state['secret'] );
-        update_option( self::option(), $state, false );
+        return Local_State::write( self::option(), $snapshot, $state ) ? true : Local_State::failure();
     }
 
     public function authenticate( \WP_REST_Request $request ): bool|\WP_Error {
@@ -215,7 +235,8 @@ final class Site_Authority {
         // a role. This operation cannot grant, replace or reactivate authority.
         if ( '/miraqlum/v1/authority/revoke' === ( $envelope['route'] ?? '' ) ) {
             if ( 'POST' !== ( $envelope['method'] ?? '' ) || ! empty( $envelope['body'] ) || ! empty( $envelope['query'] ) || ! empty( $envelope['files'] ) ) { return self::error( 'authority_revoke_invalid', 400 ); }
-            self::revoke();
+            $revoked = self::revoke( $state['generation'] );
+            if ( is_wp_error( $revoked ) ) { return $revoked; }
             return new \WP_REST_Response( array( 'revoked' => true, 'generation_before' => $state['generation'] ), 200 );
         }
         $actor = get_userdata( (int) ( $state['actor_id'] ?? 0 ) );

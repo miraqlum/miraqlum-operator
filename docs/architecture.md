@@ -1,6 +1,6 @@
 # MiraQlum Operator — architecture and MCP
 
-Public Connector: **1.3.27**. Hosted Gateway: **0.15.33**, with a separate release cycle.
+Public Connector: **1.3.28**. The hosted service has a separate release cycle.
 
 ## Components and responsibilities
 
@@ -35,7 +35,7 @@ Supported content and design operations use WordPress and installed providers' n
 
 An administrator delegates content/design/SEO and, optionally, maintenance of eligible installed software. Maintenance exclusions and Connector protection remain in force. New plugins and themes are installed locally by the owner. Bulk Allow selection changes the local plugin choices, including rows hidden by search; exclusions, themes and permission modes are unaffected. Saving remains an explicit local action.
 
-Disconnect revokes local access immediately. If server-side cleanup cannot be confirmed, the plugin shows a pending state and retains retry information rather than reporting completion. Keep it installed until cleanup is confirmed; reconnect retries that cleanup first.
+Local access is revoked independently of remote cleanup. The Connection screen distinguishes confirmed cleanup from unresolved or locally closed states; follow its recovery guidance before removing the plugin.
 
 ## Integration and evaluation
 

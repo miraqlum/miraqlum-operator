@@ -1,6 +1,6 @@
 # Product evolution and roadmap
 
-Current public Connector: **1.3.27**. The separately released hosted Gateway is **0.15.33**.
+Current public Connector: **1.3.28**. The hosted service has a separate release cycle.
 
 The public product roadmap is maintained on the official MiraQlum Operator website:
 

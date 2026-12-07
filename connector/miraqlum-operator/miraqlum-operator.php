@@ -3,7 +3,7 @@
  * Plugin Name: MiraQlum Operator
  * Plugin URI: https://operator.miraqlum.com/
  * Description: Connect WordPress to ChatGPT and Claude with MCP. Edit supported pages, improve SEO, and manage trusted plugins with checked results.
- * Version: 1.3.27
+ * Version: 1.3.28
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Author: Márkus Péter / MiraQlum
@@ -67,5 +67,6 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\\bootstrap' );
 
 
 register_deactivation_hook( __FILE__, static function (): void {
-    Site_Authority::revoke();
+    $result = Site_Authority::revoke();
+    if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_code() ) ); }
 } );

@@ -100,6 +100,9 @@ class Admin {
 
         $site_id = (string) ( $connection['site_id'] ?? '' );
         $remote  = $this->gateway->site_info( $site_id, (string) ( $connection['control_token'] ?? '' ) );
+        if ( ! $this->connection->is_connected() || $this->connection->get() !== $connection ) {
+            return array( 'status' => 'disconnected', 'label' => __( 'Not connected', 'miraqlum-operator' ), 'description' => __( 'Local WordPress access changed while the connection was being checked. Review the current Connection state.', 'miraqlum-operator' ), 'class' => 'is-disconnected' );
+        }
         if ( is_wp_error( $remote ) ) {
             $code = (string) $remote->get_error_code();
             if ( 'site_not_connected' === $code ) {

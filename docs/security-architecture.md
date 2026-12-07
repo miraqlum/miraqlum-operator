@@ -1,6 +1,6 @@
 # Security and privacy
 
-This describes public Connector **1.3.27** and its connection to the separately operated MiraQlum service.
+This describes public Connector **1.3.28** and its connection to the separately operated MiraQlum service.
 
 The Connector is a site-side boundary for the hosted MiraQlum service. A WordPress administrator chooses the local delegation. Signed requests are checked against the current site, channel, actor, grant generation, operation and target; native WordPress permissions still apply.
 
@@ -8,7 +8,7 @@ The Connector-only credential is not a WordPress Application Password and does n
 
 Tasks require exact acceptance and are checked through native readback and durable receipts. Unknown outcomes must be reported and verified before retry; a network error alone does not establish whether a write occurred. A test-draft request requires both connection-management permission and the post type's native creation capability, including when invoked internally.
 
-Local revocation does not depend on a successful service response. Disconnect revokes local access first, then confirms server-side cleanup. If that confirmation fails, the plugin retains generation-bound retry state and reports cleanup as pending. Do not remove the plugin until cleanup is confirmed. Cleanup for an earlier connection must not revoke a newer generation.
+Local access is revoked independently of remote cleanup. The Connection screen distinguishes confirmed cleanup from unresolved or locally closed states; follow its recovery guidance before removing the plugin. Local revocation blocks subsequent authorized requests; it does not interrupt WordPress/PHP work already in progress.
 
 This is not a sandbox for trusted installed PHP. A compromised service could misuse the scope already delegated until revoked. Existing vendor updaters may provide external packages for already-installed plugin updates. Software update risk is not eliminated by using Core APIs.
 

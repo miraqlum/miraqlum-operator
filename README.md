@@ -9,14 +9,14 @@
 Connect WordPress to ChatGPT or Claude through the **Model Context Protocol (MCP)**.  
 Ask for real website work, keep control of permissions, and check the result.
 
-[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.27-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip)
+[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.28-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.28/miraqlum-operator-1.3.28.zip)
 
-[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/)
+[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.28/miraqlum-operator-1.3.28.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/)
 
 [![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
 [![Free plan](https://img.shields.io/badge/Start-Free-238636)](https://operator.miraqlum.com/plans/)
-[![Release](https://img.shields.io/badge/Release-v1.3.27-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.27)
+[![Release](https://img.shields.io/badge/Release-v1.3.28-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28)
 [![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 [![M8ven Score](https://m8ven.ai/badge/mcp/miraqlum-miraqlum-operator-xehuvu?v=3cc82d2e8a8130221a3d4b29e8dfeab0)](https://m8ven.ai/mcp/miraqlum-miraqlum-operator-xehuvu?s=readme)
 
@@ -55,7 +55,7 @@ Capabilities depend on your WordPress installation, native provider interfaces, 
 
 ## Get started
 
-1. **[Download MiraQlum Operator 1.3.27](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
+1. **[Download MiraQlum Operator 1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.28/miraqlum-operator-1.3.28.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
 2. In WordPress, open **Plugins → Add New → Upload Plugin**. Install and activate.
 3. In **MiraQlum → Connection**, choose the local permissions and link your MiraQlum account using Google.
 4. Follow **MiraQlum → Setup Guide**, or [install the Claude Community connector](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC). Use a compatible AI client.
@@ -68,7 +68,7 @@ Already using the same public Connector? See [update and migration guidance](doc
 ## What changed since 1.3.23
 
 - **Smoother native editing:** preserve supported editor markup, existing design and query-string links while WordPress applies its normal filtering. Native Elementor edits can invalidate their derived page-assets cache without granting a general options writer.
-- **Clearer revocation:** local access closes immediately. If server-side cleanup is unavailable, the Connection screen shows it as pending and keeps a scoped retry path until confirmed.
+- **Stronger connection handling:** improved local revocation reliability and connection-state consistency. Local access is revoked independently of remote cleanup. The Connection screen distinguishes confirmed cleanup from unresolved or locally closed states; follow its recovery guidance before removing the plugin.
 - **Quicker permission selection:** Select all and Deselect all affect the plugin Allow selections; exclusions and Connector self-protection remain in force.
 - **More accurate checks:** creating a connection-test draft requires WordPress's native post-creation capability as well as connection-management permission. Identifier initialization avoids unrelated option lookups.
 - **Compatible updates:** retain the existing connection and local permissions during an ordinary same-channel ZIP replacement.
@@ -116,7 +116,7 @@ The official MCP Registry record describes the same hosted MCP endpoint; its ver
 
 ## Releases and licensing
 
-[**Release v1.3.27**](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.27) includes the original installable ZIP, SHA-256 checksum and source manifest. The hosted service is separate from the public Connector.
+[**Release v1.3.28**](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28) includes the original installable ZIP, SHA-256 checksum and source manifest. The hosted service is separate from the public Connector.
 
 [Changelog](CHANGELOG.md) · [GPL-2.0-or-later license](LICENSE.txt) · [Notices](connector/miraqlum-operator/NOTICE.txt)
 

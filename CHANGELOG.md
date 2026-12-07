@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.28
+
+- Strengthen security and connection-state handling.
+- Improve the reliability of local access revocation and connection recovery.
+- Preserve native WordPress editing, maintenance and existing locally delegated permissions during compatible updates.
+
+The release preserves the original public package submitted for WordPress.org review. Review remains in progress; no WordPress.org approval is claimed. Earlier releases and tags remain unchanged.
+
 ## 1.3.27
 
 - Preserve supported native editor markup, query-string links and existing design through field-local checks and normal WordPress filtering.

@@ -2,11 +2,11 @@
 
 ## Current distribution
 
-GitHub Releases hosts the named public Connector ZIP. The website can link directly to the release asset or release page. Installation and compatible updates are manual WordPress ZIP uploads. The current **1.3.27** public plugin has no GitHub updater or independent Update URI.
+GitHub Releases hosts the named public Connector ZIP. The website can link directly to the release asset or release page. Installation and compatible updates are manual WordPress ZIP uploads. The current **1.3.28** public plugin has no GitHub updater or independent Update URI.
 
-The named 1.3.27 asset preserves the exact frozen public ZIP and matches the public source and release manifest. No review-only variant, hidden feature or alternate execution path is introduced. GitHub distribution does not claim WordPress.org approval or Directory availability. The earlier v1.3.22 and v1.3.23 tags and assets remain unchanged.
+The named 1.3.28 asset preserves the exact frozen public ZIP and matches the public source and release manifest. No review-only variant, hidden feature or alternate execution path is introduced. GitHub distribution does not claim WordPress.org approval or Directory availability. The earlier v1.3.22 and v1.3.23 tags and assets remain unchanged.
 
-The existing MCP Registry publication remains version **1.3.23**; the Connector download is **1.3.27**. These versions describe separate release records. The repository's `server.json` continues to reflect the published Registry metadata. The existing Registry workflow performs read-only verification and does not publish a new entry. No Registry update is part of this Connector release.
+The existing MCP Registry publication remains version **1.3.23**; the Connector download is **1.3.28**. These versions describe separate release records. The repository's `server.json` continues to reflect the published Registry metadata. The existing Registry workflow performs read-only verification and does not publish a new entry. No Registry update is part of this Connector release.
 
 ## Smallest future self-distributed update model — proposal, not implemented
 

@@ -2,7 +2,7 @@
 
 ## Install
 
-Use the named **[miraqlum-operator-1.3.27.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.27/miraqlum-operator-1.3.27.zip)** asset in [Release v1.3.27](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.27). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
+Use the named **[miraqlum-operator-1.3.28.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.28/miraqlum-operator-1.3.28.zip)** asset in [Release v1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
 
 Requirements: WordPress 6.5+, PHP 8.0+, an HTTPS website, a WordPress administrator and a MiraQlum account. The hosted service is required. AI-client features and subscriptions are separate.
 
@@ -35,7 +35,7 @@ Ask for one clearly scoped draft, then check its result. Specify the website whe
 
 Local permissions can be revoked in MiraQlum → Connection even if the service is unavailable. Deactivation closes the local Connector entry. Removing the plugin preserves WordPress content; it does not cancel a service subscription or erase historical service records.
 
-If Disconnect cannot confirm server-side cleanup, local access remains revoked and the Connection screen shows cleanup as pending. The plugin retries through WordPress scheduling or before reconnecting; **Retry server-side revocation** lets you try again. Keep the plugin installed and active until confirmation so those retries can complete. The retained cleanup credential does not authorize WordPress tasks.
+Local access is revoked independently of remote cleanup. The Connection screen distinguishes confirmed cleanup from unresolved or locally closed states; follow its recovery guidance before removing the plugin. If cleanup remains pending, keep the plugin installed while its available retry completes or contact support. An unresolved cleanup message is not confirmation of server-side revocation.
 
 ## Help
 
