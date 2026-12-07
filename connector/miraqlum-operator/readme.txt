@@ -3,12 +3,12 @@ Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.3.28
+Stable tag: 1.3.29
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect WordPress to ChatGPT and Claude via MCP. Edit supported pages, improve SEO and manage trusted plugins with checked results.
+Connect WordPress to ChatGPT and Claude via MCP. Edit content, media, native design and supported SEO with checked results.
 
 == Description ==
 
@@ -27,7 +27,8 @@ You request and approve work in your chosen AI client, outside the WordPress das
 * **Pages and posts:** create drafts, edit supported WordPress content, work with media and publish when authorized.
 * **Gutenberg and Elementor:** use supported native editing capabilities, including compatible Elementor elements and styles. Elementor's own MCP access must be enabled for native Elementor tools.
 * **SEO:** review and change supported SEO metadata through the installed provider's native capabilities and permissions.
-* **Installed-software maintenance:** inspect installed plugins, activate or deactivate approved targets, apply supported updates and carry out bounded recovery tasks. Supported installed themes can be selected locally for switching and WordPress.org updates.
+* **Content data:** work with supported WooCommerce product fields, ACF values and other qualified native content operations within local permissions.
+* **Read-only software checks:** inspect installed plugins and themes and check their available update offers. Software administration is performed locally in WordPress.
 * **Site checks:** inspect available WordPress capabilities, check supported website health information and review the results of tasks.
 
 Capabilities depend on installed plugins, WordPress versions, available native APIs and your permissions. Not every plugin or setting is supported.
@@ -38,15 +39,11 @@ Supported native editors handle their own structured design properties and valid
 
 Your AI client uses one MiraQlum MCP connection. You choose which actions the site permits under **MiraQlum > Connection**. Approved tasks can then run within that scope without repeated wp-admin clicks for every internal step.
 
-You can opt in to maintaining **current and future plugins you install or trust locally**. With this setting, a newly installed eligible plugin can join the maintenance scope without another round of checkboxes. You can exclude individual plugins. This does **not** start automatic updates, permit arbitrary remote software installation or allow MiraQlum to manage its own Connector. Each requested task still follows the AI client's approval and the site's native permission checks.
+This release supports non-administrative work: content, media, native design, supported SEO and content data, metrics, cache and non-sensitive settings. Read-only plugin/theme inventories and update checks remain available. Native permissions, schemas and result checks still apply to every supported task.
 
-New plugins and themes are installed locally by the site owner in WordPress. MiraQlum works with supported already-installed software under local permissions. It does not offer remote installation of new plugins/themes or accept a caller-supplied executable ZIP or package URL.
+= Software administration stays in WordPress =
 
-= How installed-software maintenance works =
-
-An approved plugin update uses the current update offer supplied to WordPress for that installed plugin, then the native WordPress upgrader. The offer can come from WordPress.org or from the installed plugin's vendor updater. An existing premium plugin update may therefore download an executable package from that vendor's server. MiraQlum does not replace this with its own software catalogue or let the AI supply an arbitrary package source.
-
-Supported plugin version recovery is limited to verified WordPress.org release history and replacement of an already-installed, locally authorized target. It does not install an absent plugin or restore the plugin's database. Supported theme updates use verified WordPress.org packages. Back up your site before software changes; native update mechanisms do not eliminate software compatibility or supply-chain risks.
+This Connector does not remotely install, update, activate, deactivate, delete or restore plugins, or install, update or switch themes. There is no remote executable-package upload, vendor-package installation or hidden setting that enables those actions. The site owner manages installed software locally in WordPress, including normal updates to this Connector.
 
 Direct administration of WordPress users, roles, passwords and sessions is unavailable through the delegated task connection. Unsupported or unverifiable actions are reported rather than silently bypassing permissions. Verified results are checked against WordPress; incomplete work is reported honestly.
 
@@ -75,7 +72,7 @@ After connection, opening the plugin's admin page can check connection/account-l
 
 When you request AI work, the site, MiraQlum service and your chosen ChatGPT or Claude client exchange the relevant instructions, WordPress content, media references or files, capability/schema information and results needed for that task. This can include personal information contained in your site or request. The service may use server-side AI for planning or recovery as described in the Privacy Notice. Google sign-in and your AI client's own interactions are governed by their respective terms; the Connector does not receive your Google or AI-client password.
 
-**Native maintenance connections:** Requested installed-software checks, updates and supported recovery may contact WordPress.org APIs and downloads at https://api.wordpress.org and https://downloads.wordpress.org through native WordPress APIs. Updates can also use the installed plugin's vendor-supplied update service and package URL, as explained above. Those destinations depend on the software already installed on your site. They are not a MiraQlum-operated external plugin store.
+**Read-only software checks:** Requested inventory and update checks may contact https://api.wordpress.org and the update services registered by installed plugins through native WordPress APIs. The destinations depend on the software installed on your site. The Connector does not download or install executable update packages through remote tasks.
 
 **Service-portal frontend assets:** WordPress pages containing MiraQlum service-portal embeds depend on first-party JavaScript at https://mcp.miraqlum-operator.com/web/assets/app-v1.js and https://mcp.miraqlum-operator.com/web/assets/auth0.js . The visitor's browser requests these assets when viewing a page that includes their script tags. The Connector bundles Subresource Integrity hashes for these fixed assets and handles their pinned tags during content processing. These scripts are not automatically enqueued throughout wp-admin by plugin installation or activation.
 
@@ -83,7 +80,7 @@ When you request AI work, the site, MiraQlum service and your chosen ChatGPT or 
 
 **Revoking access:** You can revoke local permission even if the service is unreachable. Disconnecting or deactivating stops new tasks through that grant. Normal compatible updates preserve the site connection. Removing the plugin keeps WordPress content, but does not erase service records or cancel subscriptions. The plugin's local audit records task/connection metadata and sanitized error codes; service-side retention and privacy rights are described in the Privacy Notice.
 
-If the service cannot confirm a disconnect, local access remains revoked and the Connection screen shows remote cleanup as pending. The plugin retains only the connection identifiers and cleanup credential needed to finish that revocation, and retries through WordPress scheduling or before reconnecting. Keep the plugin installed and active until cleanup is confirmed; removing it stops those retries. This cleanup material does not authorize WordPress tasks.
+The Connection screen distinguishes confirmed remote cleanup from unresolved or locally closed states. An unresolved outcome is not confirmation that remote cleanup completed; follow the displayed recovery guidance. While cleanup is pending, the plugin retains only the connection identifiers and cleanup credential needed for retries through WordPress scheduling or before reconnecting. Keep the plugin installed and active while those retries are pending; removing it stops them. Local access remains revoked, and cleanup material does not authorize WordPress tasks.
 
 Read the [Terms of Service](https://operator.miraqlum.com/terms-of-service/), [Privacy Notice](https://operator.miraqlum.com/privacy-notice/), and [Data Processing Agreement](https://operator.miraqlum.com/data-processing-agreement/). Your AI provider's own terms also apply.
 
@@ -100,14 +97,11 @@ Read the [Terms of Service](https://operator.miraqlum.com/terms-of-service/), [P
 = Will it work with every WordPress plugin? =
 No. MiraQlum discovers available native WordPress and plugin capabilities. Some actions may be unsupported or require a plugin's own settings or permissions.
 
-= Do I have to select each plugin for maintenance? =
-No. A WordPress administrator can enable maintenance of current and future locally trusted installed plugins, with optional exclusions. This only authorizes eligible maintenance requests; it does not run updates without a task.
+= Can my AI administer plugins or themes? =
+No. This release does not provide remote plugin installation, update, activation, deactivation, deletion or version recovery, or theme installation, update or switching. Manage software locally in WordPress. Read-only inventory and update-offer checks remain available.
 
-= Can my AI install any new plugin? =
-No. The site owner installs new plugins and themes locally in WordPress. MiraQlum can then maintain supported installed software within the saved permissions.
-
-= Can an installed plugin update download a package from its vendor? =
-Yes. Eligible installed plugin updates use WordPress's native current update offer, which may be supplied by that plugin's vendor updater. The AI cannot supply an arbitrary executable package. Plugin recovery and supported theme updates are limited to the WordPress.org paths described above.
+= What happens when I upgrade from an earlier Connector release? =
+A normal compatible upgrade preserves the existing connection, site identity and local content permissions. Earlier software-maintenance permissions do not authorize remote software administration in this release. No additional permission save or reconnect is required merely to apply this narrower release.
 
 = Does every small step require another WordPress approval? =
 No. Initial connection and local permission choices take place in WordPress. Your AI client approves the requested task under its own workflow; the site checks each action against the saved permissions.
@@ -128,6 +122,11 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.29 =
+* Remove remote plugin and theme administration; retain read-only inventory and update checks.
+* Preserve supported native content, media, structured design, SEO and content-data workflows.
+* Remove software-maintenance permission controls while preserving compatible connections and the local revocation safeguards introduced in 1.3.28.
 
 = 1.3.28 =
 * Keep local revocation and newer permissions authoritative during concurrent connection actions.

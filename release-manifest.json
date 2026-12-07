@@ -1,11 +1,11 @@
 {
-  "version": "1.3.28",
-  "tag": "v1.3.28",
-  "artifact": "miraqlum-operator-1.3.28.zip",
-  "artifact_bytes": 115787,
-  "artifact_sha256": "bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e",
+  "version": "1.3.29",
+  "tag": "v1.3.29",
+  "artifact": "miraqlum-operator-1.3.29.zip",
+  "artifact_bytes": 105901,
+  "artifact_sha256": "94ad1b16176d777a1c12bf55c5ba94735154854cb0f98f0d349943679e9d669c",
   "source_repository": "https://github.com/miraqlum/miraqlum-operator",
-  "source_ref": "v1.3.28",
+  "source_ref": "v1.3.29",
   "source_directory": "connector/miraqlum-operator",
   "license": "GPL-2.0-or-later",
   "zip_metadata": {
@@ -42,13 +42,13 @@
     },
     {
       "path": "miraqlum-operator/admin/authority-ui.php",
-      "bytes": 7952,
-      "sha256": "a6876f32b0990c34b7f6c2bc4340de60bf4aa5848568c816872cc45c1188aa1b"
+      "bytes": 3255,
+      "sha256": "bd5f226175c12fbacfc33f35f263914e949796ff240ec6135ef23f773e044fa5"
     },
     {
       "path": "miraqlum-operator/admin/class-admin.php",
-      "bytes": 39660,
-      "sha256": "722a9b1585bbcdcaa4a3f5be16872a9def58a8e3d42e1e96d5c58475f915e935"
+      "bytes": 39668,
+      "sha256": "629af53a62e5e4d18cac98368d69698efb770bc7916f92e3b7659c7e517a0c06"
     },
     {
       "path": "miraqlum-operator/assets/admin.css",
@@ -57,8 +57,8 @@
     },
     {
       "path": "miraqlum-operator/assets/admin.js",
-      "bytes": 3680,
-      "sha256": "220f4d3977fc6cacdbe042db77b2dc2a20e73f6232cda323bad3f6c76b0ad751"
+      "bytes": 2790,
+      "sha256": "d82e95dd515c920652ae2231cab857aebf89c1f6727d175568f0061e41645fd7"
     },
     {
       "path": "miraqlum-operator/assets/miraqlum-menu-icon.png",
@@ -73,12 +73,12 @@
     {
       "path": "miraqlum-operator/channel-profile.php",
       "bytes": 417,
-      "sha256": "a641a82a7f9f3562fa84fa91cf9d894da13ab48e97790150d4db7552fb192247"
+      "sha256": "d43986a9446951048eeaf18d7051c0f48236a2881fdb0c0a13fa7a066d0c4ff7"
     },
     {
       "path": "miraqlum-operator/includes/authority-contracts.php",
-      "bytes": 3616,
-      "sha256": "96d7ad7a59b638a7cf65fcfd1dc111cc8894acf9aecd11309061985bc2a94ef6"
+      "bytes": 3176,
+      "sha256": "322d535641898ae1095ceba2b55e158997378fe839c37969da4037e790623602"
     },
     {
       "path": "miraqlum-operator/includes/authority-transports.php",
@@ -87,8 +87,8 @@
     },
     {
       "path": "miraqlum-operator/includes/class-abilities.php",
-      "bytes": 82375,
-      "sha256": "cfbd7703a742ab251f87c0f737fb2218be70ad33e528f4252171b24b02c8a973"
+      "bytes": 51703,
+      "sha256": "864c05651dcd341cb261e4b4aaf8c95c8d7c74ff9bda9acc4ff684d6c35fed53"
     },
     {
       "path": "miraqlum-operator/includes/class-audit.php",
@@ -132,13 +132,13 @@
     },
     {
       "path": "miraqlum-operator/includes/class-rest.php",
-      "bytes": 49993,
-      "sha256": "4adcd2b00ee75e48502becca9cf93b1881ed092d8a83bd6d1fc8296ec64c33d8"
+      "bytes": 50017,
+      "sha256": "ac5b0aa1785c78480064ab011008c07ccc6fc504180d2fde6c394d8b42154b79"
     },
     {
       "path": "miraqlum-operator/includes/class-site-authority.php",
-      "bytes": 109535,
-      "sha256": "e7e162b9cff5f25aca32bdf51df3100f0705d9b7553bee6f92a76640df453370"
+      "bytes": 87196,
+      "sha256": "9ac5b724cb86a9b27ed2987bffc632ebea7f4a3f054d249a16a0c40094e2bfcc"
     },
     {
       "path": "miraqlum-operator/includes/class-sitewide-layout.php",
@@ -152,13 +152,13 @@
     },
     {
       "path": "miraqlum-operator/miraqlum-operator.php",
-      "bytes": 3300,
-      "sha256": "6b9da958adf3b710bf191901cd7cdc50ba91ecbea31abe4d2c866d39a1de6d36"
+      "bytes": 3291,
+      "sha256": "ff44927b20d4165391a54bc7bf2259530ebcdb25eeb2370cc749dee54926f771"
     },
     {
       "path": "miraqlum-operator/readme.txt",
-      "bytes": 18243,
-      "sha256": "1a8da4b40ea04cbf275e7010f136d606ba370e9d1f53da62e1e720747628fc83"
+      "bytes": 17509,
+      "sha256": "e92111161e326890bdd404ea66770678ad9d4b839fe0d10923fbae53b79aa1a9"
     },
     {
       "path": "miraqlum-operator/uninstall.php",

@@ -1,20 +1,26 @@
 # Release process
 
-## Current release 1.3.28
+## Current release 1.3.29
 
-Install [miraqlum-operator-1.3.28.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.28/miraqlum-operator-1.3.28.zip), the named plugin asset, not GitHub's automatic Source code archive. The unchanged original package is **115,787 bytes** and contains **27 files**.
+Install [miraqlum-operator-1.3.29.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip), the named plugin asset, not GitHub's automatic Source code archive. The unchanged original package is **105,901 bytes** and contains **27 files**.
 
 SHA-256:
 
-`bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`
+`94ad1b16176d777a1c12bf55c5ba94735154854cb0f98f0d349943679e9d669c`
 
-Tag [v1.3.28](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.28) identifies the matching public source. The [release manifest](../release-manifest.json) records the package checksum and every shipped file. GitHub availability is independent of WordPress.org approval; no Directory approval is claimed.
+Tag [v1.3.29](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.29) identifies the matching public source. The [release manifest](../release-manifest.json) records the package checksum and every shipped file. GitHub availability is independent of WordPress.org approval; no Directory approval is claimed.
 
-Version 1.3.28 strengthens security and connection-state handling, improves local revocation reliability and preserves established native editing and maintenance workflows. The local authorization boundary remains in WordPress. See the [changelog](../CHANGELOG.md).
+Version 1.3.29 removes remote plugin/theme administration and focuses on non-administrative native workflows. Read-only software inventory, update checks and diagnostics remain, together with the security, revocation and connection-state improvements from 1.3.28. The local authorization boundary remains in WordPress. See the [changelog](../CHANGELOG.md).
 
-For a normal compatible upgrade, upload this ZIP and replace the existing MiraQlum Operator plugin without disconnecting, reconnecting or saving permissions again. Bulk-selection buttons only change the unsaved form; save permissions only when you intentionally change the delegated scope.
+For a normal compatible upgrade, upload this ZIP and replace the existing MiraQlum Operator plugin without disconnecting, reconnecting or saving permissions again. Save permissions only when you intentionally change the delegated scope.
 
-The published MCP Registry record remains **1.3.23**. It describes the hosted MCP connection and is separate from the downloadable Connector release **1.3.28**. This release does not publish or change the Registry entry.
+The published MCP Registry record remains **1.3.23**. It describes the hosted MCP connection and is separate from the downloadable Connector release **1.3.29**. This release does not publish or change the Registry entry.
+
+## Historical release 1.3.28
+
+[Release v1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28) remains unchanged, including its original 115,787-byte ZIP and 27-file source manifest. Original ZIP SHA-256: `bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`.
+
+Earlier releases document historical functionality. Use 1.3.29 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
 
 ## Historical release 1.3.27
 
@@ -22,7 +28,7 @@ The published MCP Registry record remains **1.3.23**. It describes the hosted MC
 
 ## Historical release 1.3.23
 
-Install [miraqlum-operator-1.3.23.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip), the named plugin asset, not GitHub's automatic Source code archive. The original package is 108,315 bytes and contains 26 files.
+Historical package: [miraqlum-operator-1.3.23.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.23/miraqlum-operator-1.3.23.zip), the named plugin asset, not GitHub's automatic Source code archive. The original package is 108,315 bytes and contains 26 files.
 
 SHA-256:
 

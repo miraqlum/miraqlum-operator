@@ -1,6 +1,6 @@
-# MiraQlum Operator — architecture and MCP
+# MiraQlum Operator â€” architecture and MCP
 
-Public Connector: **1.3.28**. The hosted service has a separate release cycle.
+Public Connector: **1.3.29**. The hosted service has a separate release cycle.
 
 ## Components and responsibilities
 
@@ -33,7 +33,7 @@ The Connector is distributed under GPL-2.0-or-later. The separate hosted service
 
 Supported content and design operations use WordPress and installed providers' native data, permissions and validation. Elementor remains natively editable; it requires compatible native capabilities and enabled Elementor MCP access. The Connector does not provide a general custom-code insertion endpoint. Existing locally stored design and service embeds are preserved only within their actual target and field during supported edits.
 
-An administrator delegates content/design/SEO and, optionally, maintenance of eligible installed software. Maintenance exclusions and Connector protection remain in force. New plugins and themes are installed locally by the owner. Bulk Allow selection changes the local plugin choices, including rows hidden by search; exclusions, themes and permission modes are unaffected. Saving remains an explicit local action.
+An administrator delegates supported non-administrative content, design, SEO and content-data operations. Software inventory and update information remain read-only. Remote plugin/theme installation, activation, deactivation, update, rollback, switching and deletion are not part of this release. Manage software locally in WordPress. Discovery or learned knowledge cannot enable a removed writer.
 
 Local access is revoked independently of remote cleanup. The Connection screen distinguishes confirmed cleanup from unresolved or locally closed states; follow its recovery guidance before removing the plugin.
 

@@ -162,7 +162,7 @@ class Rest_API {
         return new \WP_REST_Response(
             array(
                 'ok'             => true,
-                'authority'      => array_merge( array_intersect_key( Site_Authority::state(), array_flip( array( 'site_key', 'generation', 'channel', 'content', 'maintenance' ) ) ), array( 'runtime' => method_exists( Site_Authority::class, 'runtime_info' ) ? Site_Authority::runtime_info() : array( 'revision' => 'unavailable' ) ) ),
+                'authority'      => array_merge( array_intersect_key( Site_Authority::state(), array_flip( array( 'site_key', 'generation', 'channel', 'content', 'maintenance' ) ) ), array( 'maintenance' => false, 'runtime' => method_exists( Site_Authority::class, 'runtime_info' ) ? Site_Authority::runtime_info() : array( 'revision' => 'unavailable' ) ) ),
                 'site_name'      => get_bloginfo( 'name' ),
                 'site_url'       => home_url( '/' ),
                 'wp_version'     => get_bloginfo( 'version' ),

@@ -15,7 +15,6 @@ final class Site_Authority {
     private static int $remote_depth = 0;
     private array $last_native_failure = array();
     private array $admitted = array();
-    private ?array $completed_plugin_update = null;
     
     private array $plain_url_literals = array();
     private array $portal_baselines = array();
@@ -37,11 +36,14 @@ final class Site_Authority {
         } );
         add_action( 'admin_post_mqwc_authority_save', array( $this, 'save_local' ) );
         add_action( 'admin_post_mqwc_authority_revoke', array( $this, 'revoke_local' ) );
-        add_action( 'upgrader_process_complete', array( $this, 'record_local_plugin_install' ), 20, 2 );
-        add_action( 'upgrader_process_complete', array( $this, 'observe_completed_plugin_update' ), PHP_INT_MAX, 2 );
         add_filter( 'upgrader_pre_install', array( $this, 'guard_upgrader' ), PHP_INT_MAX, 2 );
         add_filter( 'upgrader_source_selection', array( $this, 'guard_upgrader_source' ), PHP_INT_MAX, 4 );
-        add_action( 'deleted_plugin', array( $this, 'forget_deleted_plugin' ), 20, 2 );
+        add_filter( 'validate_plugin_requirements', array( $this, 'guard_software_requirements' ), PHP_INT_MAX, 2 );
+        add_filter( 'validate_theme_requirements', array( $this, 'guard_software_requirements' ), PHP_INT_MAX, 2 );
+        add_action( 'deactivate_plugin', array( $this, 'deny_software_effect' ), -9999 );
+        add_action( 'pre_uninstall_plugin', array( $this, 'deny_software_effect' ), -9999 );
+        add_action( 'delete_plugin', array( $this, 'deny_software_effect' ), -9999 );
+        add_action( 'delete_theme', array( $this, 'deny_software_effect' ), -9999 );
         // Defense in depth during an admitted native callback, not a PHP sandbox.
         add_filter( 'user_has_cap', array( $this, 'filter_caps' ), PHP_INT_MAX, 4 );
         add_filter( 'map_meta_cap', array( $this, 'filter_meta_caps' ), PHP_INT_MAX, 4 );
@@ -85,7 +87,7 @@ final class Site_Authority {
     }
 
     /** Only called by a local, nonce-checked admin action (also used by isolated QA). */
-    public static function consent( bool $content, bool $maintenance, array $packages = array(), array $abilities = array(), array $maintenance_policy = array() ): array|\WP_Error {
+    public static function consent( bool $content ): array|\WP_Error {
         if ( ! current_user_can( 'manage_options' ) ) {
             return self::error( 'local_admin_required', 403 );
         }
@@ -99,16 +101,8 @@ final class Site_Authority {
         $state['site_url'] = home_url( '/' );
         $state['channel'] = CHANNEL;
         $state['content'] = $content;
-        $state['maintenance'] = $maintenance;
-        $state['packages'] = $packages;
-        $state['abilities'] = $abilities;
-        $state['maintenance_policy'] = array( 'mode' => 'locally_trusted_dynamic' === ( $maintenance_policy['mode'] ?? '' ) ? 'locally_trusted_dynamic' : 'selected', 'excluded' => array_values( array_filter( (array) ( $maintenance_policy['excluded'] ?? array() ), 'is_string' ) ) );
-        $state['maintenance_policy']['excluded_identity'] = array();
-        foreach ( $state['maintenance_policy']['excluded'] as $file ) {
-            $identity = self::plugin_identity( $file );
-            $old_identity = $snapshot['value']['maintenance_policy']['excluded_identity'][ $file ] ?? null;
-            if ( $identity || $old_identity ) { $state['maintenance_policy']['excluded_identity'][ $file ] = $identity['metadata'] ?? $old_identity; }
-        }
+        // Historical package selections are inert; this release has no remote software administration.
+        $state['maintenance'] = false;
         $state['consented_at'] = gmdate( 'c' );
         $state['active'] = true;
         // Every local policy change invalidates requests made against the old grant.
@@ -116,10 +110,6 @@ final class Site_Authority {
         unset( $state['secret'] );
         $state['site_key'] = $state['site_key'] ?? wp_generate_uuid4();
         if ( ! Local_State::write( self::option(), $snapshot, $state ) ) { return Local_State::failure(); }
-        if ( 'locally_trusted_dynamic' === $state['maintenance_policy']['mode'] ) {
-            if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/includes/plugin.php'; }
-            foreach ( get_plugins() as $file => $metadata ) { self::record_plugin_trust( $file, $state ); }
-        }
         return $state;
     }
 
@@ -128,25 +118,7 @@ final class Site_Authority {
         check_admin_referer( 'mqwc_authority_save' );
         $secured = Portal_Integrity::secure_existing();
         if ( is_wp_error( $secured ) ) { wp_die( esc_html( $secured->get_error_code() ) ); }
-        // Initial UI delegates installed packages only. New packages are selected locally.
-        $packages = array();
-        if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/includes/plugin.php'; }
-        $selected = isset( $_POST['packages'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['packages'] ) ) : array();
-        foreach ( get_plugins() as $file => $data ) {
-            if ( in_array( $file, $selected, true ) && plugin_basename( PLUGIN_FILE ) !== $file ) {
-                $packages[ $file ] = array( 'version' => $data['Version'], 'status' => is_plugin_active( $file ) ? 'active' : 'inactive' );
-            }
-        }
-        $selected_themes = isset( $_POST['themes'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['themes'] ) ) : array();
-        foreach ( wp_get_themes() as $slug => $theme ) {
-            if ( in_array( $slug, $selected_themes, true ) ) { $packages[ 'theme:' . $slug ] = array( 'version' => $theme->get( 'Version' ), 'status' => get_stylesheet() === $slug ? 'active' : 'inactive', 'source' => 'installed' ); }
-        }
-        $mode = isset( $_POST['maintenance_mode'] ) ? sanitize_key( wp_unslash( $_POST['maintenance_mode'] ) ) : 'selected';
-        $excluded = isset( $_POST['excluded_plugins'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['excluded_plugins'] ) ) : array();
-        // Preserve exclusions for currently absent packages; ordinary rendering cannot erase them.
-        $absent = array_diff( self::state()['maintenance_policy']['excluded'] ?? array(), array_keys( get_plugins() ) );
-        $policy = array( 'mode' => $mode, 'excluded' => array_values( array_unique( array_merge( $excluded, $absent ) ) ) );
-        $result = self::consent( ! empty( $_POST['content'] ), ! empty( $_POST['maintenance'] ), $packages, array(), $policy );
+        $result = self::consent( ! empty( $_POST['content'] ) );
         if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_code() ) ); }
         wp_safe_redirect( admin_url( 'admin.php?page=' . ADMIN_SLUG . '&tab=connection' ) );
         exit;
@@ -288,9 +260,7 @@ final class Site_Authority {
         }
         $previous = get_current_user_id();
         $response = null;
-        $intent = null;
         $raw_media_check = null;
-        $this->completed_plugin_update = null;
         $this->last_native_failure = array();
         $this->native_content_ids = array();
         $this->native_content_creates = 0;
@@ -324,7 +294,6 @@ final class Site_Authority {
                 };
                 add_filter( 'wp_handle_sideload_prefilter', $raw_media_check );
             }
-            $intent = $admission['package_intent'] ?? null;
             $response = rest_do_request( $native );
             if ( $write && $response->get_status() >= 400 ) {
                 // A native provider may catch its own exception after a partial
@@ -368,18 +337,6 @@ final class Site_Authority {
             }
             wp_set_current_user( $previous );
             kses_init();
-            // A confirmed native file update is distinct from a later activation failure.
-            // It may refresh the existing target identity, never claim job success or replay a write.
-            $completed = $this->completed_plugin_update;
-            $this->completed_plugin_update = null;
-            if ( ( $response instanceof \WP_REST_Response && $response->get_status() < 400 || is_array( $completed ) ) && is_array( $intent ) && 'dynamic_maintenance' === ( $intent['kind'] ?? '' ) ) {
-                $fresh = self::state();
-                if ( ( $fresh['generation'] ?? '' ) === $state['generation'] && ! empty( $fresh['active'] ) && ! self::plugin_excluded( $intent['file'], $fresh ) ) {
-                    $current = self::plugin_identity( $intent['file'] );
-                    if ( $current && ( ! is_array( $completed ) || $completed === $current ) && ( hash_equals( $intent['identity']['metadata'], $current['metadata'] ) || ( $current['version'] !== $intent['identity']['version'] && $current['version'] === ( $intent['desired_version'] ?? null ) ) ) ) { self::record_plugin_trust( $intent['file'], $fresh, $intent['recovery_version'] ); }
-                    elseif ( ! $current ) { delete_option( self::plugin_trust_key( $state['generation'], $intent['file'] ) ); }
-                }
-            }
         }
     }
 
@@ -443,10 +400,9 @@ final class Site_Authority {
         if ( $read && ( '/' === $route || '/wp/v2' === $route || '/wp-abilities/v1/abilities' === $route || str_starts_with( $route, '/wp-abilities/v1/abilities/' ) && ! str_ends_with( $route, '/run' ) ) ) {
             return array( 'family' => 'discovery' );
         }
-        if ( empty( $state['content'] ) && empty( $state['maintenance'] ) ) { return self::error( 'authority_local_consent_required', 403 ); }
+        if ( empty( $state['content'] ) ) { return self::error( 'authority_local_consent_required', 403 ); }
         // Credentials, arbitrary options, batches, code and other APIs have no default route.
         $family = '';
-        $plugin_changes = array();
         if ( preg_match( '#^/wp/v2/(posts|pages|blocks|media|categories|tags|menus|menu-items|menu-locations|global-styles)(?:/[0-9]+)?(?:/revisions(?:/[0-9]+)?)?$#D', $route ) ) {
             $family = 'content';
         } elseif ( '/wp/v2/settings' === $route ) {
@@ -480,33 +436,11 @@ final class Site_Authority {
                 $core_input = $body['input'];
                 $core_ability = $match[1];
             }
-            if ( 'maintenance' === $family && ! $read ) {
-                $input = $body['input'] ?? $query['input'] ?? array();
-                // GET/DELETE query fields arrive as strings. Use the native
-                // schema sanitizer before comparing the permission semantics.
-                $input = rest_sanitize_value_from_schema( $input, wp_get_ability( $match[1] )->get_input_schema(), 'input' );
-                if ( is_wp_error( $input ) ) { return $input; }
-                $maintenance = $this->maintenance_target( $contract, $input, $state );
-                if ( is_wp_error( $maintenance ) ) { return $maintenance; }
-                if ( 'theme' === ( $contract['package_kind'] ?? '' ) ) { $theme_maintenance_target = $input['slug']; }
-                if ( 'theme' === ( $contract['package_kind'] ?? '' ) && 'active' === ( $input['desired_value']['status'] ?? '' ) ) { $theme_target = $input['slug']; }
-                // Only the locally resolved, admitted installed target may change activation state.
-
-                if ( 'plugin' === ( $contract['package_kind'] ?? '' ) ) {
-                    $target = $input[ $contract['target_field'] ] ?? '';
-                    $plugins = get_plugins();
-                    if ( 'plugin' === $contract['target_field'] && isset( $plugins[ $target ] ) ) { $plugin_changes[] = $target; }
-                    elseif ( 'slug' === $contract['target_field'] ) {
-                        $matches = array_values( array_filter( array_keys( $plugins ), static fn( $file ) => str_starts_with( $file, $target . '/' ) || $file === $target . '.php' ) );
-                        if ( count( $matches ) === 1 ) { $plugin_changes = $matches; }
-                    }
-                }
-            }
         }
         if ( '' === $family ) { $family = $this->core_controller_family( $route, $method ); }
-        if ( '' === $family || 'content' === $family && empty( $state['content'] ) || 'maintenance' === $family && empty( $state['maintenance'] ) ) { return self::error( 'authority_effect_not_delegated', 403 ); }
+        if ( ! in_array( $family, array( 'content', 'discovery' ), true ) || 'content' === $family && empty( $state['content'] ) ) { return self::error( 'authority_effect_not_delegated', 403 ); }
         if ( ! $this->safe_input( $body, 0, null, true ) || ! $this->safe_input( $query, 0, null, true ) ) { return self::error( 'authority_active_input_forbidden', 403 ); }
-        return array( 'family' => $family, 'mutation' => isset( $contract ) ? ! $contract['read_only'] : ! $read, 'package_intent' => isset( $maintenance ) && is_array( $maintenance ) ? $maintenance : null, 'plugin_changes' => $plugin_changes, 'core_post_target' => $core_post_target ?? null, 'core_input' => $core_input ?? null, 'core_ability' => $core_ability ?? null, 'native_content_frame' => $contract['native_content_frame'] ?? null, 'theme_target' => $theme_target ?? null, 'theme_maintenance_target' => $theme_maintenance_target ?? null );
+        return array( 'family' => $family, 'mutation' => isset( $contract ) ? ! $contract['read_only'] : ! $read, 'core_post_target' => $core_post_target ?? null, 'core_input' => $core_input ?? null, 'core_ability' => $core_ability ?? null, 'native_content_frame' => $contract['native_content_frame'] ?? null );
     }
 
     /** New registered resources using the reviewed Core controller family need no per-field adapter. */
@@ -551,141 +485,28 @@ final class Site_Authority {
 
 
     public function guard_upgrader( mixed $result, array $extra ): mixed {
-        if ( ! $this->executing || is_wp_error( $result ) ) { return $result; }
-        if ( 'maintenance' !== ( $this->admitted['family'] ?? '' ) ) { throw $this->violation( 'authority_software_effect_not_delegated' ); }
-        $plugin = $extra['plugin'] ?? null;
-        if ( 'plugin' === ( $extra['type'] ?? '' ) && 'update' === ( $extra['action'] ?? '' ) && is_string( $plugin ) && in_array( $plugin, $this->admitted['plugin_changes'] ?? array(), true ) && isset( get_plugins()[ $plugin ] ) && is_file( WP_PLUGIN_DIR . '/' . $plugin ) ) { return $result; }
-        $theme = $extra['theme'] ?? null;
-        if ( 'theme' === ( $extra['type'] ?? '' ) && 'update' === ( $extra['action'] ?? '' ) && is_string( $theme ) && $theme === ( $this->admitted['theme_maintenance_target'] ?? null ) && wp_get_theme( $theme )->exists() && is_file( get_theme_root( $theme ) . '/' . $theme . '/style.css' ) ) { return $result; }
-        // Native older-version replacement uses Plugin_Upgrader::install(overwrite).
-        // Its source filter below binds the existing directory; no absent target qualifies.
-        if ( 'plugin' === ( $extra['type'] ?? '' ) && 'install' === ( $extra['action'] ?? '' ) && 1 === count( $this->admitted['plugin_changes'] ?? array() ) ) {
-            $file = $this->admitted['plugin_changes'][0];
-            if ( isset( get_plugins()[ $file ] ) && is_file( WP_PLUGIN_DIR . '/' . $file ) && '.' !== dirname( $file ) ) { return $result; }
-        }
-        throw $this->violation( 'authority_new_installation_not_supported' );
+        $this->deny_software_effect();
+        return $result;
     }
 
     public function guard_upgrader_source( mixed $source, string $remote_source, mixed $upgrader, array $extra ): mixed {
-        if ( ! $this->executing || is_wp_error( $source ) ) { return $source; }
-        $allowed = $this->guard_upgrader( true, $extra );
-        if ( is_wp_error( $allowed ) ) { return $allowed; }
-        $target = 'theme' === ( $extra['type'] ?? '' ) ? ( $extra['theme'] ?? '' ) : dirname( $extra['plugin'] ?? ( $this->admitted['plugin_changes'][0] ?? '' ) );
-        if ( basename( untrailingslashit( $source ) ) !== $target ) { throw $this->violation( 'authority_software_source_target_mismatch' ); }
+        $this->deny_software_effect();
         return $source;
     }
 
-    private function maintenance_target( array $contract, mixed $input, array $state ): bool|array|\WP_Error {
-        if ( ! is_array( $input ) ) { return self::error( 'authority_package_not_delegated', 403 ); }
-        if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/includes/plugin.php'; }
-        wp_clean_plugins_cache( false );
-        $target = $input[ $contract['target_field'] ] ?? null;
-        if ( ! is_string( $target ) || preg_match( '#^miraqlum-(?:operator|wp-connector|wordpress-operator)(?:/|$)#D', $target ) ) { return self::error( 'authority_package_not_delegated', 403 ); }
-        $packages = $state['packages'] ?? array();
-        // The standing dynamic rule applies only to installed plugins; themes retain their existing local selection.
-        $dynamic = null;
-        if ( 'plugin' === $contract['target_field'] ) {
-            if ( self::protected_plugin( $target ) || self::plugin_excluded( $target, $state ) ) { return self::error( 'authority_package_not_delegated', 403 ); }
-            $dynamic = self::dynamic_plugin( $target, $state );
-            if ( is_wp_error( $dynamic ) ) { return $dynamic; }
-            if ( $dynamic ) { $packages[ $target ] = array( 'version' => $dynamic['recovery_version'] ); }
+    public function deny_software_effect( mixed ...$args ): void {
+        if ( $this->executing ) { throw $this->violation( 'authority_software_effect_not_delegated' ); }
+    }
+
+    /** Block native software changes before callbacks; pure requirements reads remain available. */
+    public function guard_software_requirements( mixed $requirements, string $software ): mixed {
+        if ( ! $this->executing ) { return $requirements; }
+        foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 32 ) as $frame ) {
+            $function = $frame['function'] ?? '';
+            $source = array( 'activate_plugin' => ABSPATH . 'wp-admin/includes/plugin.php', 'switch_theme' => ABSPATH . WPINC . '/theme.php' );
+            if ( empty( $frame['class'] ) && isset( $source[ $function ] ) && realpath( ( new \ReflectionFunction( $function ) )->getFileName() ) === realpath( $source[ $function ] ) ) { $this->deny_software_effect(); }
         }
-        if ( 'plugin' === $contract['target_field'] ) {
-            if ( ! isset( $packages[ $target ] ) || ! isset( get_plugins()[ $target ] ) ) { return self::error( 'authority_package_not_delegated', 403 ); }
-            $desired = $input['desired_value'] ?? array();
-            if ( isset( $desired['version'] ) && version_compare( $desired['version'], $input['expected_value']['version'] ?? '', '<' ) && $desired['version'] !== ( $packages[ $target ]['version'] ?? '' ) ) { return self::error( 'authority_recovery_target_forbidden', 403 ); }
-            if ( $dynamic ) { $dynamic['desired_version'] = $desired['version'] ?? null; }
-            return $dynamic ?? true;
-        }
-        if ( ! preg_match( '/^[a-z0-9][a-z0-9-]{0,99}$/D', $target ) ) { return self::error( 'authority_package_not_delegated', 403 ); }
-        $slot = $contract['package_kind'] . ':' . $target;
-        $expected_installed = $input['expected_value']['installed'] ?? null;
-        if ( true !== $expected_installed ) { return self::error( 'authority_new_installation_not_supported', 403 ); }
-        if ( 'theme' === $contract['package_kind'] ) { return isset( $packages[ $slot ] ) && empty( $packages[ $slot ]['install'] ) && wp_get_theme( $target )->exists() ? true : self::error( 'authority_package_not_delegated', 403 ); }
-        if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/includes/plugin.php'; }
-        $matches = array_filter( array_keys( get_plugins() ), static fn( $file ) => str_starts_with( $file, $target . '/' ) || $file === $target . '.php' );
-        if ( count( $matches ) !== 1 ) { return self::error( 'authority_package_not_delegated', 403 ); }
-        $file = reset( $matches );
-        if ( self::protected_plugin( $file ) || self::plugin_excluded( $file, $state ) ) { return self::error( 'authority_package_not_delegated', 403 ); }
-        $dynamic = self::dynamic_plugin( $file, $state );
-        if ( is_wp_error( $dynamic ) ) { return $dynamic; }
-        return $dynamic ?? ( isset( $packages[ $file ] ) ? true : self::error( 'authority_package_not_delegated', 403 ) );
-    }
-
-
-    /** Identity is local inventory + the installed entry bytes, never request metadata. */
-    public static function plugin_identity( string $file ): ?array {
-        if ( ! function_exists( 'get_plugins' ) ) { require_once ABSPATH . 'wp-admin/includes/plugin.php'; }
-        if ( validate_file( $file ) || ! isset( get_plugins()[ $file ] ) ) { return null; }
-        $path = realpath( WP_PLUGIN_DIR . '/' . $file );
-        $base = realpath( WP_PLUGIN_DIR );
-        if ( ! $path || ! $base || ! str_starts_with( wp_normalize_path( $path ), wp_normalize_path( $base ) . '/' ) || is_link( WP_PLUGIN_DIR . '/' . dirname( $file ) ) || is_link( WP_PLUGIN_DIR . '/' . $file ) ) { return null; }
-        $data = get_plugins()[ $file ];
-        $metadata = array_intersect_key( $data, array_flip( array( 'Name', 'PluginURI', 'Author', 'AuthorURI', 'TextDomain', 'UpdateURI' ) ) );
-        return array( 'metadata' => hash( 'sha256', wp_json_encode( $metadata ) ), 'entry' => hash_file( 'sha256', $path ), 'version' => $data['Version'] );
-    }
-
-    public static function protected_plugin( string $file ): bool {
-        if ( plugin_basename( PLUGIN_FILE ) === $file || preg_match( '#^miraqlum-(?:operator|wp-connector|wordpress-operator)(?:/|$)#D', $file ) ) { return true; }
-        if ( validate_file( $file ) || ! is_file( WP_PLUGIN_DIR . '/' . $file ) ) { return false; }
-        // A renamed/cross-channel copy is still the permission enforcer, not a maintenance target.
-        $entry = file_get_contents( WP_PLUGIN_DIR . '/' . $file, false, null, 0, 131072 );
-        return is_string( $entry ) && ( str_contains( $entry, 'MIRAQLUM_WP_CONNECTOR_ACTIVE_CHANNEL' ) || str_contains( $entry, 'namespace MiraQlum\\WPConnector;' ) );
-    }
-
-    private static function plugin_excluded( string $file, array $state ): bool {
-        $identity = self::plugin_identity( $file );
-        if ( $identity && in_array( $identity['metadata'], $state['maintenance_policy']['excluded_identity'] ?? array(), true ) ) { return true; }
-        foreach ( $state['maintenance_policy']['excluded'] ?? array() as $excluded ) {
-            if ( $file === $excluded || ( str_contains( $file, '/' ) && dirname( $file ) === dirname( $excluded ) ) ) { return true; }
-        }
-        return false;
-    }
-
-    private static function plugin_trust_key( string $generation, string $file ): string { return OPTION_CONNECTION . '_op_trust_' . hash( 'sha256', $generation . ':' . $file ); }
-
-    private static function record_plugin_trust( string $file, array $state, ?string $recovery_version = null ): void {
-        if ( self::protected_plugin( $file ) || self::plugin_excluded( $file, $state ) ) { return; }
-        $identity = self::plugin_identity( $file );
-        if ( ! $identity ) { return; }
-        update_option( self::plugin_trust_key( $state['generation'], $file ), array( 'state' => 'installed_trust', 'generation' => $state['generation'], 'file' => $file, 'identity' => $identity, 'recovery_version' => $recovery_version ?? $identity['version'], 'at' => time() ), false );
-    }
-
-    private static function dynamic_plugin( string $file, array $state ): array|\WP_Error|null {
-        if ( 'locally_trusted_dynamic' !== ( $state['maintenance_policy']['mode'] ?? '' ) ) { return null; }
-        $fact = get_option( self::plugin_trust_key( $state['generation'], $file ), array() );
-        if ( ! $fact ) { return null; } // Existing exact installation slots remain a separate valid path.
-        $identity = self::plugin_identity( $file );
-        if ( ! $identity || ( $fact['generation'] ?? '' ) !== $state['generation'] || ( $fact['file'] ?? '' ) !== $file || $identity !== ( $fact['identity'] ?? null ) ) { return self::error( 'authority_installed_plugin_trust_unverified', 403 ); }
-        return array( 'kind' => 'dynamic_maintenance', 'file' => $file, 'identity' => $identity, 'recovery_version' => $fact['recovery_version'] );
-    }
-
-    public function forget_deleted_plugin( string $file, bool $deleted ): void {
-        if ( ! $deleted || self::$remote_depth > 0 ) { return; }
-        $state = self::state();
-        if ( isset( $state['generation'] ) ) { delete_option( self::plugin_trust_key( $state['generation'], $file ) ); }
-    }
-
-    /** Request-local evidence only: an existing, exactly admitted native update completed. */
-    public function observe_completed_plugin_update( mixed $upgrader, array $extra ): void {
-        if ( ! $this->executing || ! $upgrader instanceof \Plugin_Upgrader || ! is_array( $upgrader->result ) || empty( $upgrader->result['destination'] ) || 'plugin' !== ( $extra['type'] ?? '' ) || ! in_array( $extra['action'] ?? '', array( 'update', 'install' ), true ) ) { return; }
-        $intent = $this->admitted['package_intent'] ?? null;
-        if ( ! is_array( $intent ) || 'dynamic_maintenance' !== ( $intent['kind'] ?? '' ) || array( $intent['file'] ) !== ( $this->admitted['plugin_changes'] ?? array() ) ) { return; }
-        // The native overwrite primitive is allowed here only for the already-admitted older recovery version.
-        if ( 'install' === ( $extra['action'] ?? '' ) && ! version_compare( $intent['desired_version'] ?? '', $intent['identity']['version'] ?? '', '<' ) ) { return; }
-        $files = $extra['plugins'] ?? ( isset( $extra['plugin'] ) ? array( $extra['plugin'] ) : ( 'install' === ( $extra['action'] ?? '' ) ? array( $upgrader->plugin_info() ) : array() ) );
-        if ( array( $intent['file'] ) !== $files ) { return; }
-        // A synthetic do_action() or a fabricated updater result is not native completion evidence.
-        $native_run = false;
-        foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS | DEBUG_BACKTRACE_PROVIDE_OBJECT, 32 ) as $frame ) {
-            if ( 'run' === ( $frame['function'] ?? '' ) && ( $frame['object'] ?? null ) === $upgrader && wp_normalize_path( ( new \ReflectionMethod( $upgrader, 'run' ) )->getFileName() ) === wp_normalize_path( ABSPATH . 'wp-admin/includes/class-wp-upgrader.php' ) ) { $native_run = true; break; }
-        }
-        $destination = realpath( $upgrader->result['destination'] );
-        $expected = realpath( WP_PLUGIN_DIR . '/' . dirname( $intent['file'] ) );
-        if ( ! $native_run || ! $destination || ! $expected || wp_normalize_path( $destination ) !== wp_normalize_path( $expected ) ) { return; }
-        wp_clean_plugins_cache( false );
-        $identity = self::plugin_identity( $intent['file'] );
-        if ( $identity && $identity['version'] === ( $intent['desired_version'] ?? null ) ) { $this->completed_plugin_update = $identity; }
+        return $requirements;
     }
 
     /** No option/value is accepted from the caller: only effects inside the closed native lifecycle. */
@@ -693,16 +514,11 @@ final class Site_Authority {
         global $wpdb;
         if ( ! $this->executing || empty( $this->admitted['mutation'] ) ) { return false; }
         $family = $this->admitted['family'] ?? '';
-        if ( ! in_array( $family, array( 'content', 'maintenance' ), true ) ) { return false; }
+        if ( 'content' !== $family ) { return false; }
         $state = self::state();
         if ( empty( $state['active'] ) || empty( $state[ $family ] ) || ( $state['generation'] ?? '' ) !== ( $this->admitted['generation'] ?? '' ) ) { return false; }
-        if ( 'maintenance' === $family ) {
-            if ( 1 !== count( $this->admitted['plugin_changes'] ?? array() ) ) { return false; }
-            $file = $this->admitted['plugin_changes'][0];
-            if ( self::protected_plugin( $file ) || self::plugin_excluded( $file, $state ) ) { return false; }
-        }
         // Access, identity, delegated policy and unrelated software selection remain outside the delegated lifecycle.
-        if ( str_ends_with( $option, '_user_roles' ) || $option === $wpdb->get_blog_prefix() . 'user_roles' || str_starts_with( $option, OPTION_CONNECTION ) || in_array( $option, array( 'siteurl', 'home', 'admin_email', 'new_admin_email', 'users_can_register', 'default_role', 'site_admins', 'registration', 'registrationnotification', 'illegal_names', 'banned_email_domains', 'upload_path', 'upload_url_path', 'template', 'stylesheet', 'current_theme', 'theme_switched', 'theme_switch_menu_locations', 'auto_update_plugins', 'auto_update_themes', 'auto_update_core_dev', 'auto_update_core_minor', 'auto_update_core_major' ), true ) ) { return false; }
+        if ( str_ends_with( $option, '_user_roles' ) || $option === $wpdb->get_blog_prefix() . 'user_roles' || str_starts_with( $option, OPTION_CONNECTION ) || in_array( $option, array( 'siteurl', 'home', 'admin_email', 'new_admin_email', 'users_can_register', 'default_role', 'site_admins', 'registration', 'registrationnotification', 'illegal_names', 'banned_email_domains', 'upload_path', 'upload_url_path', 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock', 'template', 'stylesheet', 'current_theme', 'theme_switched', 'theme_switch_menu_locations', 'auto_update_plugins', 'auto_update_themes', 'auto_update_core_dev', 'auto_update_core_minor', 'auto_update_core_major' ), true ) ) { return false; }
         foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 48 ) as $frame ) {
             $function = $frame['function'] ?? '';
             // Core content lifecycle owns its native callbacks and derived data.
@@ -711,35 +527,8 @@ final class Site_Authority {
                 if ( empty( $frame['class'] ) && in_array( $function, array( 'wp_insert_post', 'wp_trash_post', 'wp_untrash_post' ), true ) && wp_normalize_path( ( new \ReflectionFunction( $function ) )->getFileName() ) === wp_normalize_path( ABSPATH . WPINC . '/post.php' ) ) { return true; }
                 continue;
             }
-            if ( empty( $frame['class'] ) && in_array( $function, array( 'activate_plugin', 'deactivate_plugins', 'delete_plugins', 'wp_update_plugins' ), true ) ) {
-                $source = wp_normalize_path( ( new \ReflectionFunction( $function ) )->getFileName() );
-                if ( in_array( $source, array( wp_normalize_path( ABSPATH . 'wp-admin/includes/plugin.php' ), wp_normalize_path( ABSPATH . WPINC . '/update.php' ) ), true ) ) { return true; }
-            }
-            if ( ! empty( $frame['class'] ) && is_a( $frame['class'], '\WP_Upgrader', true ) && in_array( $function, array( 'run', 'install_package', 'upgrade', 'install', 'bulk_upgrade' ), true ) ) {
-                $source = wp_normalize_path( ( new \ReflectionMethod( $frame['class'], $function ) )->getFileName() );
-                if ( in_array( $source, array( wp_normalize_path( ABSPATH . 'wp-admin/includes/class-wp-upgrader.php' ), wp_normalize_path( ABSPATH . 'wp-admin/includes/class-plugin-upgrader.php' ) ), true ) ) { return true; }
-            }
         }
         return false;
-    }
-
-    /** Native WP-admin install/update is local trust; calling a hook remotely cannot confer it. */
-    public function record_local_plugin_install( mixed $upgrader, array $extra ): void {
-        if ( self::$remote_depth > 0 || defined( 'REST_REQUEST' ) && REST_REQUEST || ! $upgrader instanceof \Plugin_Upgrader || 'plugin' !== ( $extra['type'] ?? '' ) || ! in_array( $extra['action'] ?? '', array( 'install', 'update' ), true ) || empty( $upgrader->result ) || is_wp_error( $upgrader->result ) ) { return; }
-        $state = self::state();
-        if ( empty( $state['active'] ) || empty( $state['maintenance'] ) || 'locally_trusted_dynamic' !== ( $state['maintenance_policy']['mode'] ?? '' ) ) { return; }
-        $local_admin = is_admin() && current_user_can( 'manage_options' ) && current_user_can( 'install_plugins' );
-        $native_cron_update = wp_doing_cron() && 'update' === $extra['action'];
-        if ( ! $local_admin && ! $native_cron_update ) { return; }
-        wp_clean_plugins_cache( false );
-        $files = $extra['plugins'] ?? ( isset( $extra['plugin'] ) ? array( $extra['plugin'] ) : array( $upgrader->plugin_info() ) );
-        foreach ( $files as $file ) {
-            if ( ! is_string( $file ) || '' === $file ) { continue; }
-            $old = get_option( self::plugin_trust_key( $state['generation'], $file ), array() );
-            $identity = self::plugin_identity( $file );
-            if ( ! $identity || $native_cron_update && ( empty( $old['identity'] ) || ( $old['generation'] ?? '' ) !== $state['generation'] || ( $old['file'] ?? '' ) !== $file ) ) { continue; }
-            self::record_plugin_trust( $file, $state, $old['recovery_version'] ?? null );
-        }
     }
 
     /** Admission only: the installed provider still executes its own REST callback. */
@@ -849,7 +638,7 @@ final class Site_Authority {
         foreach ( array( 'unfiltered_html', 'unfiltered_upload', 'edit_users', 'create_users', 'delete_users', 'promote_users', 'remove_users', 'manage_network', 'manage_network_users', 'manage_network_options', 'manage_network_plugins', 'manage_network_themes', 'edit_plugins', 'edit_themes', 'edit_files', 'update_core', 'install_plugins', 'install_themes' ) as $cap ) { $caps[ $cap ] = false; }
         // Native inventory permission callbacks also require activate/update caps.
         // Their admitted route is read-only; effect guards still prohibit changes.
-        if ( ! in_array( $this->admitted['family'] ?? '', array( 'maintenance', 'discovery' ), true ) ) {
+        if ( 'discovery' !== ( $this->admitted['family'] ?? '' ) ) {
             foreach ( array( 'activate_plugins', 'install_plugins', 'update_plugins', 'delete_plugins', 'install_themes', 'update_themes', 'delete_themes', 'switch_themes' ) as $cap ) { $caps[ $cap ] = false; }
         }
         return $caps;
@@ -1273,7 +1062,6 @@ final class Site_Authority {
         if ( $this->executing && ( $value === $old || maybe_serialize( $value ) === maybe_serialize( $old ) ) ) { return $value; }
         $this->assert_frame_write();
         if ( $this->executing && 'active_plugins' === $option ) { $this->assert_plugin_activation_changes( $value, $old ); }
-        if ( $this->native_theme_option( $option, $value ) ) { return $value; }
         if ( $this->native_initial_identifier( $option, $value, $old ) ) { return $value; }
         if ( $this->executing && ! $this->option_allowed( $option ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
         return $value;
@@ -1281,7 +1069,6 @@ final class Site_Authority {
     public function protect_option_add( string $option, mixed $value, string $operation = 'write' ): void {
         $this->assert_frame_write();
         if ( $this->executing && 'active_plugins' === $option ) { $this->assert_plugin_activation_changes( $value, get_option( $option, array() ) ); }
-        if ( $this->native_theme_option( $option, $value ) ) { return; }
         if ( $this->native_initial_identifier( $option, $value, null, true ) ) { return; }
         $this->assert_bound_actor();
         if ( $this->executing && ! $this->option_allowed( $option, $operation ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
@@ -1290,15 +1077,6 @@ final class Site_Authority {
         $this->assert_bound_actor();
         $this->protect_option_add( $option, null, 'delete' );
     }
-    private function native_theme_option( string $option, mixed $value ): bool {
-        if ( ! $this->executing || empty( $this->admitted['theme_target'] ) || 'maintenance' !== ( $this->admitted['family'] ?? '' ) ) { return false; }
-        $theme = wp_get_theme( $this->admitted['theme_target'] );
-        if ( ! $theme->exists() ) { return false; }
-        $exact = array( 'stylesheet' => $theme->get_stylesheet(), 'template' => $theme->get_template(), 'current_theme' => $theme->get( 'Name' ) );
-        if ( array_key_exists( $option, $exact ) ) { return $value === $exact[ $option ]; }
-        return in_array( $option, array( 'theme_switched', 'theme_switch_menu_locations' ), true );
-    }
-
     private function native_initial_identifier( string $option, mixed $value, mixed $old, bool $load_old = false ): bool {
         if ( ! $this->executing || 'content' !== ( $this->admitted['family'] ?? '' ) || ! is_string( $value ) ) { return false; }
         foreach ( require __DIR__ . '/authority-transports.php' as $binding ) {
@@ -1312,24 +1090,17 @@ final class Site_Authority {
     }
 
     private function assert_plugin_activation_changes( mixed $value, mixed $old ): void {
-        if ( ! is_array( $value ) || ! is_array( $old ) || array_filter( $value, static fn( $file ) => ! is_string( $file ) ) || array_filter( $old, static fn( $file ) => ! is_string( $file ) ) ) { throw $this->violation( 'authority_plugin_activation_effect_forbidden', 'authority_native_content_input_changed', 'authority_native_content_read_only', 'authority_native_content_target_changed', 'authority_native_content_type_changed', 'authority_native_content_trash_required', 'authority_native_content_create_limit', 'authority_native_content_force_forbidden', 'authority_native_content_term_create_forbidden', 'authority_native_content_term_effect_forbidden' ); }
-        $changed = array_unique( array_merge( array_diff( $value, $old ), array_diff( $old, $value ) ) );
-        $state = self::state();
-        foreach ( $changed as $file ) {
-            if ( 'maintenance' !== ( $this->admitted['family'] ?? '' ) || empty( $state['active'] ) || ( $state['generation'] ?? '' ) !== ( $this->admitted['generation'] ?? '' ) || ! in_array( $file, $this->admitted['plugin_changes'] ?? array(), true ) || self::protected_plugin( $file ) || self::plugin_excluded( $file, $state ) ) {
-                throw $this->violation( 'authority_plugin_activation_effect_forbidden' );
-            }
-        }
+        if ( $value !== $old ) { $this->deny_software_effect(); }
     }
 
     private function option_allowed( string $option, string $operation = 'write' ): bool {
         global $wpdb;
         // Security state takes precedence over every content/cache prefix.
+        if ( in_array( $option, array( 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock', 'stylesheet', 'template', 'current_theme', 'theme_switched', 'theme_switch_menu_locations' ), true ) ) { return false; }
         if ( in_array( $option, array( $wpdb->get_blog_prefix() . 'user_roles', OPTION_CONNECTION, self::option(), OPTION_CONNECTION . '_pairing_pending' ), true ) ) { return false; }
         if ( str_starts_with( $option, OPTION_CONNECTION . '_op_trust_' ) ) { return false; }
         if ( str_starts_with( $option, OPTION_CONNECTION . '_op_' ) ) { return true; }
         if ( str_starts_with( $option, '_transient_' ) || str_starts_with( $option, '_site_transient_' ) ) { return true; }
-        if ( 'maintenance' === ( $this->admitted['family'] ?? '' ) && in_array( $option, array( 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock' ), true ) ) { return true; }
         if ( $this->native_lifecycle_option( $option ) ) { return true; }
         if ( in_array( $option, array( OPTION_AUDIT, 'fresh_site', 'nav_menu_options' ), true ) ) { return true; }
         // Exact native content targets do not authorize site-wide settings side effects.

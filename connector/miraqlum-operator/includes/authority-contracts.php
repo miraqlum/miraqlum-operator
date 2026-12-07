@@ -16,9 +16,6 @@ foreach ( array( 'read-site-tagline', 'update-site-tagline' ) as $miraqlum_name 
 foreach ( array( 'read-plugin-state', 'read-plugin-maintenance', 'read-plugin-versions', 'read-wordpress-org-plugin-lifecycle', 'read-wordpress-org-theme-lifecycle', 'read-wordpress-doctor' ) as $miraqlum_name ) {
     $miraqlum_contracts[ 'miraqlum/' . $miraqlum_name ] = array( 'family' => 'discovery', 'read_only' => true );
 }
-foreach ( array( 'update-plugin-state', 'update-wordpress-org-plugin-lifecycle', 'update-wordpress-org-theme-lifecycle' ) as $miraqlum_name ) {
-    $miraqlum_contracts[ 'miraqlum/' . $miraqlum_name ] = array( 'family' => 'maintenance', 'read_only' => false, 'target_field' => 'update-plugin-state' === $miraqlum_name ? 'plugin' : 'slug', 'package_kind' => 'update-wordpress-org-theme-lifecycle' === $miraqlum_name ? 'theme' : 'plugin' );
-}
 // Admission data only. Execution always stays in the installed provider's native
 // API, under its own schema, permission callback, and the common local effect guard.
 foreach ( array( 'read-resource', 'get-default-styles', 'style-best-practices', 'list-resources', 'list-dynamic-tags', 'get-page-structure', 'list-site-parts', 'wordpress-best-practices', 'list-posts', 'global-classes-resource', 'manage-global-variable-guide', 'interactions-schema-resource', 'global-variables-resource', 'list-assets', 'list-widget-schemas', 'get-widget-schema', 'get-widget-schemas', 'list-components' ) as $miraqlum_name ) {

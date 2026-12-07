@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.29
+
+- Focus on non-administrative WordPress workflows; remove remote plugin and theme administration, including activation, deactivation, updates, rollback, switching and deletion.
+- Retain read-only software inventory, update checks, version information and diagnostics. Software changes are performed locally in WordPress.
+- Preserve supported native content, media, design, SEO and content-data workflows, along with the security, local revocation and connection-state improvements introduced in 1.3.28.
+- Simplify local permissions by removing controls used only for remote software administration. Compatible same-channel upgrades preserve existing connections and applicable content permissions.
+
+1.3.29 is the current recommended release. Earlier releases and changelog entries are historical records, not promoted alternatives to the current feature scope. WordPress.org review remains in progress; no approval is claimed.
+
 ## 1.3.28
 
 - Strengthen security and connection-state handling.

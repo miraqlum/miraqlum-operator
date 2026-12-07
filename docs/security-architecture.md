@@ -1,16 +1,16 @@
 # Security and privacy
 
-This describes public Connector **1.3.28** and its connection to the separately operated MiraQlum service.
+This describes public Connector **1.3.29** and its connection to the separately operated MiraQlum service.
 
 The Connector is a site-side boundary for the hosted MiraQlum service. A WordPress administrator chooses the local delegation. Signed requests are checked against the current site, channel, actor, grant generation, operation and target; native WordPress permissions still apply.
 
-The Connector-only credential is not a WordPress Application Password and does not authenticate to wp-admin, Core REST or XML-RPC. The delegated channel cannot change WordPress users, roles, credentials or its own local grant. Installed-software maintenance honors local scope/exclusions and protects the Connector itself. New software installation remains local.
+The Connector-only credential is not a WordPress Application Password and does not authenticate to wp-admin, Core REST or XML-RPC. The delegated channel cannot change WordPress users, roles, credentials or its own local grant. Remote plugin/theme administration is not part of 1.3.29. Software inventory and update checks are read-only; software changes are performed locally in WordPress.
 
 Tasks require exact acceptance and are checked through native readback and durable receipts. Unknown outcomes must be reported and verified before retry; a network error alone does not establish whether a write occurred. A test-draft request requires both connection-management permission and the post type's native creation capability, including when invoked internally.
 
 Local access is revoked independently of remote cleanup. The Connection screen distinguishes confirmed cleanup from unresolved or locally closed states; follow its recovery guidance before removing the plugin. Local revocation blocks subsequent authorized requests; it does not interrupt WordPress/PHP work already in progress.
 
-This is not a sandbox for trusted installed PHP. A compromised service could misuse the scope already delegated until revoked. Existing vendor updaters may provide external packages for already-installed plugin updates. Software update risk is not eliminated by using Core APIs.
+This is not a sandbox for trusted installed PHP. A compromised service could misuse the scope already delegated until revoked. The non-administrative scope removes remote software changes from this release. It does not make the entire connected site or trusted third-party PHP a sandbox.
 
 Service-portal content may contain fixed first-party frontend scripts with bundled Subresource Integrity hashes. The Connector preserves existing embeds only within the same target, field and pre-existing occurrence count; a supplied marker or exact tag alone does not authorize another script occurrence. Existing local design preservation does not grant permission to add arbitrary scripts or stylesheets. Normal content remains subject to native WordPress filtering; the Connector does not install a global pre-KSES masking override. See the shipped [service disclosure](../connector/miraqlum-operator/readme.txt) for the asset URLs and browser-request timing.
 
