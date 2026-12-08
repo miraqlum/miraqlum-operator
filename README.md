@@ -53,6 +53,22 @@ Use natural language in a supported AI client to work with the native capabiliti
 
 Capabilities depend on your WordPress installation, native provider interfaces, AI client and local permissions. Plugin and theme installation, activation, deactivation, updates, rollback, switching and deletion are local WordPress administrator actions; remote software administration is not included in 1.3.29.
 
+## Video tutorials: connect WordPress to ChatGPT or Claude
+
+**Start here: [Complete WordPress MCP connection guide](https://youtu.be/nB4gO7w8uGs).** Follow the WordPress setup, then choose ChatGPT or Claude; you do not need both AI clients.
+
+[![Watch the complete WordPress MCP connection guide for ChatGPT and Claude](https://i.ytimg.com/vi/nB4gO7w8uGs/hqdefault.jpg)](https://youtu.be/nB4gO7w8uGs)
+
+| Setup step | English tutorial |
+| --- | --- |
+| Connect your WordPress website | [How to Connect WordPress to AI (ChatGPT & Claude)](https://youtu.be/46HhCUyQ6H8) |
+| Choose ChatGPT | [How to Connect ChatGPT to WordPress](https://youtu.be/mL5uYVkFW6c) |
+| Choose Claude | [How to Connect Claude AI to WordPress](https://youtu.be/zZtAJ6u8Vog) |
+
+English narration and captions. ChatGPT custom MCP availability depends on your account and workspace. The Claude tutorial uses the MiraQlum Operator Community connector. These are connection tutorials; native editing capabilities depend on the site's providers and local permissions.
+
+[Written setup and all four videos](https://operator.miraqlum.com/how-it-works/#video-tutorials) · [Magyar útmutató, angol videókkal](https://operator.miraqlum.com/hogyan-mukodik/#video-tutorials)
+
 ## Get started
 
 1. **[Download MiraQlum Operator 1.3.29](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip)** â€” the named installable ZIP, not GitHub's automatic Source code archive.

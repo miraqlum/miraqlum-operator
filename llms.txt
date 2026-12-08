@@ -28,3 +28,12 @@ WordPress.org review is in progress. GitHub publication does not imply WordPress
 ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
 
 Release 1.3.29 focuses on non-administrative workflows and removes remote plugin/theme administration. Read-only software inventory, update checks and diagnostics remain. Native content/media/design, supported SEO and content-data workflows, local revocation safeguards and compatible connection preservation remain. Historical releases are retained as history, not recommended alternatives to the current scope. No new delegated permission, general code-insertion endpoint or automatic updater.
+
+## Connection video tutorials
+- Complete WordPress MCP setup guide for ChatGPT and Claude (start here): https://youtu.be/nB4gO7w8uGs
+- Connect WordPress to AI: https://youtu.be/46HhCUyQ6H8
+- Connect ChatGPT to WordPress: https://youtu.be/mL5uYVkFW6c
+- Connect Claude AI to WordPress: https://youtu.be/zZtAJ6u8Vog
+- Written English guide and all four videos: https://operator.miraqlum.com/how-it-works/#video-tutorials
+- Hungarian guide with the original English videos: https://operator.miraqlum.com/hogyan-mukodik/#video-tutorials
+These are connection tutorials with English narration and captions, not demonstrations of every editing capability. Choose ChatGPT or Claude; both are not required. ChatGPT custom MCP account/workspace eligibility applies; the Claude connector is Community-listed, not Anthropic Verified.

@@ -1,5 +1,16 @@
 # Getting started
 
+## Watch the connection walkthrough
+
+Start with the **[Complete Connection Guide](https://youtu.be/nB4gO7w8uGs)**, or open the step you need:
+
+1. [Connect WordPress to AI](https://youtu.be/46HhCUyQ6H8) — the WordPress-side connection and local delegation.
+2. Choose one AI client: [connect ChatGPT to WordPress](https://youtu.be/mL5uYVkFW6c) or [connect Claude AI to WordPress](https://youtu.be/zZtAJ6u8Vog).
+
+All four tutorials have English narration and captions. ChatGPT custom MCP support depends on your account/workspace; Claude uses the MiraQlum Operator Community connector. ChatGPT and Claude are alternatives, not prerequisites for each other.
+
+[Written guide with videos](https://operator.miraqlum.com/how-it-works/#video-tutorials) · [Magyar útmutató, angol videókkal](https://operator.miraqlum.com/hogyan-mukodik/#video-tutorials)
+
 ## Install
 
 Use the named **[miraqlum-operator-1.3.29.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip)** asset in [Release v1.3.29](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.29). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
