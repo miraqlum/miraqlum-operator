@@ -11,7 +11,7 @@ Ask for real website work, keep control of permissions, and check the result.
 
 [![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.29-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip)
 
-[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip) Â· [Quick start](docs/getting-started.md) Â· [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) Â· [Official website](https://operator.miraqlum.com/)
+[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip) Â· [Quick start](docs/getting-started.md) Â· [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) Â· [Official website](https://operator.miraqlum.com/) | [Product Hunt](https://www.producthunt.com/products/miraqlum-operator)
 
 [![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
