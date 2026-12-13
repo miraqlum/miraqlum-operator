@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! current_user_can( 'manage_options' ) ) { exit; }
 $miraqlum_local_grant = Site_Authority::state();

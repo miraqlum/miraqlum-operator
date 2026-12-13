@@ -2,8 +2,8 @@
 Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 1.3.29
+Tested up to: 7.2
+Stable tag: 1.3.35
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -122,6 +122,25 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.35 =
+* Improve native capability discovery with locally derived execution-contract information and explicit input-scope requirements.
+* Preserve native permission checks, existing local data scopes, content editing and connection security.
+
+= 1.3.34 =
+* Improve compatibility with native WordPress HTML normalization while preserving existing editorial content and styles.
+* Qualify delegated native Core reads using actual callback provenance, schemas and native permissions.
+* Preserve local content permissions and non-sensitive settings boundaries across native read interfaces.
+* Preserve native REST response field selection for efficient discovery and readback.
+
+= 1.3.31 =
+* Declare tested compatibility with WordPress 7.2; retain the 1.3.30 functional source and T9 corrections unchanged.
+
+= 1.3.30 =
+* Apply native markup sanitization consistently to sitewide layout changes while preserving supported native styling.
+* Improve diagnostic source labels for customized WordPress plugin and theme directories.
+* Clarify internal naming and scoped non-administrative execution without changing existing connection or replay records.
+
 
 = 1.3.29 =
 * Remove remote plugin and theme administration; retain read-only inventory and update checks.

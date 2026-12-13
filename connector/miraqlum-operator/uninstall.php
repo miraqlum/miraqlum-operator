@@ -16,5 +16,5 @@ delete_option( $miraqlum_connection_option );
 delete_option( $miraqlum_audit_option );
 // Delete only this channel's replay markers. Never touch native content or design.
 global $wpdb;
-$miraqlum_replay_options = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $miraqlum_connection_option . '_op_' ) . '%' ) );
+$miraqlum_replay_options = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $miraqlum_profile['option_replay_prefix'] ) . '%' ) );
 foreach ( $miraqlum_replay_options as $miraqlum_option_name ) { delete_option( $miraqlum_option_name ); }

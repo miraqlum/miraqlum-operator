@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.35
+
+- Improve native capability discovery using locally derived execution-contract information and explicit input-scope requirements.
+- Preserve native permission checks, existing local data scopes, content editing and connection security.
+
+This is the current recommended public release. It includes the intervening compatibility and simplification work below. No automatic updater or remote plugin/theme administration is introduced. WordPress.org review remains in progress; no approval is claimed.
+
+## 1.3.34
+
+- Improve compatibility with native WordPress HTML normalization while preserving existing editorial content and styles.
+- Qualify delegated native Core reads using actual callback provenance, schemas and native permissions.
+- Preserve local content permissions and non-sensitive settings boundaries across native read interfaces.
+- Preserve native REST response field selection for efficient discovery and readback.
+
+## 1.3.31
+
+- Declare tested compatibility with WordPress 7.2 while preserving the preceding functional corrections.
+
+## 1.3.30
+
+- Apply native markup sanitization consistently to sitewide layout changes while preserving supported native styling.
+- Improve diagnostic source labels for customized WordPress plugin and theme directories.
+- Simplify internal naming and scoped non-administrative execution without changing existing connection or replay records.
+
 ## 1.3.29
 
 - Focus on non-administrative WordPress workflows; remove remote plugin and theme administration, including activation, deactivation, updates, rollback, switching and deletion.
@@ -7,7 +31,7 @@
 - Preserve supported native content, media, design, SEO and content-data workflows, along with the security, local revocation and connection-state improvements introduced in 1.3.28.
 - Simplify local permissions by removing controls used only for remote software administration. Compatible same-channel upgrades preserve existing connections and applicable content permissions.
 
-1.3.29 is the current recommended release. Earlier releases and changelog entries are historical records, not promoted alternatives to the current feature scope. WordPress.org review remains in progress; no approval is claimed.
+1.3.29 was the recommended release at publication; use the current release above. Earlier releases and changelog entries are historical records, not promoted alternatives to the current feature scope. WordPress.org review remains in progress; no approval is claimed.
 
 ## 1.3.28
 

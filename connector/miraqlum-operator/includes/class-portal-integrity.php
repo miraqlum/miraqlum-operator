@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /** Pins ONLY already-present first-party service script tags; never inserts a script. */

@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /** Fresh, byte-exact transitions for this Connector's local lifecycle options. */

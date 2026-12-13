@@ -3,7 +3,7 @@
  * Plugin Name: MiraQlum Operator
  * Plugin URI: https://operator.miraqlum.com/
  * Description: Connect WordPress to ChatGPT and Claude with MCP. Edit content, media, native design and supported SEO with checked results.
- * Version: 1.3.29
+ * Version: 1.3.35
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Author: Márkus Péter / MiraQlum
@@ -13,7 +13,7 @@
  * Text Domain: miraqlum-operator
  */
 
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -34,6 +34,8 @@ define( __NAMESPACE__ . '\\MENU_LABEL', (string) $miraqlum_operator_profile['men
 define( __NAMESPACE__ . '\\ADMIN_SLUG', (string) $miraqlum_operator_profile['admin_slug'] );
 define( __NAMESPACE__ . '\\PLUGIN_FILE', __FILE__ );
 define( __NAMESPACE__ . '\\OPTION_CONNECTION', (string) $miraqlum_operator_profile['option_connection'] );
+define( __NAMESPACE__ . '\\OPTION_REPLAY_PREFIX', (string) $miraqlum_operator_profile['option_replay_prefix'] );
+
 define( __NAMESPACE__ . '\\OPTION_AUDIT', (string) $miraqlum_operator_profile['option_audit'] );
 define( __NAMESPACE__ . '\\GATEWAY_URL', (string) $miraqlum_operator_profile['gateway_url'] );
 unset( $miraqlum_operator_profile );
@@ -50,7 +52,7 @@ require_once __DIR__ . '/includes/class-health.php';
 require_once __DIR__ . '/includes/class-abilities.php';
 require_once __DIR__ . '/admin/class-admin.php';
 
-function bootstrap(): void {
+add_action( 'plugins_loaded', static function (): void {
     ( new Site_Authority() )->register_hooks();
     $audit      = new Audit();
     $gateway    = new Gateway_Client( GATEWAY_URL );
@@ -61,8 +63,7 @@ function bootstrap(): void {
     ( new Rest_API( $audit, $sitewide_layout ) )->register_hooks();
     ( new Abilities() )->register_hooks();
     ( new Admin( $connection, $health, $gateway, $audit ) )->register_hooks();
-}
-add_action( 'plugins_loaded', __NAMESPACE__ . '\\bootstrap' );
+} );
 
 
 

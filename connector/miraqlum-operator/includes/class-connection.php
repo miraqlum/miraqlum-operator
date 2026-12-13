@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once __DIR__ . '/class-local-state.php';
 

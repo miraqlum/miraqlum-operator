@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /** A bounded effect of an installed native Ability, never a provider executor. */

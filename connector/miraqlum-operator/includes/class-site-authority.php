@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once __DIR__ . '/class-native-content-frame.php';
@@ -248,10 +248,10 @@ final class Site_Authority {
         if ( $write ) {
             $id = $envelope['operation_id'] ?? '';
             if ( ! is_string( $id ) || ! preg_match( '/^[a-f0-9]{64}$/D', $id ) ) { return self::error( 'authority_operation_required', 400 ); }
-            $key = OPTION_CONNECTION . '_op_' . hash( 'sha256', $state['generation'] . $id );
+            $key = OPTION_REPLAY_PREFIX . hash( 'sha256', $state['generation'] . $id );
             if ( random_int( 1, 128 ) === 1 ) { $this->prune_replay_markers(); }
             global $wpdb;
-            $count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( OPTION_CONNECTION . '_op_' ) . '%' ) );
+            $count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( OPTION_REPLAY_PREFIX ) . '%' ) );
             if ( $count >= 100000 ) { $this->prune_replay_markers(); return self::error( 'authority_replay_storage_full', 503 ); }
             // add_option has a unique key. A lost response never causes a blind replay.
             if ( ! add_option( $key, array( 'state' => 'started', 'at' => time(), 'digest' => hash( 'sha256', $request->get_body() ) ), '', false ) ) {
@@ -314,6 +314,11 @@ final class Site_Authority {
             } elseif ( 'GET' === $method && str_starts_with( $route, '/wp-abilities/v1/abilities' ) && ! str_ends_with( $route, '/run' ) && $response->get_status() < 400 ) {
                 $response->set_data( Native_Content_Frame::discovery( Native_Core_Contract::discovery( $response->get_data() ) ) );
             }
+            // Complete the native sub-request response chain only after internal
+            // outcome checks, as Core does for batch requests (including _fields).
+            $response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $response ), rest_get_server(), $native );
+            // Structural Connector revision report; not a permission grant or callback sandbox.
+            if ( 'GET' === $method && str_starts_with( $route, '/wp-abilities/v1/abilities' ) && ! str_ends_with( $route, '/run' ) && $response->get_status() < 400 ) { $response->header( 'X-MiraQlum-Local-Contract', '1' ); }
             if ( 'OPTIONS' === $method && '/wp/v2/media' === $route && $response->get_status() < 400 ) { $response->header( 'X-MiraQlum-Media-Transport', 'raw-sha256-v1' ); }
             if ( $key ) { update_option( $key, array( 'state' => 'returned', 'at' => time(), 'status' => $response->get_status() ), false ); }
             return $response;
@@ -348,7 +353,7 @@ final class Site_Authority {
 
     private function prune_replay_markers(): void {
         global $wpdb;
-        $names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 512", $wpdb->esc_like( OPTION_CONNECTION . '_op_' ) . '%' ) );
+        $names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT 512", $wpdb->esc_like( OPTION_REPLAY_PREFIX ) . '%' ) );
         foreach ( $names as $name ) {
             $record = get_option( $name, array() );
             if ( is_array( $record ) && ! in_array( $record['state'] ?? '', array( 'package_binding', 'installed_trust' ), true ) && (int) ( $record['at'] ?? PHP_INT_MAX ) < time() - 30 * DAY_IN_SECONDS ) { delete_option( $name ); }
@@ -406,7 +411,7 @@ final class Site_Authority {
         if ( preg_match( '#^/wp/v2/(posts|pages|blocks|media|categories|tags|menus|menu-items|menu-locations|global-styles)(?:/[0-9]+)?(?:/revisions(?:/[0-9]+)?)?$#D', $route ) ) {
             $family = 'content';
         } elseif ( '/wp/v2/settings' === $route ) {
-            if ( array_diff( array_keys( $body ), array( 'title', 'description', 'site_icon', 'site_logo', 'show_on_front', 'page_on_front', 'page_for_posts', 'default_comment_status' ) ) ) { return self::error( 'authority_settings_forbidden', 403 ); }
+            if ( array_diff( array_keys( $body ), array_keys( Native_Core_Contract::settings_fields() ) ) ) { return self::error( 'authority_settings_forbidden', 403 ); }
             $family = 'content';
         } elseif ( $read && ( '/wp/v2/users/me' === $route || preg_match( '#^/wp/v2/(types|taxonomies|statuses|themes|plugins)(?:/[A-Za-z0-9_./-]+)?$#D', $route ) ) ) {
             $family = 'discovery';
@@ -419,7 +424,7 @@ final class Site_Authority {
         } elseif ( preg_match( '#^/wp-abilities/v1/abilities/([A-Za-z0-9_-]+/[A-Za-z0-9_-]+)/run$#D', $route, $match ) ) {
             $contracts = require __DIR__ . '/authority-contracts.php';
             $ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( $match[1] ) : null;
-            $contract = $contracts[ $match[1] ] ?? Native_Core_Contract::qualify( $ability );
+            $contract = $contracts[ $match[1] ] ?? Native_Core_Contract::qualify( $ability ) ?? Native_Core_Contract::qualify_read( $ability, $body['input'] ?? $query['input'] ?? null );
             if ( null !== $content_effect ) {
                 if ( empty( $state['content'] ) || ! $ability ) { return self::error( 'authority_effect_not_delegated', 403 ); }
                 $frame_input = rest_sanitize_value_from_schema( $body['input'] ?? $query['input'] ?? array(), $ability->get_input_schema(), 'input' );
@@ -523,10 +528,7 @@ final class Site_Authority {
             $function = $frame['function'] ?? '';
             // Core content lifecycle owns its native callbacks and derived data.
             // A discovered provider or a manually fired hook is not this origin.
-            if ( 'content' === $family ) {
-                if ( empty( $frame['class'] ) && in_array( $function, array( 'wp_insert_post', 'wp_trash_post', 'wp_untrash_post' ), true ) && wp_normalize_path( ( new \ReflectionFunction( $function ) )->getFileName() ) === wp_normalize_path( ABSPATH . WPINC . '/post.php' ) ) { return true; }
-                continue;
-            }
+            if ( empty( $frame['class'] ) && in_array( $function, array( 'wp_insert_post', 'wp_trash_post', 'wp_untrash_post' ), true ) && wp_normalize_path( ( new \ReflectionFunction( $function ) )->getFileName() ) === wp_normalize_path( ABSPATH . WPINC . '/post.php' ) ) { return true; }
         }
         return false;
     }
@@ -599,14 +601,36 @@ final class Site_Authority {
                 $filtered = wp_kses( $analyzed, $tags, self::content_protocols() );
                 if ( $filtered !== $analyzed ) {
                     // Core may normalize allowed HTML spelling without removing an effect.
-                    // Older supported WordPress retains the existing exact fast path.
-                    if ( ! method_exists( '\WP_HTML_Processor', 'normalize' ) ) { return false; }
-                    $normalized = \WP_HTML_Processor::normalize( $analyzed );
-                    if ( null === $normalized || $normalized !== \WP_HTML_Processor::normalize( $filtered ) ) { return false; }
+                    if ( ! self::same_markup_effect( $analyzed, $filtered ) ) { return false; }
                 }
             }
         }
         return true;
+    }
+
+    /** Compare native parsed effects, not attribute ordering or void-tag spelling. */
+    private static function same_markup_effect( string $before, string $after ): bool {
+        if ( $before === $after ) { return true; }
+        if ( ! method_exists( '\WP_HTML_Processor', 'normalize' ) ) { return false; }
+        $effects = array();
+        foreach ( array( $before, $after ) as $html ) {
+            $normalized = \WP_HTML_Processor::normalize( $html );
+            if ( null === $normalized ) { return false; }
+            $parser = \WP_HTML_Processor::create_fragment( $normalized );
+            if ( null === $parser ) { return false; }
+            $tokens = array();
+            while ( $parser->next_token() ) {
+                $type = $parser->get_token_type();
+                if ( '#tag' !== $type ) { $tokens[] = array( $type, $parser->get_modifiable_text() ); continue; }
+                $attributes = array();
+                foreach ( $parser->get_attribute_names_with_prefix( '' ) ?? array() as $name ) { $attributes[ $name ] = $parser->get_attribute( $name ); }
+                ksort( $attributes );
+                $tokens[] = array( $type, $parser->get_namespace(), $parser->get_tag(), $parser->is_tag_closer(), $attributes );
+            }
+            if ( null !== $parser->get_last_error() ) { return false; }
+            $effects[] = $tokens;
+        }
+        return $effects[0] === $effects[1];
     }
 
     /** Non-rendered native composition XML is not HTML. Validate without rewriting it. */
@@ -1032,8 +1056,15 @@ final class Site_Authority {
                     // Never overwrite another plugin's save transform silently.
                     if ( wp_kses_post( $raw ) !== wp_unslash( $data[ $field ] ) ) { throw $this->violation( 'authority_preservation_transform_conflict' ); }
                     $clean = wp_kses( $masked, self::content_tags( wp_kses_allowed_html( 'post' ) ), self::content_protocols() );
+                    // Keep exact editorial bytes only when native KSES changed spelling alone.
+                    // A removed or changed effect still uses Core's filtered result.
+                    if ( self::same_markup_effect( $masked, $clean ) ) { $clean = $masked; }
                     $clean = Portal_Integrity::restore( $clean, $baseline );
                     $data[ $field ] = wp_slash( strtr( $clean, $fragments ) );
+                } elseif ( $raw !== wp_unslash( $data[ $field ] ) && wp_kses_post( $raw ) === wp_unslash( $data[ $field ] ) && self::same_markup_effect( $raw, wp_unslash( $data[ $field ] ) ) ) {
+                    // The same native spelling-only normalization can affect ordinary block HTML.
+                    // Leave every other native/plugin transformation authoritative.
+                    $data[ $field ] = wp_slash( $raw );
                 }
             }
         }
@@ -1098,13 +1129,13 @@ final class Site_Authority {
         // Security state takes precedence over every content/cache prefix.
         if ( in_array( $option, array( 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock', 'stylesheet', 'template', 'current_theme', 'theme_switched', 'theme_switch_menu_locations' ), true ) ) { return false; }
         if ( in_array( $option, array( $wpdb->get_blog_prefix() . 'user_roles', OPTION_CONNECTION, self::option(), OPTION_CONNECTION . '_pairing_pending' ), true ) ) { return false; }
-        if ( str_starts_with( $option, OPTION_CONNECTION . '_op_trust_' ) ) { return false; }
-        if ( str_starts_with( $option, OPTION_CONNECTION . '_op_' ) ) { return true; }
+        if ( str_starts_with( $option, OPTION_REPLAY_PREFIX . 'trust_' ) ) { return false; }
+        if ( str_starts_with( $option, OPTION_REPLAY_PREFIX ) ) { return true; }
         if ( str_starts_with( $option, '_transient_' ) || str_starts_with( $option, '_site_transient_' ) ) { return true; }
         if ( $this->native_lifecycle_option( $option ) ) { return true; }
         if ( in_array( $option, array( OPTION_AUDIT, 'fresh_site', 'nav_menu_options' ), true ) ) { return true; }
         // Exact native content targets do not authorize site-wide settings side effects.
-        if ( in_array( $option, array( 'blogname', 'blogdescription', 'site_icon', 'site_logo', 'show_on_front', 'page_on_front', 'page_for_posts', 'default_comment_status', 'miraqlum_sitewide_layout_v1' ), true ) || str_starts_with( $option, 'theme_mods_' ) ) { return empty( $this->admitted['native_content_frame'] ); }
+        if ( in_array( $option, array_merge( array_values( Native_Core_Contract::settings_fields() ), array( 'miraqlum_sitewide_layout_v1' ) ), true ) || str_starts_with( $option, 'theme_mods_' ) ) { return empty( $this->admitted['native_content_frame'] ); }
         $bindings = require __DIR__ . '/authority-transports.php';
         $effects = $bindings['_compatibility_option_effects'] ?? array();
         // Only invalidation of locally reviewed derived metadata, never setting
@@ -1117,6 +1148,40 @@ final class Site_Authority {
         return false;
     }
 
+    /** Return a bounded logical source label, never a server filesystem path. */
+    private static function native_source_file( string $source ): string {
+        $source = wp_normalize_path( $source );
+        if ( str_contains( $source, "\0" ) || array_intersect( array( '.', '..' ), explode( '/', $source ) ) ) { return ''; }
+        $resolved = realpath( $source );
+        if ( false === $resolved || wp_normalize_path( $resolved ) !== $source ) { return ''; }
+
+        global $wp_theme_directories;
+        $roots = array(
+            array( WP_PLUGIN_DIR, 'wp-content/plugins' ),
+            array( ABSPATH . 'wp-admin', 'wp-admin' ),
+            array( ABSPATH . WPINC, 'wp-includes' ),
+        );
+        foreach ( array_unique( array_merge( array( get_theme_root() ), (array) $wp_theme_directories ) ) as $root ) {
+            if ( is_string( $root ) && '' !== $root ) { $roots[] = array( $root, 'wp-content/themes' ); }
+        }
+        $matches = array();
+        foreach ( $roots as list( $root, $label ) ) {
+            $root = untrailingslashit( wp_normalize_path( $root ) );
+            $resolved_root = realpath( $root );
+            if ( false === $resolved_root || wp_normalize_path( $resolved_root ) !== $root ) { continue; }
+            $prefix = $root . '/';
+            if ( ! str_starts_with( $source, $prefix ) ) { continue; }
+            $relative = $label . '/' . substr( $source, strlen( $prefix ) );
+            if ( strlen( $relative ) <= 240 && preg_match( '#^(?:wp-admin|wp-includes|wp-content/(?:plugins|themes))/[A-Za-z0-9._/-]+\\.php$#D', $relative ) ) {
+                $matches[ strlen( $root ) ][ $relative ] = true;
+            }
+        }
+        if ( ! $matches ) { return ''; }
+        // A registered nested root is more specific. Ambiguous roots are omitted.
+        krsort( $matches, SORT_NUMERIC );
+        $nearest = reset( $matches );
+        return 1 === count( $nearest ) ? (string) array_key_first( $nearest ) : '';
+    }
     private function violation( string $code, ?string $option_sha256 = null ): \RuntimeException {
         // Keep only fixed denial codes/digests in request-local memory. A provider
         // may catch/rewrite the exception; this evidence must survive that masking.
@@ -1128,10 +1193,8 @@ final class Site_Authority {
             $message .= ';option_sha256=' . $digest;
             foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 24 ) as $frame ) {
                 if ( ! in_array( $frame['function'] ?? '', array( 'update_option', 'add_option', 'delete_option' ), true ) || ! is_string( $frame['file'] ?? null ) ) { continue; }
-                $prefix = trailingslashit( wp_normalize_path( ABSPATH ) );
-                $source = wp_normalize_path( $frame['file'] );
-                $relative = str_starts_with( $source, $prefix ) ? substr( $source, strlen( $prefix ) ) : '';
-                if ( strlen( $relative ) <= 240 && ! in_array( '..', explode( '/', $relative ), true ) && preg_match( '#^(?:wp-admin|wp-includes|wp-content/(?:plugins|themes))/[A-Za-z0-9._/-]+\.php$#D', $relative ) ) { $this->last_native_failure['source_file'] = $relative; $this->last_native_failure['source_line'] = (int) ( $frame['line'] ?? 0 ); }
+                $relative = self::native_source_file( $frame['file'] );
+                if ( '' !== $relative ) { $this->last_native_failure['source_file'] = $relative; $this->last_native_failure['source_line'] = (int) ( $frame['line'] ?? 0 ); }
                 break;
             }
         }
@@ -1151,13 +1214,8 @@ final class Site_Authority {
         if ( 'authority_option_effect_forbidden' === $code && preg_match( '/\boption_sha256=([a-f0-9]{64})\b/', $message, $match ) ) { $result['option_sha256'] = $match[1]; }
         if ( is_array( $failure ) && is_string( $failure['code'] ?? null ) && preg_match( '/^[a-z][a-z0-9_]{0,79}$/D', $failure['code'] ) ) { $result['provider_code_sha256'] = hash( 'sha256', $failure['code'] ); if ( in_array( $failure['code'], array( 'plugin_missing_dependencies', 'plugin_wp_php_incompatible', 'plugin_php_incompatible', 'plugin_wp_incompatible', 'unexpected_output', 'invalid_plugin', 'plugin_not_found', 'download_failed', 'incompatible_archive' ), true ) ) { $result['provider_code'] = $failure['code']; } }
         if ( $failure instanceof \Throwable ) {
-            $base = trailingslashit( wp_normalize_path( ABSPATH ) );
-            $source = wp_normalize_path( $failure->getFile() );
-            $relative = str_starts_with( $source, $base ) ? substr( $source, strlen( $base ) ) : '';
-            if ( strlen( $relative ) <= 240 && ! in_array( '..', explode( '/', $relative ), true ) && preg_match( '#^(?:wp-admin|wp-includes|wp-content/(?:plugins|themes))/[A-Za-z0-9._/-]+\.php$#D', $relative ) ) {
-                $result['source_file'] = $relative;
-                $result['source_line'] = $failure->getLine();
-            }
+            $relative = self::native_source_file( $failure->getFile() );
+            if ( '' !== $relative ) { $result['source_file'] = $relative; $result['source_line'] = $failure->getLine(); }
         }
         return $result;
     }

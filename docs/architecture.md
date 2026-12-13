@@ -1,6 +1,6 @@
-# MiraQlum Operator â€” architecture and MCP
+# MiraQlum Operator — architecture and MCP
 
-Public Connector: **1.3.29**. The hosted service has a separate release cycle.
+Public Connector: **1.3.35**. Hosted service observed on 13 December 2026: **0.15.48**. Its release cycle is separate from the Connector.
 
 ## Components and responsibilities
 
@@ -25,7 +25,7 @@ flowchart TD
 
 One MiraQlum MCP connection exposes nine stable tools; discovery identifies the native capabilities currently available on the connected site. Installed plugins, native schemas and local permissions determine what can actually run. Discovery and learned technical knowledge do not authorize a write or increase the local grant.
 
-A prepared task binds the requested operation and target before acceptance. Accepted work runs through the shared durable job lifecycle and native WordPress checks. It can continue independently of the originating chat; unaccepted planning still requires client coordination. Results distinguish verified completion from failed or unresolved work. An unknown outcome must be read back before retrying because the native operation may already have taken effect.
+For a qualified bounded native read, the current client schema may expose a direct read through the existing execution and accounting mechanism; no separate write authorization is created. Writes use preparation and acceptance. A prepared task binds the requested operation and target before acceptance. Accepted work runs through the shared durable job lifecycle and native WordPress checks. It can continue independently of the originating chat; unaccepted planning still requires client coordination. Results distinguish verified completion from failed or unresolved work. An unknown outcome must be read back before retrying because the native operation may already have taken effect.
 
 The Connector is distributed under GPL-2.0-or-later. The separate hosted service is required and is not part of the public source release. No arbitrary PHP, SQL, shell or unrestricted REST executor is offered through this connection.
 
@@ -48,6 +48,8 @@ Local access is revoked independently of remote cleanup. The Connection screen d
 - [Public product evolution](https://operator.miraqlum.com/roadmap/)
 - [Service disclosures](../connector/miraqlum-operator/readme.txt)
 
-Specific verified workflows demonstrate adaptive correction and reuse of technical solutions without increasing privileges. They do not establish universal compatibility, a sandbox for installed third-party PHP, or autonomous modification of the Connector source.
+Supported native Core reads are qualified from actual callback provenance, native schemas, local content scopes and non-sensitive settings rules. A read-only descriptor alone does not qualify arbitrary installed PHP. Other providers still need an applicable local effect, target and verification contract; discovery is not authorization.
+
+Specific verified workflows demonstrate adaptive correction, learning and reuse of compatible verified technical solutions without increasing privileges. Reuse can avoid a new internal model call for a supported known workflow; it does not mean every task is self-learning or that every provider is supported. They do not establish universal compatibility, a sandbox for installed third-party PHP, or autonomous modification of the Connector source.
 
 For account-specific usage, use the authorized live service; public documentation cannot determine a user's available balance or site permissions.

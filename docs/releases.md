@@ -1,26 +1,30 @@
-# Release process
+# Releases and integrity
 
-## Current release 1.3.29
+## Current release 1.3.35
 
-Install [miraqlum-operator-1.3.29.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip), the named plugin asset, not GitHub's automatic Source code archive. The unchanged original package is **105,901 bytes** and contains **27 files**.
+Install **[miraqlum-operator-1.3.35.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip)** from [Release v1.3.35](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35). The original ZIP is **109,250 bytes**, with **27 files**.
 
-SHA-256:
+SHA-256: `1c2f4cf48041cba89c0635821f73c5f99d931790857c8aacfa668a418c0bc3df`
 
-`94ad1b16176d777a1c12bf55c5ba94735154854cb0f98f0d349943679e9d669c`
+The tag's `connector/miraqlum-operator` files match the original package byte for byte. [release-manifest.json](../release-manifest.json) records the package checksum and each shipped file. GitHub's automatic source archives are repository exports, not the installable plugin ZIP.
 
-Tag [v1.3.29](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.29) identifies the matching public source. The [release manifest](../release-manifest.json) records the package checksum and every shipped file. GitHub availability is independent of WordPress.org approval; no Directory approval is claimed.
+This release improves WordPress 7.2 compatibility, Gutenberg editorial preservation and locally qualified native capability discovery. Existing local permissions, connection security, supported Elementor design and the non-administrative scope are retained. See the [changelog](../CHANGELOG.md).
 
-Version 1.3.29 removes remote plugin/theme administration and focuses on non-administrative native workflows. Read-only software inventory, update checks and diagnostics remain, together with the security, revocation and connection-state improvements from 1.3.28. The local authorization boundary remains in WordPress. See the [changelog](../CHANGELOG.md).
+For a compatible same-channel update, upload the named ZIP and replace the existing plugin without Disconnect, Reconnect or another permission save. Back up the website first. Save permissions only when intentionally changing delegation.
 
-For a normal compatible upgrade, upload this ZIP and replace the existing MiraQlum Operator plugin without disconnecting, reconnecting or saving permissions again. Save permissions only when you intentionally change the delegated scope.
+The hosted service was observed at **0.15.48** on 13 December 2026 and is maintained separately. Only the GPL Connector source is included here. The published MCP Registry metadata remains **1.3.23**; its hosted-server metadata version is not a Connector or running-service version. This release does not republish the Registry entry.
 
-The published MCP Registry record remains **1.3.23**. It describes the hosted MCP connection and is separate from the downloadable Connector release **1.3.29**. This release does not publish or change the Registry entry.
+WordPress.org review remains in progress. This independent GitHub release does not claim Directory approval or an independent security audit.
+
+## Historical release 1.3.29
+
+[Release v1.3.29](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.29) remains unchanged: 105,901-byte original ZIP, 27 files, SHA-256 `94ad1b16176d777a1c12bf55c5ba94735154854cb0f98f0d349943679e9d669c`. It introduced the non-administrative scope retained by the current release. Historical packages are not suggested workarounds for current capability boundaries.
 
 ## Historical release 1.3.28
 
 [Release v1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28) remains unchanged, including its original 115,787-byte ZIP and 27-file source manifest. Original ZIP SHA-256: `bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`.
 
-Earlier releases document historical functionality. Use 1.3.29 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
+Earlier releases document historical functionality. Use 1.3.35 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
 
 ## Historical release 1.3.27
 

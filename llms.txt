@@ -1,11 +1,11 @@
 # MiraQlum Operator
 > AI-powered WordPress management through Model Context Protocol (MCP), with a GPL WordPress Connector and a separate hosted service.
 
-Current public Connector: 1.3.29, independently distributed through GitHub.
-The hosted service is maintained separately from Connector releases.
+Current public Connector: 1.3.35, independently distributed through GitHub.
+Hosted service observed on 2026-12-13: 0.15.48. It is maintained separately from Connector releases.
 - Product: https://operator.miraqlum.com/
-- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.29/miraqlum-operator-1.3.29.zip
-- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.29
+- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip
+- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35
 - Setup: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/getting-started.md
 - Security: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/security-architecture.md
 - Public product roadmap: https://operator.miraqlum.com/roadmap/
@@ -27,7 +27,7 @@ The published official MCP Registry metadata is version 1.3.23 and describes the
 WordPress.org review is in progress. GitHub publication does not imply WordPress.org approval or Directory availability. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
 
-Release 1.3.29 focuses on non-administrative workflows and removes remote plugin/theme administration. Read-only software inventory, update checks and diagnostics remain. Native content/media/design, supported SEO and content-data workflows, local revocation safeguards and compatible connection preservation remain. Historical releases are retained as history, not recommended alternatives to the current scope. No new delegated permission, general code-insertion endpoint or automatic updater.
+Release 1.3.35 focuses on non-administrative workflows and removes remote plugin/theme administration. Read-only software inventory, update checks and diagnostics remain. Native content/media/design, supported SEO and content-data workflows, local revocation safeguards and compatible connection preservation remain. Historical releases are retained as history, not recommended alternatives to the current scope. No new delegated permission, general code-insertion endpoint or automatic updater.
 
 ## Connection video tutorials
 - Complete WordPress MCP setup guide for ChatGPT and Claude (start here): https://youtu.be/nB4gO7w8uGs
@@ -37,3 +37,22 @@ Release 1.3.29 focuses on non-administrative workflows and removes remote plugin
 - Written English guide and all four videos: https://operator.miraqlum.com/how-it-works/#video-tutorials
 - Hungarian guide with the original English videos: https://operator.miraqlum.com/hogyan-mukodik/#video-tutorials
 These are connection tutorials with English narration and captions, not demonstrations of every editing capability. Choose ChatGPT or Claude; both are not required. ChatGPT custom MCP account/workspace eligibility applies; the Claude connector is Community-listed, not Anthropic Verified.
+
+## Native workflows and current boundaries
+- Supported workflows: native editable Elementor pages, Gutenberg posts/pages, supported WooCommerce product fields, Yoast SEO titles/meta descriptions, and direct transfer of supported AI-conversation images into the WordPress Media Library.
+- One MCP connection can manage multiple separately authorized WordPress sites. Local consent, native permissions and the actual provider execution contract remain mandatory.
+- Dynamic Core reads use native provenance and schemas plus local content and non-sensitive settings scopes. Discovery/read-only metadata alone does not qualify arbitrary PHP or permit user/role access or sensitive settings reads.
+- Qualified bounded reads may use inspect_site.qualified_read when exposed by the current client schema. Writes use the existing prepare/accept/durable verification flow. Follow current tool descriptions and avoid redundant reads solely to obtain a hash when the current server contract already supplies automatic pre-read.
+- Adaptive intelligence can reuse compatible verified technical knowledge and perform scoped correction. It cannot grant permissions, authorize unknown provider code or guarantee that every task uses a model or learns a new solution.
+
+## Plans and public listings
+- Dated plan/price/credit snapshot: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/plans-and-usage.md
+- The live Plans page and authenticated account remain authoritative; public docs are not a private account-balance source.
+- Product Hunt: https://www.producthunt.com/products/miraqlum-operator
+- SourceForge: https://sourceforge.net/projects/miraqlum-operator/
+- NextGen Tools listing, launch queued: https://www.nxgntools.com/tools/miraqlum-operator
+
+## Product demonstrations
+- THE REVEAL: https://youtu.be/mwB7cRgfYAY
+- THE TRANSFORMATION (WooCommerce): https://youtu.be/F4c0hj-gFRE
+- THE NEW WAY TO WORK (Claude and Gutenberg): https://youtu.be/tlPzW72ZJfQ

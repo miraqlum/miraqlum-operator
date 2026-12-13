@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**
@@ -279,7 +279,7 @@ class Sitewide_Layout {
     private function validate_block_markup( string $markup ): bool|\WP_Error {
         $sanitized = wp_kses_post( $markup );
         if ( '' === trim( $sanitized ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'A shared-layout block contains unsupported markup.', 'miraqlum-operator' ) );
-        if ( $sanitized !== $markup && ! current_user_can( 'unfiltered_html' ) ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'A shared-layout block contains markup unavailable to the current WordPress user.', 'miraqlum-operator' ) );
+        if ( $sanitized !== $markup ) return $this->error( 'mqwc_sitewide_layout_invalid', __( 'A shared-layout block contains markup unsupported by WordPress sanitization.', 'miraqlum-operator' ) );
         $without_comments = (string) preg_replace( '~<!--[\s\S]*?-->~', '', $markup );
         if ( 1 === preg_match( '/<\s*(?:script|style|iframe|object|embed|applet|meta|base|link|form)\b/i', $without_comments )
             || 1 === preg_match( '/\son[a-z0-9_-]+\s*=/i', $without_comments )

@@ -1,5 +1,5 @@
 <?php
-namespace MiraQlum\WPConnector;
+namespace MiraQlum\Operator;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -33,6 +33,97 @@ final class Native_Core_Contract {
         $annotations = $ability->get_meta_item( 'annotations' );
         if ( false !== ( $annotations['readonly'] ?? null ) || false !== ( $annotations['destructive'] ?? null ) ) { return null; }
         return array( 'family' => 'content', 'read_only' => false, 'core_primitive' => 'wp_update_post' );
+    }
+
+    /** Trust actual Core ability code and native permissions, not provider labels. */
+    public static function settings_fields(): array {
+        return array( 'title' => 'blogname', 'description' => 'blogdescription', 'site_icon' => 'site_icon', 'site_logo' => 'site_logo', 'show_on_front' => 'show_on_front', 'page_on_front' => 'page_on_front', 'page_for_posts' => 'page_for_posts', 'default_comment_status' => 'default_comment_status' );
+    }
+
+    /** Actual native callback scope; no provider callback or permission is executed. */
+    private static function read_context( mixed $ability ): ?array {
+        if ( ! is_object( $ability ) || 'WP_Ability' !== get_class( $ability ) ) { return null; }
+        $annotations = $ability->get_meta_item( 'annotations' );
+        if ( true !== ( $annotations['readonly'] ?? null ) || false !== ( $annotations['destructive'] ?? null ) ) { return null; }
+        foreach ( array( $ability->get_input_schema(), $ability->get_output_schema() ) as $schema ) {
+            if ( ! is_array( $schema ) || ! $schema ) { return null; }
+        }
+        $core = realpath( ABSPATH . WPINC );
+        if ( false === $core ) { return null; }
+        $core = str_replace( '\\', '/', $core );
+        $owner = null;
+        $category = null;
+        foreach ( array( 'execute_callback', 'permission_callback' ) as $property ) {
+            $reflection = new \ReflectionProperty( 'WP_Ability', $property );
+            if ( PHP_VERSION_ID < 80100 ) { $reflection->setAccessible( true ); }
+            $callback = $reflection->getValue( $ability );
+            if ( null === $callback && 'permission_callback' === $property && method_exists( $ability, 'get_required_capabilities' ) ) {
+                $capabilities = $ability->get_required_capabilities();
+                if ( ! is_array( $capabilities ) || ! $capabilities ) { return null; }
+                foreach ( $capabilities as $capability ) { if ( ! is_string( $capability ) || '' === $capability ) { return null; } }
+                continue;
+            }
+            if ( ! is_callable( $callback ) ) { return null; }
+            try {
+                $source = is_array( $callback ) ? new \ReflectionMethod( $callback[0], $callback[1] ) : new \ReflectionFunction( $callback );
+                $file = $source->getFileName();
+                $file = $file ? realpath( $file ) : false;
+            } catch ( \ReflectionException | \TypeError $error ) { return null; }
+            if ( false === $file ) { return null; }
+            $file = str_replace( '\\', '/', $file );
+            if ( $file !== $core . '/abilities.php' && ! str_starts_with( $file, $core . '/abilities/' ) ) { return null; }
+            $bound = $source instanceof \ReflectionFunction ? $source->getClosureThis() : ( is_object( $callback[0] ?? null ) ? $callback[0] : null );
+            if ( ! is_object( $bound ) ) { return null; }
+            $scope = $source instanceof \ReflectionFunction ? $source->getClosureScopeClass() : $source->getDeclaringClass();
+            if ( ! $scope || $scope->getName() !== get_class( $bound ) || realpath( $scope->getFileName() ) !== realpath( $file ) ) { return null; }
+            $class = new \ReflectionObject( $bound );
+            $constant = $class->getReflectionConstant( 'CATEGORY' );
+            $class_file = $class->getFileName();
+            $constant_file = $constant ? $constant->getDeclaringClass()->getFileName() : false;
+            foreach ( array( $class_file, $constant_file ) as $origin ) {
+                $origin = $origin ? realpath( $origin ) : false;
+                if ( false === $origin || ! str_starts_with( str_replace( '\\', '/', $origin ), $core . '/abilities/' ) ) { return null; }
+            }
+            if ( $owner && $owner !== $bound ) { return null; }
+            $owner = $bound;
+            $category = $constant->getValue();
+        }
+        return array( 'category' => $category, 'owner' => $owner );
+    }
+
+    /** Derived from the same native data scope used by final read admission; never reads values. */
+    public static function read_scope( mixed $ability ): ?array {
+        $context = self::read_context( $ability );
+        if ( ! $context ) { return null; }
+        if ( 'content' === $context['category'] ) {
+            return array( 'kind' => 'native_core_content_read', 'type_path' => array( 'where', 'type' ), 'allowed_post_types' => array_values( get_post_types( array( 'public' => true, 'show_in_rest' => true ) ) ) );
+        }
+        $owner = $context['owner'];
+        if ( 'site' !== $context['category'] || ! $owner || ! property_exists( $owner, 'exposed_settings' ) ) { return null; }
+        $property = new \ReflectionProperty( $owner, 'exposed_settings' );
+        if ( PHP_VERSION_ID < 80100 ) { $property->setAccessible( true ); }
+        $exposed = $property->getValue( $owner );
+        $allowed = array_values( self::settings_fields() );
+        $fields = array();
+        foreach ( is_array( $exposed ) ? $exposed : array() as $field => $setting ) {
+            if ( is_string( $field ) && is_string( $setting['option'] ?? null ) && in_array( $setting['option'], $allowed, true ) ) { $fields[] = $field; }
+        }
+        return array( 'kind' => 'native_core_settings_read', 'requires_fields' => true, 'allowed_fields' => $fields );
+    }
+
+    public static function qualify_read( mixed $ability, mixed $input = null ): ?array {
+        $scope = self::read_scope( $ability );
+        if ( ! $scope || ! is_array( $input ) ) { return null; }
+        if ( 'native_core_content_read' === $scope['kind'] ) {
+            if ( ! is_string( $input['where']['type'] ?? null ) || ! in_array( $input['where']['type'], $scope['allowed_post_types'], true ) ) { return null; }
+        } else {
+            $fields = $input['fields'] ?? null;
+            if ( ! is_array( $fields ) || ! $fields ) { return null; }
+            foreach ( $fields as $field ) { if ( ! is_string( $field ) || ! in_array( $field, $scope['allowed_fields'], true ) ) { return null; } }
+        }
+        // Core REST still prepares input, checks capabilities/callbacks and
+        // validates output. This is not a sandbox for arbitrary plugin code.
+        return array( 'family' => 'content', 'read_only' => true );
     }
 
     /** Independent actor/object checks: wp_update_post itself is not an authorization API. */
@@ -70,9 +161,30 @@ final class Native_Core_Contract {
         ) );
     }
 
+    /** Structural local contract facts only; final input/consent/native checks remain authoritative. */
+    private static function local_contract( mixed $ability, string $registered_name ): array {
+        $fact = array( 'version' => 1, 'source' => 'connector_local_contract', 'state' => 'NOT_QUALIFIED' );
+        if ( ! $ability instanceof \WP_Ability ) { return $fact; }
+        $contracts = require __DIR__ . '/authority-contracts.php';
+        $contract = $contracts[ $registered_name ] ?? null;
+        if ( is_array( $contract ) ) {
+            return array_merge( $fact, array( 'state' => 'EXISTING_CONTRACT', 'family' => $contract['family'], 'read_only' => $contract['read_only'] ) );
+        }
+        $core = self::qualify( $ability );
+        if ( $core ) { return array_merge( $fact, array( 'state' => 'INPUT_DEPENDENT', 'family' => $core['family'], 'read_only' => $core['read_only'], 'input_scope' => array( 'kind' => 'native_core_post_write', 'target_input_field' => 'ID' ) ) ); }
+        $scope = self::read_scope( $ability );
+        if ( $scope ) { return array_merge( $fact, array( 'state' => 'INPUT_DEPENDENT', 'family' => 'content', 'read_only' => true, 'input_scope' => $scope ) ); }
+        if ( Native_Content_Frame::resources( $ability ) ) { return array_merge( $fact, array( 'state' => 'CONTENT_FRAME_REQUIRED', 'family' => 'content' ) ); }
+        return $fact;
+    }
+
     /** Scoped wire projection; the provider's registered schema/callback is never rewritten. */
     public static function descriptor( array $item ): array {
         $ability = function_exists( 'wp_get_ability' ) && is_string( $item['name'] ?? null ) ? wp_get_ability( $item['name'] ) : null;
+        if ( ! is_array( $item['meta'] ?? null ) ) { $item['meta'] = array(); }
+        // Provider-supplied labels cannot attest to the Connector's local admission.
+        unset( $item['meta']['miraqlum_local_contract'] );
+        $item['meta']['miraqlum_local_contract'] = self::local_contract( $ability, is_string( $item['name'] ?? null ) ? $item['name'] : '' );
         if ( ! self::qualify( $ability ) ) { return $item; }
         $native_input = $ability->get_input_schema();
         $item['input_schema'] = $native_input;
