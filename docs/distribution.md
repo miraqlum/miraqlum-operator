@@ -1,24 +1,21 @@
-# Distribution and future updates
+# Distribution and updates
 
-## Current distribution
+GitHub Releases is the source for each public Connector release. Download the named plugin ZIP to install it manually. WordPress.org has approved MiraQlum Operator for the Plugin Directory. Once a version is available there, WordPress can install and update it using its native plugin tools. The Connector adds no separate GitHub updater.
 
-GitHub Releases hosts the named public Connector ZIP. The website can link directly to the release asset or release page. Installation and compatible updates are manual WordPress ZIP uploads. The current **1.3.35** public plugin has no GitHub updater or independent Update URI.
+## Publish a release
 
-The named 1.3.35 asset preserves the exact frozen public ZIP and matches the public source and release manifest. No review-only variant, hidden feature or alternate execution path is introduced. GitHub distribution does not claim WordPress.org approval or Directory availability. Earlier tags and assets remain unchanged as historical release records. They are not promoted as alternatives for bypassing the current non-administrative product scope.
+1. Publish a stable GitHub Release from its matching version tag, such as `v1.3.35`. Attach the named plugin ZIP, `SHA256SUMS.txt` and `release-manifest.json`. These files identify the exact package and its contents. [Release preparation](releases.md)
+2. Publishing the latest stable release starts **Publish to WordPress.org**. The workflow compares the package checksum, manifest and every plugin file with the tagged source. It also checks the plugin version, public channel and readme stable tag before uploading. For the first transfer of an existing release or a retry, open the workflow in Actions, choose **Run workflow** on the default branch and enter the same latest stable tag. [Publication workflow](../.github/workflows/wordpress-org.yml)
+3. The workflow publishes the plugin files to SVN `trunk/` and `tags/<version>/`. Directory artwork from `.wordpress-org/` goes to SVN `assets/`, outside the installed plugin. The workflow verifies the exported files at the resulting revision. A retry checks any existing tag and stops on a mismatch. When the deployed files and artwork already match, there is nothing to commit. [Public SVN repository](https://plugins.svn.wordpress.org/miraqlum-operator/)
+4. If WordPress.org requests Release Confirmation, a plugin committer follows the emailed link and confirms that version in Release Management. Check the Directory listing after processing, download its ZIP and compare the extracted file paths and hashes with the release manifest. WordPress.org creates its own ZIP, so its archive hash may differ from the original GitHub asset. [WordPress.org release confirmation](https://developer.wordpress.org/plugins/wordpress-org/release-confirmation-emails/) · [Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/)
+
+## SourceForge mirror
+
+SourceForge imports the published GitHub release. After the import, check the version folder and default download target, then compare the downloaded named ZIP with the GitHub SHA-256. If a mirror blocks a download, only its displayed checksum can be verified. [SourceForge files](https://sourceforge.net/projects/miraqlum-operator/files/)
+
+## MCP Registry
 
 The existing MCP Registry publication remains version **1.3.23**; the Connector download is **1.3.35**. These versions describe separate release records. The repository's `server.json` continues to reflect the published Registry metadata. The existing Registry workflow performs read-only verification and does not publish a new entry. No Registry update is part of this Connector release.
-
-## Smallest future self-distributed update model — proposal, not implemented
-
-Use the existing native WordPress update mechanism, not another installer or background engine. A future independently distributed build can declare its own stable `Update URI` on the MiraQlum domain and supply native update metadata through the matching WordPress update hook. Metadata would identify the plugin basename, version, requirements and named release package. WordPress remains responsible for installation and the administrator's update preferences remain effective.
-
-Keep the package, tag and checksum together. A small public HTTPS metadata document on existing hosting is sufficient; no continuous synchronization service is needed. Do not ship this proposal until the channel identity, native update behavior and transition have been explicitly implemented and tested.
-
-## Future WordPress.org channel
-
-If accepted, directory installations should receive WordPress.org updates. Do not force them onto GitHub or hijack Core's update source. A directory build must not silently gain the self-distribution updater. Keep an explicit channel distinction and accurate release provenance if separate artifacts become necessary.
-
-Do not invent permanent separate plugins now. Keep the normal plugin identity and settings stable; decide the exact transition with a tested migration once both channels exist. Never switch channels implicitly based on remote service policy, a token, or a later activation.
 
 ## Repository boundaries
 
@@ -29,5 +26,3 @@ Do not invent permanent separate plugins now. Keep the normal plugin identity an
 | Private development/service repositories | Gateway internals, credentials, deployment settings, private fixtures and operational evidence |
 
 Only the public Connector and publication documents belong here. No DEV build, customer data, OAuth credential, internal receipt, proprietary service code or review correspondence is published.
-
-References: [GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), [WordPress native update check](https://developer.wordpress.org/reference/functions/wp_update_plugins/), [Update URI header](https://make.wordpress.org/core/2021/06/29/introducing-update-uri-plugin-header-in-wordpress-5-8/).

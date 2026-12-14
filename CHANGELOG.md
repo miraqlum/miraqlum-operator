@@ -5,7 +5,7 @@
 - Improve native capability discovery using locally derived execution-contract information and explicit input-scope requirements.
 - Preserve native permission checks, existing local data scopes, content editing and connection security.
 
-This is the current recommended public release. It includes the intervening compatibility and simplification work below. No automatic updater or remote plugin/theme administration is introduced. WordPress.org review remains in progress; no approval is claimed.
+This is the current recommended public release. It includes the intervening compatibility and simplification work below. No automatic updater or remote plugin/theme administration is introduced. WordPress.org subsequently approved MiraQlum Operator for the Plugin Directory.
 
 ## 1.3.34
 

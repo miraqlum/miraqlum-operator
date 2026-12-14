@@ -100,7 +100,7 @@ Already using the same public Connector? See [update and migration guidance](doc
 - **Connection and local security preserved:** compatible same-channel updates keep existing connections, permissions and revocation safeguards.
 - **Non-administrative scope retained:** read-only software inventory, update checks and diagnostics remain; software changes are managed locally in WordPress.
 
-Supported native design controls remain available. The Connector does not provide a general custom-code insertion endpoint. WordPress.org review is in progress; independent GitHub publication does not imply WordPress.org approval. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
+Supported native design controls remain available. The Connector does not provide a general custom-code insertion endpoint. WordPress.org has approved MiraQlum Operator for the Plugin Directory. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 
 ## Built for real work
 
@@ -136,7 +136,7 @@ WordPress-side authorization is locally granted and revocable. A Connector-speci
 | [Security architecture](docs/security-architecture.md) | Local authority, trust boundary, data exchange and limitations |
 | [Connector source](connector/miraqlum-operator/) | Complete readable GPL-2.0-or-later plugin source |
 | [Release manifest](release-manifest.json) · [Release process](docs/releases.md) | File-level integrity and version provenance |
-| [Distribution & updates](docs/distribution.md) | Independent distribution and future update channel |
+| [Distribution & updates](docs/distribution.md) | GitHub releases, WordPress.org delivery and the SourceForge mirror |
 | [AI-readable product facts](llms.txt) | Current canonical product and setup links |
 
 The official MCP Registry record describes the same hosted MCP endpoint; its version history is separate from the running service version. Earlier Registry entries and Connector releases remain available as history. Claude is listed in the Community directory, not Anthropic Verified.
@@ -147,7 +147,7 @@ The official MCP Registry record describes the same hosted MCP endpoint; its ver
 
 [Changelog](CHANGELOG.md) · [GPL-2.0-or-later license](LICENSE.txt) · [Notices](connector/miraqlum-operator/NOTICE.txt)
 
-Current installation and compatible updates use manual ZIP upload. No automatic GitHub updater is included. Independent GitHub publication does not imply WordPress.org approval.
+To install the GitHub download or apply a compatible update, upload the named ZIP in WordPress. See [distribution and updates](docs/distribution.md) for Directory release verification.
 
 ## Public listings
 

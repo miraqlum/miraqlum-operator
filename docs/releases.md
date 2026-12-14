@@ -14,7 +14,7 @@ For a compatible same-channel update, upload the named ZIP and replace the exist
 
 The hosted service was observed at **0.15.48** on 13 December 2026 and is maintained separately. Only the GPL Connector source is included here. The published MCP Registry metadata remains **1.3.23**; its hosted-server metadata version is not a Connector or running-service version. This release does not republish the Registry entry.
 
-WordPress.org review remains in progress. This independent GitHub release does not claim Directory approval or an independent security audit.
+WordPress.org has approved MiraQlum Operator for the Plugin Directory. The [distribution guide](distribution.md) explains how this release is published, confirmed and verified there.
 
 ## Historical release 1.3.29
 
@@ -59,7 +59,7 @@ The original release ZIP predates this repository. Its 26-file manifest and publ
 3. Run the relevant native/security checks, Plugin Check, Readme Validator and focused PHP debug checks for changed code. Documentation-only publication does not imply a new runtime test pass.
 4. Synchronize `connector/miraqlum-operator` from the exact reviewed public ZIP. `python tools/package.py --verify path/to/plugin.zip` checks the original archive checksum, byte length and all source/archive files. `--build output.zip` uses the recorded ZIP metadata and writes output only when it reproduces the original checksum. A differing compressor result is rejected; use the original named release ZIP.
 5. Commit source and documentation; create the matching version tag. Publish the named installable ZIP, `SHA256SUMS.txt` and `release-manifest.json` on that tag's GitHub Release.
-6. Download the published asset without authentication and compare SHA-256 and file manifest. Check the README download and setup journey.
+6. Download the published asset without authentication and compare SHA-256 and file manifest. Follow the [distribution guide](distribution.md) to verify the SVN revision, Directory download and SourceForge mirror. Check the README download and setup journey.
 7. Keep a release immutable in practice: do not replace assets or move an existing version tag. Publish a corrected version if code/package contents change.
 
 Rebuilding the same files with another ZIP tool can change archive bytes and compression metadata. Content equivalence is distinct from the original archive checksum. The current packager pins the archive metadata and checks the resulting checksum; this does not promise identical compression across every Python/zlib implementation. Release assets remain the untouched original ZIPs, not an unchecked rebuild.
