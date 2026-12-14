@@ -14,7 +14,7 @@ For a compatible same-channel update, upload the named ZIP and replace the exist
 
 The hosted service was observed at **0.15.48** on 13 December 2026 and is maintained separately. Only the GPL Connector source is included here. The published MCP Registry metadata remains **1.3.23**; its hosted-server metadata version is not a Connector or running-service version. This release does not republish the Registry entry.
 
-WordPress.org has approved MiraQlum Operator for the Plugin Directory. The [distribution guide](distribution.md) explains how this release is published, confirmed and verified there.
+WordPress.org published 1.3.35 in SVN revision 3869067. All 27 files in the Directory ZIP matched the release manifest. The ZIP installed and activated on a clean WordPress 7.2 site. [WordPress Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/) · [Publication run](https://github.com/miraqlum/miraqlum-operator/actions/runs/49413268144)
 
 ## Historical release 1.3.29
 
@@ -38,7 +38,7 @@ SHA-256:
 
 `cdc71743a0bca1aaffcfd2e0d949c6469082a5bb18cfa6a73aa81511c0187201`
 
-Tag [v1.3.23](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.23) identifies the matching public source. The release manifest records every shipped file; the uploaded ZIP retains its original bytes. This is the same public package submitted for WordPress.org review, with automated checks passed and manual review pending. GitHub availability is independent of WordPress.org approval.
+Tag [v1.3.23](https://github.com/miraqlum/miraqlum-operator/tree/v1.3.23) identifies the matching public source. The release manifest records every shipped file; the uploaded ZIP retains its original bytes. This package passed automated checks and was awaiting manual WordPress.org review when 1.3.23 was released on GitHub.
 
 The release clarifies service/data/maintenance disclosures and corrects existing service-portal embed preservation. It introduces no new delegated permission or automatic updater. See the [changelog](../CHANGELOG.md).
 

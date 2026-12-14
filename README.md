@@ -11,7 +11,7 @@ Ask for real website work, keep control of permissions, and check the result.
 
 [![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.35-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip)
 
-[Download ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/) | [Product Hunt](https://www.producthunt.com/products/miraqlum-operator)
+[Install from WordPress.org](https://wordpress.org/plugins/miraqlum-operator/) · [Download GitHub ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/) | [Product Hunt](https://www.producthunt.com/products/miraqlum-operator)
 
 [![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
@@ -100,7 +100,7 @@ Already using the same public Connector? See [update and migration guidance](doc
 - **Connection and local security preserved:** compatible same-channel updates keep existing connections, permissions and revocation safeguards.
 - **Non-administrative scope retained:** read-only software inventory, update checks and diagnostics remain; software changes are managed locally in WordPress.
 
-Supported native design controls remain available. The Connector does not provide a general custom-code insertion endpoint. WordPress.org has approved MiraQlum Operator for the Plugin Directory. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
+Supported native design controls remain available. The Connector does not provide a general custom-code insertion endpoint. MiraQlum Operator 1.3.35 is available in the WordPress Plugin Directory. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 
 ## Built for real work
 

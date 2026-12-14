@@ -1,6 +1,6 @@
 # Distribution and updates
 
-GitHub Releases is the source for each public Connector release. Download the named plugin ZIP to install it manually. WordPress.org has approved MiraQlum Operator for the Plugin Directory. Once a version is available there, WordPress can install and update it using its native plugin tools. The Connector adds no separate GitHub updater.
+MiraQlum Operator 1.3.35 is available in the WordPress Plugin Directory. In WordPress, open **Plugins → Add New**, search for **MiraQlum Operator**, then install and activate it. WordPress handles Directory updates through its native plugin tools. GitHub Releases supplies the original named ZIP for manual installation. [WordPress Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/) · [GitHub release](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35)
 
 ## Publish a release
 
