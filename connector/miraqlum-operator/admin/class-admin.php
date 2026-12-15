@@ -46,7 +46,11 @@ class Admin {
         if ( $hook_suffix !== $this->page_hook && $hook_suffix !== $this->legacy_page_hook ) { return; }
         wp_enqueue_style( 'miraqlum-wp-connector-admin', plugin_dir_url( PLUGIN_FILE ) . 'assets/admin.css', array(), VERSION );
         wp_enqueue_script( 'miraqlum-wp-connector-admin', plugin_dir_url( PLUGIN_FILE ) . 'assets/admin.js', array(), VERSION, true );
-        wp_localize_script( 'miraqlum-wp-connector-admin', 'mqwcClipboard', array( 'copied' => __( 'Copied', 'miraqlum-operator' ), 'select' => __( 'Select text and copy', 'miraqlum-operator' ) ) );
+        wp_localize_script( 'miraqlum-wp-connector-admin', 'mqwcClipboard', array(
+            'copied'    => __( 'Copied', 'miraqlum-operator' ),
+            'select'    => __( 'Select text and copy', 'miraqlum-operator' ),
+            'copyValue' => __( 'Copy value', 'miraqlum-operator' ),
+        ) );
     }
 
     private function require_admin(): void {
@@ -129,7 +133,10 @@ class Admin {
         if ( 'account_linked' === $notice ) { $this->clear_health_cache(); }
         ?>
         <div class="wrap mqwc-admin">
-            <header class="mqwc-header"><div class="mqwc-brand"><img src="<?php echo esc_url( plugin_dir_url( PLUGIN_FILE ) . 'assets/miraqlum-menu-icon.png' ); ?>" width="40" height="40" alt=""><div><h1><?php echo esc_html( DISPLAY_NAME ); ?></h1><p><?php echo esc_html__( 'AI-powered WordPress management through MCP', 'miraqlum-operator' ); ?></p></div></div><span class="mqwc-version"><?php echo esc_html( sprintf( 'Plugin version v%s%s', VERSION, 'dev' === CHANNEL ? ' · DEV' : '' ) ); ?></span></header>
+            <header class="mqwc-header"><div class="mqwc-brand"><img src="<?php echo esc_url( plugin_dir_url( PLUGIN_FILE ) . 'assets/miraqlum-menu-icon.png' ); ?>" width="40" height="40" alt=""><div><h1><?php echo esc_html( DISPLAY_NAME ); ?></h1><p><?php echo esc_html__( 'AI-powered WordPress management through MCP', 'miraqlum-operator' ); ?></p></div></div><span class="mqwc-version"><?php
+                /* translators: %s: plugin version number. */
+                echo esc_html( sprintf( __( 'Plugin version v%s', 'miraqlum-operator' ), VERSION ) . ( 'dev' === CHANNEL ? ' · DEV' : '' ) );
+            ?></span></header>
             <nav class="mqwc-tabs" aria-label="<?php echo esc_attr__( 'MiraQlum sections', 'miraqlum-operator' ); ?>"><?php foreach ( array( 'overview' => __( 'Overview', 'miraqlum-operator' ), 'setup' => __( 'Setup Guide', 'miraqlum-operator' ), 'connection' => __( 'Connection', 'miraqlum-operator' ), 'diagnostics' => __( 'Diagnostics & Audit', 'miraqlum-operator' ) ) as $key => $label ) : ?><a href="<?php echo esc_url( $this->page_url( array(), $key ) ); ?>" <?php echo $tab === $key ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a><?php endforeach; ?></nav>
             <?php $this->render_notices( $error, $message, $notice, $info, $connection_state ); ?>
             <main><?php if ( 'setup' === $tab ) { $this->render_setup(); } elseif ( 'connection' === $tab ) { $this->render_connection( $connection, $connection_state ); } elseif ( 'diagnostics' === $tab ) { $this->render_diagnostics( is_array( $health ) ? $health : array() ); } else { $this->render_overview( $connection, $connection_state ); } ?></main>
@@ -186,10 +193,18 @@ class Admin {
         <?php if ( $local_connected || $revocation_pending ) : ?><section class="mqwc-card mqwc-danger"><h3><?php echo esc_html__( 'Disconnect site', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Disconnect the site and revoke its dedicated WordPress access. Existing content stays in WordPress.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_disconnect', $revocation_pending ? __( 'Retry server-side revocation', 'miraqlum-operator' ) : __( 'Disconnect', 'miraqlum-operator' ), 'button mqwc-button-danger' ); ?></section><?php endif;
     }
 
-    private function render_diagnostics( array $health ): void { ?>
+    private function render_diagnostics( array $health ): void {
+        $statuses = array(
+            'success' => __( 'Success', 'miraqlum-operator' ),
+            'failed'  => __( 'Failed', 'miraqlum-operator' ),
+            'pending' => __( 'Pending', 'miraqlum-operator' ),
+        );
+        ?>
         <section class="mqwc-section-heading"><span class="mqwc-eyebrow"><?php echo esc_html__( 'Technical checks', 'miraqlum-operator' ); ?></span><h2><?php echo esc_html__( 'Diagnostics & Audit', 'miraqlum-operator' ); ?></h2><p><?php echo esc_html__( 'Check the connection and review recent local connector activity.', 'miraqlum-operator' ); ?></p></section>
         <div class="mqwc-card-grid"><section class="mqwc-card"><h3><?php echo esc_html__( 'Connection health', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Check the connection and supported WordPress access.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_health', __( 'Run Health Check', 'miraqlum-operator' ) ); ?></section><?php if ( $this->connection->is_connected() ) : ?><section class="mqwc-card"><h3><?php echo esc_html__( 'Write-access test', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Create one unpublished test post to verify write access. The draft stays in WordPress until you remove it.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_test_draft', __( 'Create Test Draft', 'miraqlum-operator' ) ); ?></section><?php endif; ?></div>
-        <section class="mqwc-card"><h3><?php echo esc_html__( 'Health Check results', 'miraqlum-operator' ); ?></h3><?php $this->render_health( $health ); ?></section><section class="mqwc-card"><h3><?php echo esc_html__( 'Recent local audit', 'miraqlum-operator' ); ?></h3><div class="mqwc-table-wrap"><table class="widefat striped"><thead><tr><th><?php echo esc_html__( 'Time', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Action', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Status', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Info', 'miraqlum-operator' ); ?></th></tr></thead><tbody><?php foreach ( array_slice( $this->audit->all(), 0, 10 ) as $entry ) : ?><tr><td><?php echo esc_html( (string) ( $entry['time'] ?? '' ) ); ?></td><td><?php echo esc_html( (string) ( $entry['action'] ?? '' ) ); ?></td><td><?php echo esc_html( (string) ( $entry['status'] ?? '' ) ); ?></td><td><?php echo esc_html( (string) ( $entry['error_code'] ?? '' ) ); ?></td></tr><?php endforeach; ?></tbody></table></div></section><?php
+        <section class="mqwc-card"><h3><?php echo esc_html__( 'Health Check results', 'miraqlum-operator' ); ?></h3><?php $this->render_health( $health ); ?></section><section class="mqwc-card"><h3><?php echo esc_html__( 'Recent local audit', 'miraqlum-operator' ); ?></h3><div class="mqwc-table-wrap"><table class="widefat striped"><thead><tr><th><?php echo esc_html__( 'Time', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Action', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Status', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Info', 'miraqlum-operator' ); ?></th></tr></thead><tbody><?php foreach ( array_slice( $this->audit->all(), 0, 10 ) as $entry ) :
+            $state = (string) ( $entry['status'] ?? '' );
+            ?><tr><td><?php echo esc_html( (string) ( $entry['time'] ?? '' ) ); ?></td><td><?php echo esc_html( (string) ( $entry['action'] ?? '' ) ); ?></td><td title="<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $statuses[ $state ] ?? $state ); ?></td><td><?php echo esc_html( (string) ( $entry['error_code'] ?? '' ) ); ?></td></tr><?php endforeach; ?></tbody></table></div></section><?php
     }
 
     private function action_form( string $action, string $label, string $class = 'button' ): void { ?><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mqwc-action-form"><input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>"><?php wp_nonce_field( $action ); ?><button type="submit" class="<?php echo esc_attr( $class ); ?>"><?php echo esc_html( $label ); ?></button></form><?php }
@@ -220,7 +235,8 @@ class Admin {
         $abilities = $observed( 'native_abilities_available' );
         $availability = null === $abilities ? __( 'NOT CHECKED', 'miraqlum-operator' ) : ( $abilities ? __( 'AVAILABLE', 'miraqlum-operator' ) : __( 'NOT AVAILABLE', 'miraqlum-operator' ) );
         echo '<tr><td>' . esc_html__( 'Native WordPress Abilities (optional)', 'miraqlum-operator' ) . '</td><td>' . esc_html( $availability ) . '</td></tr>';
-        echo '<tr><td>' . esc_html__( 'WordPress version', 'miraqlum-operator' ) . '</td><td><code>' . esc_html( (string) ( $local['wp_version'] ?? 'unknown' ) ) . '</code></td></tr><tr><td>' . esc_html__( 'Environment type', 'miraqlum-operator' ) . '</td><td><code>' . esc_html( (string) ( $local['environment_type'] ?? 'unknown' ) ) . '</code></td></tr></tbody></table></div>';
+        $unknown = __( 'unknown', 'miraqlum-operator' );
+        echo '<tr><td>' . esc_html__( 'WordPress version', 'miraqlum-operator' ) . '</td><td><code>' . esc_html( (string) ( $local['wp_version'] ?? $unknown ) ) . '</code></td></tr><tr><td>' . esc_html__( 'Environment type', 'miraqlum-operator' ) . '</td><td><code>' . esc_html( (string) ( $local['environment_type'] ?? $unknown ) ) . '</code></td></tr></tbody></table></div>';
         $diagnosis = is_array( $local['diagnosis'] ?? null ) ? $local['diagnosis'] : array(); if ( ! empty( $diagnosis['code'] ) ) { echo '<p><strong>' . esc_html__( 'Diagnosis:', 'miraqlum-operator' ) . '</strong> <code>' . esc_html( (string) $diagnosis['code'] ) . '</code> — ' . esc_html( (string) ( $diagnosis['message'] ?? '' ) ) . '</p>'; }
     }
 }

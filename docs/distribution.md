@@ -1,10 +1,10 @@
 # Distribution and updates
 
-MiraQlum Operator 1.3.35 is available in the WordPress Plugin Directory. In WordPress, open **Plugins → Add New**, search for **MiraQlum Operator**, then install and activate it. WordPress handles Directory updates through its native plugin tools. GitHub Releases supplies the original named ZIP for manual installation. [WordPress Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/) · [GitHub release](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35)
+MiraQlum Operator 1.3.36 is available in the WordPress Plugin Directory. In WordPress, open **Plugins → Add New**, search for **MiraQlum Operator**, then install and activate it. WordPress handles Directory updates through its native plugin tools. GitHub Releases supplies the original named ZIP for manual installation. [WordPress Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/) · [GitHub release](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.36)
 
 ## Publish a release
 
-1. Publish a stable GitHub Release from its matching version tag, such as `v1.3.35`. Attach the named plugin ZIP, `SHA256SUMS.txt` and `release-manifest.json`. These files identify the exact package and its contents. [Release preparation](releases.md)
+1. Publish a stable GitHub Release from its matching version tag, such as `v1.3.36`. Attach the named plugin ZIP, `SHA256SUMS.txt` and `release-manifest.json`. These files identify the exact package and its contents. [Release preparation](releases.md)
 2. Publishing the latest stable release starts **Publish to WordPress.org**. The workflow compares the package checksum, manifest and every plugin file with the tagged source. It also checks the plugin version, public channel and readme stable tag before uploading. For the first transfer of an existing release or a retry, open the workflow in Actions, choose **Run workflow** on the default branch and enter the same latest stable tag. [Publication workflow](../.github/workflows/wordpress-org.yml)
 3. The workflow publishes the plugin files to SVN `trunk/` and `tags/<version>/`. Directory artwork from `.wordpress-org/` goes to SVN `assets/`, outside the installed plugin. The workflow verifies the exported files at the resulting revision. A retry checks any existing tag and stops on a mismatch. When the deployed files and artwork already match, there is nothing to commit. [Public SVN repository](https://plugins.svn.wordpress.org/miraqlum-operator/)
 4. If WordPress.org requests Release Confirmation, a plugin committer follows the emailed link and confirms that version in Release Management. Check the Directory listing after processing, download its ZIP and compare the extracted file paths and hashes with the release manifest. WordPress.org creates its own ZIP, so its archive hash may differ from the original GitHub asset. [WordPress.org release confirmation](https://developer.wordpress.org/plugins/wordpress-org/release-confirmation-emails/) · [Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/)
@@ -15,7 +15,7 @@ SourceForge imports the published GitHub release. After the import, check the ve
 
 ## MCP Registry
 
-The existing MCP Registry publication remains version **1.3.23**; the Connector download is **1.3.35**. These versions describe separate release records. The repository's `server.json` continues to reflect the published Registry metadata. The existing Registry workflow performs read-only verification and does not publish a new entry. No Registry update is part of this Connector release.
+The existing MCP Registry publication remains version **1.3.23**; the Connector download is **1.3.36**. These versions describe separate release records. The repository's `server.json` continues to reflect the published Registry metadata. The existing Registry workflow performs read-only verification and does not publish a new entry. No Registry update is part of this Connector release.
 
 ## Repository boundaries
 

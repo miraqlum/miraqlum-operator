@@ -444,7 +444,7 @@ final class Site_Authority {
         }
         if ( '' === $family ) { $family = $this->core_controller_family( $route, $method ); }
         if ( ! in_array( $family, array( 'content', 'discovery' ), true ) || 'content' === $family && empty( $state['content'] ) ) { return self::error( 'authority_effect_not_delegated', 403 ); }
-        if ( ! $this->safe_input( $body, 0, null, true ) || ! $this->safe_input( $query, 0, null, true ) ) { return self::error( 'authority_active_input_forbidden', 403 ); }
+        if ( ! $this->safe_native_body( $route, $method, $body ) || ! $this->safe_input( $query, 0, null, true ) ) { return self::error( 'authority_active_input_forbidden', 403 ); }
         return array( 'family' => $family, 'mutation' => isset( $contract ) ? ! $contract['read_only'] : ! $read, 'core_post_target' => $core_post_target ?? null, 'core_input' => $core_input ?? null, 'core_ability' => $core_ability ?? null, 'native_content_frame' => $contract['native_content_frame'] ?? null );
     }
 
@@ -565,7 +565,21 @@ final class Site_Authority {
         return self::error( 'authority_native_contract_not_qualified', 403 );
     }
 
-    private function safe_input( mixed $value, int $depth = 0, mixed $baseline = null, bool $defer_preservation = false ): bool {
+    /** Only an existing Core post's content can claim its own stored presentation. */
+    private function safe_native_body( string $route, string $method, array $body ): bool {
+        if ( $this->safe_input( $body, 0, null, true ) ) { return true; }
+        if ( ! in_array( $method, array( 'POST', 'PUT', 'PATCH' ), true ) || ! is_string( $body['content'] ?? null )
+            || ! preg_match( '#^/wp/v2/(posts|pages|blocks)/([1-9][0-9]*)$#D', $route, $match ) ) { return false; }
+        $post = get_post( (int) $match[2] );
+        $types = array( 'posts' => 'post', 'pages' => 'page', 'blocks' => 'wp_block' );
+        if ( ! $post || $post->post_type !== $types[ $match[1] ] ) { return false; }
+        $content = $body['content'];
+        unset( $body['content'] );
+        return $this->safe_input( $body, 0, null, true )
+            && $this->safe_input( $content, 1, $post->post_content, true, true );
+    }
+
+    private function safe_input( mixed $value, int $depth = 0, mixed $baseline = null, bool $defer_preservation = false, bool $post_content = false ): bool {
         if ( $depth > 64 ) { return false; }
         if ( is_array( $value ) ) {
             foreach ( $value as $key => $item ) {
@@ -601,7 +615,7 @@ final class Site_Authority {
                 $filtered = wp_kses( $analyzed, $tags, self::content_protocols() );
                 if ( $filtered !== $analyzed ) {
                     // Core may normalize allowed HTML spelling without removing an effect.
-                    if ( ! self::same_markup_effect( $analyzed, $filtered ) ) { return false; }
+                    if ( ! self::same_markup_effect( $analyzed, $filtered, $post_content ? $baseline : null ) ) { return false; }
                 }
             }
         }
@@ -609,7 +623,7 @@ final class Site_Authority {
     }
 
     /** Compare native parsed effects, not attribute ordering or void-tag spelling. */
-    private static function same_markup_effect( string $before, string $after ): bool {
+    private static function same_markup_effect( string $before, string $after, ?string $stored_content = null ): bool {
         if ( $before === $after ) { return true; }
         if ( ! method_exists( '\WP_HTML_Processor', 'normalize' ) ) { return false; }
         $effects = array();
@@ -622,15 +636,66 @@ final class Site_Authority {
             while ( $parser->next_token() ) {
                 $type = $parser->get_token_type();
                 if ( '#tag' !== $type ) { $tokens[] = array( $type, $parser->get_modifiable_text() ); continue; }
-                $attributes = array();
-                foreach ( $parser->get_attribute_names_with_prefix( '' ) ?? array() as $name ) { $attributes[ $name ] = $parser->get_attribute( $name ); }
-                ksort( $attributes );
+                $attributes = self::sorted_attributes( $parser );
                 $tokens[] = array( $type, $parser->get_namespace(), $parser->get_tag(), $parser->is_tag_closer(), $attributes );
             }
             if ( null !== $parser->get_last_error() ) { return false; }
             $effects[] = $tokens;
         }
-        return $effects[0] === $effects[1];
+        if ( $effects[0] === $effects[1] ) { return true; }
+        if ( ! $stored_content || count( $effects[0] ) !== count( $effects[1] ) ) { return false; }
+
+        // KSES can strip an image decode hint or a link's underline spacing.
+        // Match the complete parsed opening tag against the same field, once per occurrence.
+        $remaining = array();
+        $stored = new \WP_HTML_Tag_Processor( $stored_content );
+        while ( $stored->next_tag() ) {
+            $tag = $stored->get_tag();
+            if ( ! in_array( $tag, array( 'IMG', 'A' ), true ) ) { continue; }
+            $attrs = self::sorted_attributes( $stored );
+            $key = serialize( array( $tag, $attrs ) );
+            $remaining[ $key ] = ( $remaining[ $key ] ?? 0 ) + 1;
+        }
+        foreach ( $effects[0] as $i => $token ) {
+            $clean = $effects[1][ $i ];
+            if ( $token === $clean ) { continue; }
+            if ( '#tag' !== $token[0] || 'html' !== $token[1] || $token[3]
+                || array_slice( $token, 0, 4 ) !== array_slice( $clean, 0, 4 ) ) { return false; }
+            $key = serialize( array( $token[2], $token[4] ) );
+            if ( empty( $remaining[ $key ] ) || ! self::only_presentation_removed( $token[2], $token[4], $clean[4] ) ) { return false; }
+            --$remaining[ $key ];
+        }
+        return true;
+    }
+
+    private static function sorted_attributes( \WP_HTML_Tag_Processor $parser ): array {
+        $attributes = array();
+        foreach ( $parser->get_attribute_names_with_prefix( '' ) ?? array() as $name ) { $attributes[ $name ] = $parser->get_attribute( $name ); }
+        ksort( $attributes );
+        return $attributes;
+    }
+
+    private static function only_presentation_removed( string $tag, array $before, array $after ): bool {
+        if ( 'IMG' === $tag && in_array( $before['decoding'] ?? null, array( 'async', 'sync', 'auto' ), true ) ) {
+            unset( $before['decoding'] );
+            return $before === $after;
+        }
+        if ( 'A' !== $tag || ! is_string( $before['style'] ?? null ) ) { return false; }
+        $style = $before['style'];
+        $filtered = $after['style'] ?? '';
+        unset( $before['style'], $after['style'] );
+        if ( $before !== $after || ! is_string( $filtered ) ) { return false; }
+        // Only simple literal declarations. Never accept a removed URL, function or code.
+        if ( ! preg_match( '/\A[a-zA-Z0-9#.:;% ,_!+\t\r\n-]+\z/', $style ) ) { return false; }
+        $kept = array();
+        $removed = false;
+        foreach ( explode( ';', $style ) as $rule ) {
+            $rule = trim( $rule );
+            if ( preg_match( '/^text-underline-offset\s*:\s*[-+]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|em|rem|%)$/iD', $rule ) ) {
+                $removed = true;
+            } elseif ( '' !== $rule ) { $kept[] = $rule; }
+        }
+        return $removed && implode( ';', $kept ) === $filtered;
     }
 
     /** Non-rendered native composition XML is not HTML. Validate without rewriting it. */
@@ -1047,7 +1112,8 @@ final class Site_Authority {
                 $raw = wp_unslash( $unsanitized[ $field ] ?? $data[ $field ] );
                 // Validate the actual Core-filtered effect; native producers may emit harmless HTML that Core normalizes.
                 // Caller admission and exact prior-fragment checks remain independent and unchanged.
-                if ( ! $this->safe_input( wp_unslash( $data[ $field ] ), 0, $baseline ) ) { throw $this->violation( 'authority_post_content_forbidden' ); }
+                $stored_content = 'post_content' === $field ? $baseline : null;
+                if ( ! $this->safe_input( wp_unslash( $data[ $field ] ), 0, $baseline, false, null !== $stored_content ) ) { throw $this->violation( 'authority_post_content_forbidden' ); }
                 $fragments = array();
                 $masked = $this->preservation_markup( $raw, $baseline, false, $fragments );
                 if ( false === $masked ) { throw $this->violation( 'authority_post_content_forbidden' ); }
@@ -1058,10 +1124,10 @@ final class Site_Authority {
                     $clean = wp_kses( $masked, self::content_tags( wp_kses_allowed_html( 'post' ) ), self::content_protocols() );
                     // Keep exact editorial bytes only when native KSES changed spelling alone.
                     // A removed or changed effect still uses Core's filtered result.
-                    if ( self::same_markup_effect( $masked, $clean ) ) { $clean = $masked; }
+                    if ( self::same_markup_effect( $masked, $clean, $stored_content ) ) { $clean = $masked; }
                     $clean = Portal_Integrity::restore( $clean, $baseline );
                     $data[ $field ] = wp_slash( strtr( $clean, $fragments ) );
-                } elseif ( $raw !== wp_unslash( $data[ $field ] ) && wp_kses_post( $raw ) === wp_unslash( $data[ $field ] ) && self::same_markup_effect( $raw, wp_unslash( $data[ $field ] ) ) ) {
+                } elseif ( $raw !== wp_unslash( $data[ $field ] ) && wp_kses_post( $raw ) === wp_unslash( $data[ $field ] ) && self::same_markup_effect( $raw, wp_unslash( $data[ $field ] ), $stored_content ) ) {
                     // The same native spelling-only normalization can affect ordinary block HTML.
                     // Leave every other native/plugin transformation authoritative.
                     $data[ $field ] = wp_slash( $raw );
@@ -1219,5 +1285,20 @@ final class Site_Authority {
         }
         return $result;
     }
-    private static function error( string $code, int $status, array $native_failure = array() ): \WP_Error { return new \WP_Error( 'mqwc_' . $code, __( 'The request is outside the current local WordPress permission or requires native readback.', 'miraqlum-operator' ), array_merge( array( 'status' => $status ), $native_failure ? array( 'native_failure' => $native_failure ) : array() ) ); }
+    private static function error( string $code, int $status, array $native_failure = array() ): \WP_Error {
+        $data = array( 'status' => $status );
+        if ( 'authority_active_input_forbidden' === $code ) {
+            $message = __( 'The content safety check stopped this request before WordPress could run it. Check the submitted content, including existing formatting. No reconnection is needed.', 'miraqlum-operator' );
+            $data['category'] = 'CONTENT_SAFETY';
+            $data['reconnect_required'] = false;
+        } elseif ( 'authority_local_consent_required' === $code ) {
+            $message = __( 'Local permission for content operations is disabled. Ask the WordPress administrator to review the content permission in MiraQlum Operator.', 'miraqlum-operator' );
+            $data['category'] = 'LOCAL_CONTENT_PERMISSION';
+            $data['reconnect_required'] = false;
+        } else {
+            $message = __( 'The request is outside the current local WordPress permission or requires native readback.', 'miraqlum-operator' );
+        }
+        if ( $native_failure ) { $data['native_failure'] = $native_failure; }
+        return new \WP_Error( 'mqwc_' . $code, $message, $data );
+    }
 }

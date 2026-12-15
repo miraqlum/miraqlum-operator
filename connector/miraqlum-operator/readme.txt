@@ -3,7 +3,7 @@ Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.3.35
+Stable tag: 1.3.36
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -74,7 +74,7 @@ When you request AI work, the site, MiraQlum service and your chosen ChatGPT or 
 
 **Read-only software checks:** Requested inventory and update checks may contact https://api.wordpress.org and the update services registered by installed plugins through native WordPress APIs. The destinations depend on the software installed on your site. The Connector does not download or install executable update packages through remote tasks.
 
-**Service-portal frontend assets:** WordPress pages containing MiraQlum service-portal embeds depend on first-party JavaScript at https://mcp.miraqlum-operator.com/web/assets/app-v1.js and https://mcp.miraqlum-operator.com/web/assets/auth0.js . The visitor's browser requests these assets when viewing a page that includes their script tags. The Connector bundles Subresource Integrity hashes for these fixed assets and handles their pinned tags during content processing. These scripts are not automatically enqueued throughout wp-admin by plugin installation or activation.
+A WordPress page with a MiraQlum service portal loads a first-party script in the visitor's browser. Depending on the embed, it uses the [current portal script](https://mcp.miraqlum-operator.com/web/assets/app-v2.js) or the [earlier version](https://mcp.miraqlum-operator.com/web/assets/app-v1.js). The portal uses Google sign-in through MiraQlum OAuth. When a local administrator saves permissions, the Connector applies Subresource Integrity hashes to recognized script tags already on the site. The browser checks the hash before running a pinned script.
 
 **What is protected:** Permissions are stored and checked on your WordPress site. The remote credential is limited to the Connector endpoint; it is not a WordPress Application Password and cannot log in to wp-admin, Core REST or XML-RPC. The service cannot expand local permissions. Native WordPress permissions still apply. A compromised service could still misuse your delegated scope, and trusted plugin PHP is not sandboxed.
 
@@ -122,6 +122,11 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.36 =
+* Recognize the current portal script in existing embeds and document how the portal signs in with Google.
+* Preserve existing image decoding and link underline formatting when editing text in a WordPress post or page. Distinguish content safety checks from local permission errors.
+* Make the version label, clipboard accessibility text and diagnostic status labels translatable.
 
 = 1.3.35 =
 * Improve native capability discovery with locally derived execution-contract information and explicit input-scope requirements.

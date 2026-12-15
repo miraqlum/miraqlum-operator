@@ -1,18 +1,20 @@
 # Releases and integrity
 
-## Current release 1.3.35
+## Current release 1.3.36
 
-Install **[miraqlum-operator-1.3.35.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip)** from [Release v1.3.35](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35). The original ZIP is **109,250 bytes**, with **27 files**.
+Install **[miraqlum-operator-1.3.36.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.36/miraqlum-operator-1.3.36.zip)** from [Release v1.3.36](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.36). The original ZIP is **110,573 bytes**, with **27 files**.
 
-SHA-256: `1c2f4cf48041cba89c0635821f73c5f99d931790857c8aacfa668a418c0bc3df`
+SHA-256: `153e41019ab3cb075800cbc417f73e5e9a27e497f79d9399e6db9de45939b89a`
 
 The tag's `connector/miraqlum-operator` files match the original package byte for byte. [release-manifest.json](../release-manifest.json) records the package checksum and each shipped file. GitHub's automatic source archives are repository exports, not the installable plugin ZIP.
 
-This release improves WordPress 7.2 compatibility, Gutenberg editorial preservation and locally qualified native capability discovery. Existing local permissions, connection security, supported Elementor design and the non-administrative scope are retained. See the [changelog](../CHANGELOG.md).
+This release preserves existing image decoding hints and link underline spacing during text edits. It also distinguishes content safety refusals from permission errors and makes additional admin labels translatable. Existing local permissions, connection security, supported Elementor design and the non-administrative scope are retained. See the [changelog](../CHANGELOG.md).
 
 For a compatible same-channel update, upload the named ZIP and replace the existing plugin without Disconnect, Reconnect or another permission save. Back up the website first. Save permissions only when intentionally changing delegation.
 
-The hosted service was observed at **0.15.48** on 13 December 2026 and is maintained separately. Only the GPL Connector source is included here. The published MCP Registry metadata remains **1.3.23**; its hosted-server metadata version is not a Connector or running-service version. This release does not republish the Registry entry.
+The hosted service was observed at **0.15.49** on 15 December 2026 and is maintained separately. Only the GPL Connector source is included here. The published MCP Registry metadata remains **1.3.23**; its hosted-server metadata version is not a Connector or running-service version. This release does not republish the Registry entry.
+
+## First Directory release 1.3.35
 
 WordPress.org published 1.3.35 in SVN revision 3869067. All 27 files in the Directory ZIP matched the release manifest. The ZIP installed and activated on a clean WordPress 7.2 site. [WordPress Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/) · [Publication run](https://github.com/miraqlum/miraqlum-operator/actions/runs/49413268144)
 
@@ -24,7 +26,7 @@ WordPress.org published 1.3.35 in SVN revision 3869067. All 27 files in the Dire
 
 [Release v1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28) remains unchanged, including its original 115,787-byte ZIP and 27-file source manifest. Original ZIP SHA-256: `bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`.
 
-Earlier releases document historical functionality. Use 1.3.35 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
+Earlier releases document historical functionality. Use 1.3.36 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
 
 ## Historical release 1.3.27
 

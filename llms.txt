@@ -1,12 +1,12 @@
 # MiraQlum Operator
 > AI-powered WordPress management through Model Context Protocol (MCP), with a GPL WordPress Connector and a separate hosted service.
 
-Current public Connector: 1.3.35, available from WordPress.org and GitHub Releases.
-Hosted service observed on 2026-12-13: 0.15.48. It is maintained separately from Connector releases.
+Current public Connector: 1.3.36, available from WordPress.org and GitHub Releases.
+Hosted service observed on 2026-12-15: 0.15.49. It is maintained separately from Connector releases.
 - Product: https://operator.miraqlum.com/
 - WordPress Plugin Directory: https://wordpress.org/plugins/miraqlum-operator/
-- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip
-- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35
+- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.36/miraqlum-operator-1.3.36.zip
+- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.36
 - Setup: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/getting-started.md
 - Security: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/security-architecture.md
 - Public product roadmap: https://operator.miraqlum.com/roadmap/
@@ -25,10 +25,10 @@ Official MCP Registry (latest metadata): https://registry.modelcontextprotocol.i
 Registry server name: io.github.miraqlum/miraqlum-operator
 Independent availability listing: https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator
 The published official MCP Registry metadata is version 1.3.23 and describes the same hosted endpoint. Registry version history and Connector release versions are not the running Gateway version. Earlier records remain historical. Claude Community listing is not Anthropic Verified.
-The WordPress.org 1.3.35 download was verified against all 27 files in the release manifest and installed and activated on a clean WordPress 7.2 site. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
+The WordPress.org 1.3.36 download was verified against all 27 files in the release manifest and installed and activated on a clean WordPress 7.2 site. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
 
-Release 1.3.35 focuses on non-administrative workflows and removes remote plugin/theme administration. Read-only software inventory, update checks and diagnostics remain. Native content/media/design, supported SEO and content-data workflows, local revocation safeguards and compatible connection preservation remain. Historical releases are retained as history, not recommended alternatives to the current scope. No new delegated permission, general code-insertion endpoint or automatic updater.
+Release 1.3.36 preserves existing image and link formatting during text edits and clarifies content safety messages. Read-only software inventory, update checks and diagnostics remain. Native content/media/design, supported SEO and content-data workflows, local revocation safeguards and compatible connection preservation remain. Historical releases are retained as history, not recommended alternatives to the current scope. No new delegated permission, general code-insertion endpoint or automatic updater.
 
 ## Connection video tutorials
 - Complete WordPress MCP setup guide for ChatGPT and Claude (start here): https://youtu.be/nB4gO7w8uGs

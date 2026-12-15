@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.36
+
+* Recognize the current portal script in existing embeds and document how the portal signs in with Google.
+* Preserve existing image decoding and link underline formatting when editing text in a WordPress post or page. Distinguish content safety checks from local permission errors.
+* Make the version label, clipboard accessibility text and diagnostic status labels translatable.
+
 ## 1.3.35
 
 - Improve native capability discovery using locally derived execution-contract information and explicit input-scope requirements.

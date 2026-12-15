@@ -13,7 +13,7 @@ All four tutorials have English narration and captions. ChatGPT custom MCP suppo
 
 ## Install
 
-Use the named **[miraqlum-operator-1.3.35.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.35/miraqlum-operator-1.3.35.zip)** asset in [Release v1.3.35](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.35). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
+Use the named **[miraqlum-operator-1.3.36.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.36/miraqlum-operator-1.3.36.zip)** asset in [Release v1.3.36](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.36). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
 
 Requirements: WordPress 6.5+ (tested up to 7.2), PHP 8.0+, an HTTPS website, a WordPress administrator and a MiraQlum account. The hosted service is required. AI-client features and subscriptions are separate.
 
@@ -29,7 +29,7 @@ For supported native Elementor tools, enable Elementor's own MCP access if avail
 
 Delegate the supported content, design, SEO and content-data operations you want MiraQlum to perform. Save local permissions only when you intend to change that delegation.
 
-Plugin/theme inventories, update checks and diagnostics are read-only. Version 1.3.35 does not offer remote plugin/theme installation, activation, deactivation, updates, rollback, switching or deletion. Perform software changes in WordPress admin. The former software-maintenance selection controls are no longer part of this release.
+Plugin/theme inventories, update checks and diagnostics are read-only. Version 1.3.36 does not offer remote plugin/theme installation, activation, deactivation, updates, rollback, switching or deletion. Perform software changes in WordPress admin. The former software-maintenance selection controls are no longer part of this release.
 
 ## First change
 

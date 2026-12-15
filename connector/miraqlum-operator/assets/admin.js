@@ -16,13 +16,13 @@
         }, 1800);
     }
 
-    function copyFallback(input, value) {
+    function copyFallback(input, value, label) {
         var field = input;
         var temporary = !field;
         if (temporary) {
             field = document.createElement('textarea');
             field.value = value;
-            field.setAttribute('aria-label', 'Copy value');
+            field.setAttribute('aria-label', label);
             field.style.position = 'fixed';
             field.style.opacity = '0';
             document.body.appendChild(field);
@@ -47,12 +47,12 @@
         if (button) {
             var input = button.dataset.mqwcCopy ? document.getElementById(button.dataset.mqwcCopy) : null;
             var value = input ? input.value : button.dataset.mqwcValue;
-            var labels = window.mqwcClipboard || { copied: 'Copied', select: 'Select text and copy' };
+            var labels = window.mqwcClipboard;
             if (typeof value !== 'string') {
                 return;
             }
             var fallback = function () {
-                feedback(button, copyFallback(input, value) ? labels.copied : labels.select);
+                feedback(button, copyFallback(input, value, labels.copyValue) ? labels.copied : labels.select);
             };
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(value).then(function () {
