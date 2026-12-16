@@ -3,7 +3,7 @@ Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.3.36
+Stable tag: 1.3.40
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -122,6 +122,20 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.40 =
+* Keep one-time LiteSpeed Cache dashboard notices out of the admin queue during background content edits and report their severity to the caller.
+
+= 1.3.39 =
+* Let Elementor finish a native edit when LiteSpeed Cache refreshes its generated CSS and JavaScript files.
+
+= 1.3.38 =
+* Refresh the published page's Elementor styles after a native publish so visitors see the styling saved in the draft.
+
+= 1.3.37 =
+* Preserve existing responsive images and formatting during native document edits, reordering and revision saves. New content remains subject to local safety checks.
+* Skip invalid copies of temporary render caches when saving a revision, so the document and its undo history can still be saved.
+* Report pending autosaves during authenticated page checks so native publishing can avoid overwriting unsaved work.
 
 = 1.3.36 =
 * Recognize the current portal script in existing embeds and document how the portal signs in with Google.

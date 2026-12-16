@@ -1,8 +1,8 @@
 {
-  "version": "1.3.36",
-  "artifact": "miraqlum-operator-1.3.36.zip",
-  "artifact_bytes": 110573,
-  "artifact_sha256": "153e41019ab3cb075800cbc417f73e5e9a27e497f79d9399e6db9de45939b89a",
+  "version": "1.3.40",
+  "artifact": "miraqlum-operator-1.3.40.zip",
+  "artifact_bytes": 113825,
+  "artifact_sha256": "e26ee07a2c0b6b954b0438b03ffde5bfcb34b76fd2ddd7f788db23bbfde81b23",
   "source_directory": "connector/miraqlum-operator",
   "license": "GPL-2.0-or-later",
   "zip_metadata": {
@@ -70,7 +70,7 @@
     {
       "path": "miraqlum-operator/channel-profile.php",
       "bytes": 488,
-      "sha256": "516c67de47ce88e0bbef1009378a1afd07bee3c1f6508ddf6df49b44582fcdf0"
+      "sha256": "71ba55088dc3e62279e3feaef7006e304979b2e8e0b014ccd86b8b0144dc67ae"
     },
     {
       "path": "miraqlum-operator/includes/authority-contracts.php",
@@ -134,8 +134,8 @@
     },
     {
       "path": "miraqlum-operator/includes/class-site-authority.php",
-      "bytes": 95452,
-      "sha256": "9c7bd859482f548ee881c718e9a70c80c6f3e764fdaf5058593185ea7d34296c"
+      "bytes": 107915,
+      "sha256": "bdb3c3e7fa482f927d16074aa986f3f0fc8421c129e7e286acbadc6f771b95e5"
     },
     {
       "path": "miraqlum-operator/includes/class-sitewide-layout.php",
@@ -150,12 +150,12 @@
     {
       "path": "miraqlum-operator/miraqlum-operator.php",
       "bytes": 3370,
-      "sha256": "11c242de04b2e84a93032c7b6f26cf60bd238fadb3d2d48e2bf53806da2bba72"
+      "sha256": "36c0c5c73f465303bcb39f9c8f26e5da863083fd98b1afcd6b365b1c87231280"
     },
     {
       "path": "miraqlum-operator/readme.txt",
-      "bytes": 19032,
-      "sha256": "dbe110b7e8e3b542066780e8a64e173402d1418a62660df1deaafdeb19e27fa4"
+      "bytes": 19866,
+      "sha256": "3e4e575ffc218cce753f5e101facedbc9c01a5031196da34120da37dfc56f915"
     },
     {
       "path": "miraqlum-operator/uninstall.php",
@@ -163,7 +163,7 @@
       "sha256": "6fab1e9886e9bcaf5df1f13ee092d5321b39ad7ebb3206bc01223f1b72ee6454"
     }
   ],
-  "tag": "v1.3.36",
-  "source_ref": "v1.3.36",
+  "tag": "v1.3.40",
+  "source_ref": "v1.3.40",
   "source_repository": "https://github.com/miraqlum/miraqlum-operator"
 }

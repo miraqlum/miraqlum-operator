@@ -1,6 +1,6 @@
 # MiraQlum Operator — architecture and MCP
 
-Public Connector: **1.3.36**. Hosted service observed on 15 December 2026: **0.15.49**. Its release cycle is separate from the Connector.
+Public Connector: **1.3.40**. Hosted service observed on 16 December 2026: **0.15.60**. Its release cycle is separate from the Connector.
 
 ## Components and responsibilities
 

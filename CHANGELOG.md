@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.40
+
+* Preserve existing responsive images and formatting during native document edits, reordering and revision saves. New content remains subject to local safety checks.
+* Skip invalid copies of temporary render caches when saving a revision, so the document and its undo history can still be saved.
+* Report pending autosaves during authenticated page checks so native publishing can avoid overwriting unsaved work.
+* Refresh the published page's Elementor styles after a native publish so visitors see the styling saved in the draft.
+* Let Elementor finish a native edit when LiteSpeed Cache refreshes its generated CSS and JavaScript files.
+* Keep one-time LiteSpeed Cache dashboard notices out of the admin queue during background content edits and report their severity to the caller.
+
 ## 1.3.36
 
 * Recognize the current portal script in existing embeds and document how the portal signs in with Google.

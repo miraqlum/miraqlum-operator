@@ -1,6 +1,6 @@
 # Product evolution and roadmap
 
-Current public Connector: **1.3.36**. The hosted service has a separate release cycle.
+Current public Connector: **1.3.40**. The hosted service has a separate release cycle.
 
 The public product roadmap is maintained on the official MiraQlum Operator website:
 
