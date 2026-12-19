@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 return array(
-    'version' => '1.3.40',
+    'version' => '1.3.41',
     'channel' => 'prod',
     'display_name' => 'MiraQlum Operator',
     'menu_label' => 'MiraQlum',

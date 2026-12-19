@@ -1,10 +1,10 @@
 # Security and privacy
 
-This describes public Connector **1.3.40** and its connection to the separately operated MiraQlum service.
+This describes public Connector **1.3.41** and its connection to the separately operated MiraQlum service.
 
 The Connector is a site-side boundary for the hosted MiraQlum service. A WordPress administrator chooses the local delegation. Signed requests are checked against the current site, channel, actor, grant generation, operation and target; native WordPress permissions still apply.
 
-The Connector-only credential is not a WordPress Application Password and does not authenticate to wp-admin, Core REST or XML-RPC. The delegated channel cannot change WordPress users, roles, credentials or its own local grant. Remote plugin/theme administration is not part of 1.3.40. Software inventory and update checks are read-only; software changes are performed locally in WordPress.
+The Connector-only credential is not a WordPress Application Password and does not authenticate to wp-admin, Core REST or XML-RPC. The delegated channel cannot change WordPress users, roles, credentials or its own local grant. Remote plugin/theme administration is not part of 1.3.41. Software inventory and update checks are read-only; software changes are performed locally in WordPress.
 
 Write tasks require bounded acceptance. Qualified native reads may use the existing direct-read path with current local authorization, native permissions and accounting. Results are checked through native readback and durable receipts. Unknown outcomes must be reported and verified before retry; a network error alone does not establish whether a write occurred. A test-draft request requires both connection-management permission and the post type's native creation capability, including when invoked internally.
 

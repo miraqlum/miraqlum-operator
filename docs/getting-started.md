@@ -13,7 +13,7 @@ All four tutorials have English narration and captions. ChatGPT custom MCP suppo
 
 ## Install
 
-Use the named **[miraqlum-operator-1.3.40.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.40/miraqlum-operator-1.3.40.zip)** asset in [Release v1.3.40](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.40). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
+Use the named **[miraqlum-operator-1.3.41.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip)** asset in [Release v1.3.41](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.41). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
 
 Requirements: WordPress 6.5+ (tested up to 7.2), PHP 8.0+, an HTTPS website, a WordPress administrator and a MiraQlum account. The hosted service is required. AI-client features and subscriptions are separate.
 
@@ -29,7 +29,13 @@ For supported native Elementor tools, enable Elementor's own MCP access if avail
 
 Delegate the supported content, design, SEO and content-data operations you want MiraQlum to perform. Save local permissions only when you intend to change that delegation.
 
-Plugin and theme inventory, update checks and diagnostics are read-only in the base plugin. To delegate supported maintenance tasks, install the optional free Extra add-on, choose **Manage plugins and themes** under **MiraQlum → Extra**, and continue in the same AI conversation. [Extra installation guide](https://github.com/miraqlum/miraqlum-operator-extra#installation) · [Extra 1.1.2 release](https://github.com/miraqlum/miraqlum-operator-extra/releases/tag/v1.1.2)
+Plugin and theme inventory, update checks and diagnostics are read-only in the base plugin. For supported maintenance or website code tasks, you can add MiraQlum Operator Extra to your existing connection.
+
+1. Open **MiraQlum → Overview** and download the free Extra ZIP. [Download the Extra ZIP](https://github.com/miraqlum/miraqlum-operator-extra/releases/latest/download/miraqlum-operator-extra.zip)
+2. In WordPress, choose **Plugins → Add New → Upload Plugin**. Select the ZIP, click **Install Now**, then **Activate**.
+3. Open **MiraQlum → Extra**, choose the tasks you allow and save. Continue in your existing AI conversation.
+
+**Magyarul.** Az Extra választható. A ZIP letöltése után a WordPressben nyisd meg a **Bővítmények → Új hozzáadása → Bővítmény feltöltése** menüt. Válaszd ki a ZIP-et, kattints a **Telepítés**, majd a **Bekapcsolás** gombra. A **MiraQlum → Extra** oldalon válaszd ki és mentsd az engedélyeket. Ezután folytathatod a meglévő AI-beszélgetést. [Az Extra ZIP letöltése](https://github.com/miraqlum/miraqlum-operator-extra/releases/latest/download/miraqlum-operator-extra.zip)
 
 ## First change
 

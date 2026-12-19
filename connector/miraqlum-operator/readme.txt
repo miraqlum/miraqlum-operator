@@ -3,7 +3,7 @@ Contributors: miraqlum
 Tags: mcp, chatgpt, claude, elementor, seo
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.3.40
+Stable tag: 1.3.41
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -47,6 +47,12 @@ This Connector does not remotely install, update, activate, deactivate, delete o
 
 Direct administration of WordPress users, roles, passwords and sessions is unavailable through the delegated task connection. Unsupported or unverifiable actions are reported rather than silently bypassing permissions. Verified results are checked against WordPress; incomplete work is reported honestly.
 
+
+= Optional extension: MiraQlum Operator Extra =
+
+MiraQlum Operator Extra is a free add-on for your existing WordPress MCP connection. With your permission, your AI can install or update supported plugins and themes, restore supported plugin versions, and place tracking codes, pixels, chat widgets or site verification codes through a compatible plugin.
+
+Download the installable ZIP from the [official Extra release on GitHub](https://github.com/miraqlum/miraqlum-operator-extra/releases/latest), upload it under **Plugins > Add Plugin > Upload Plugin** and activate it. Choose the tasks you allow under **MiraQlum > Extra**, then continue in the same AI conversation. Operator works on its own, and the same MiraQlum service terms apply.
 
 = Get started =
 
@@ -98,7 +104,7 @@ Read the [Terms of Service](https://operator.miraqlum.com/terms-of-service/), [P
 No. MiraQlum discovers available native WordPress and plugin capabilities. Some actions may be unsupported or require a plugin's own settings or permissions.
 
 = Can my AI administer plugins or themes? =
-No. This release does not provide remote plugin installation, update, activation, deactivation, deletion or version recovery, or theme installation, update or switching. Manage software locally in WordPress. Read-only inventory and update-offer checks remain available.
+The base Connector provides read-only software checks. You can manage software in WordPress or install the optional MiraQlum Operator Extra add-on and give your AI permission for supported maintenance tasks.
 
 = What happens when I upgrade from an earlier Connector release? =
 A normal compatible upgrade preserves the existing connection, site identity and local content permissions. Earlier software-maintenance permissions do not authorize remote software administration in this release. No additional permission save or reconnect is required merely to apply this narrower release.
@@ -122,6 +128,9 @@ Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a n
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
 == Changelog ==
+
+= 1.3.41 =
+* Read official plugin versions without refreshing the site’s update list. Find the optional MiraQlum Operator Extra add-on and its settings on the Overview screen.
 
 = 1.3.40 =
 * Keep one-time LiteSpeed Cache dashboard notices out of the admin queue during background content edits and report their severity to the caller.

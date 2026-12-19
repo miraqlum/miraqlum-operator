@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.41
+
+* Read official plugin versions without refreshing the site’s update list. Find the optional MiraQlum Operator Extra add-on and its settings on the Overview screen.
+
 ## 1.3.40
 
 * Preserve existing responsive images and formatting during native document edits, reordering and revision saves. New content remains subject to local safety checks.

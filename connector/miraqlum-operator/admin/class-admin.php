@@ -157,6 +157,49 @@ class Admin {
         <section class="mqwc-hero"><div class="mqwc-hero-copy"><span class="mqwc-eyebrow"><?php echo esc_html__( 'WordPress, connected responsibly', 'miraqlum-operator' ); ?></span><h2><?php echo esc_html__( 'Your AI can work on your WordPress site.', 'miraqlum-operator' ); ?></h2><p class="mqwc-lead"><?php echo esc_html__( 'One MiraQlum connection. Supported WordPress work, verified results.', 'miraqlum-operator' ); ?></p><p><?php echo esc_html__( 'Ask once. MiraQlum handles the authorized task and verifies the result.', 'miraqlum-operator' ); ?></p><a class="button button-primary" href="<?php echo esc_url( $this->page_url( array(), $connected ? 'setup' : 'connection' ) ); ?>"><?php echo esc_html( $connected ? __( 'Open setup guide', 'miraqlum-operator' ) : __( 'Connect this site', 'miraqlum-operator' ) ); ?></a></div>
         <div class="mqwc-journey" aria-label="<?php echo esc_attr__( 'WordPress connects to ChatGPT and Claude AI through MiraQlum', 'miraqlum-operator' ); ?>"><div class="mqwc-node"><span class="dashicons dashicons-wordpress"></span><strong><?php echo esc_html__( 'WordPress site', 'miraqlum-operator' ); ?></strong><small><?php echo esc_html__( 'Secure site connection', 'miraqlum-operator' ); ?></small></div><span class="mqwc-arrow">→</span><div class="mqwc-node mqwc-node-hub"><img src="<?php echo esc_url( plugin_dir_url( PLUGIN_FILE ) . 'assets/miraqlum-symbol.png' ); ?>" alt=""><strong>MiraQlum</strong><small><?php echo esc_html__( 'Controlled MCP hub', 'miraqlum-operator' ); ?></small></div><span class="mqwc-arrow mqwc-arrow-back">←</span><div class="mqwc-ai-stack"><div><strong>ChatGPT</strong></div><div><strong><?php echo esc_html__( 'Claude AI', 'miraqlum-operator' ); ?></strong></div><small><?php echo esc_html__( 'Connect with Google', 'miraqlum-operator' ); ?></small></div><p class="mqwc-trust"><span class="dashicons dashicons-shield"></span><?php echo esc_html__( 'Secure OAuth 2.0 sign-in', 'miraqlum-operator' ); ?></p></div></section>
         <section class="mqwc-card-grid"><article class="mqwc-card"><span class="mqwc-kicker"><?php echo esc_html__( 'Connection', 'miraqlum-operator' ); ?></span><div class="mqwc-status <?php echo esc_attr( (string) ( $connection_state['class'] ?? 'is-unknown' ) ); ?>"><span></span><?php echo esc_html( (string) ( $connection_state['label'] ?? '' ) ); ?></div><p><?php echo esc_html( (string) ( $connection_state['description'] ?? '' ) ); ?></p><?php if ( $local_connected && $site_id ) : ?><div class="mqwc-compact-id"><code><?php echo esc_html( $site_id ); ?></code><?php $this->copy_button( $site_id ); ?></div><?php endif; ?></article><article class="mqwc-card"><span class="mqwc-kicker"><?php echo esc_html__( 'Next step', 'miraqlum-operator' ); ?></span><h3><?php echo esc_html( $connected ? __( 'Connect your AI assistant', 'miraqlum-operator' ) : __( 'Finish the MiraQlum connection', 'miraqlum-operator' ) ); ?></h3><p><?php echo esc_html( $connected ? __( 'Use the guided ChatGPT or Claude AI instructions, then start with a read-only WordPress request.', 'miraqlum-operator' ) : __( 'Open Connection to complete or verify WordPress access and MiraQlum account linking.', 'miraqlum-operator' ) ); ?></p><a href="<?php echo esc_url( $this->page_url( array(), $connected ? 'setup' : 'connection' ) ); ?>"><?php echo esc_html( $connected ? __( 'View setup guide', 'miraqlum-operator' ) : __( 'Open connection', 'miraqlum-operator' ) ); ?> →</a></article></section><?php
+        $this->render_extra_card( $connected );
+    }
+
+    private function render_extra_card( bool $connected ): void {
+        $plugin = 'miraqlum-operator-extra/miraqlum-operator-extra.php';
+        $active = is_plugin_active( $plugin ) || defined( 'MiraQlum\\OperatorExtra\\PLUGIN_FILE' );
+        $installed = $active || array_key_exists( $plugin, get_plugins() );
+        $status = $active && is_callable( array( '\\MiraQlum\\OperatorExtra\\Authority', 'status' ) ) ? \MiraQlum\OperatorExtra\Authority::status() : array();
+        $ready = $connected && ! empty( $status['active'] ) && ! empty( $status['scopes'] ) && 'ready' === ( $status['sync_state'] ?? '' );
+        $url = '';
+        if ( $active ) {
+            $url = menu_page_url( 'miraqlum-operator-extra', false );
+            $button = __( 'Open Extra settings', 'miraqlum-operator' );
+            if ( $ready ) {
+                $description = __( 'Ready to use. Ask for a task in your existing AI conversation.', 'miraqlum-operator' );
+            } elseif ( $connected && 'saved' === ( $status['sync_state'] ?? '' ) ) {
+                $description = __( 'Your permissions are saved. Continue in your existing AI conversation and review your first task there.', 'miraqlum-operator' );
+            } else {
+                $description = __( 'Extra is active. Open its settings to review this site’s connection and the tasks your AI can perform.', 'miraqlum-operator' );
+            }
+        } elseif ( $installed ) {
+            $description = __( 'Extra is installed. Activate it on the WordPress Plugins screen, then choose the tasks you want to allow.', 'miraqlum-operator' );
+            if ( current_user_can( 'activate_plugins' ) ) {
+                $url = add_query_arg( 's', 'MiraQlum Operator Extra', self_admin_url( 'plugins.php' ) );
+            }
+            $button = __( 'View installed plugins', 'miraqlum-operator' );
+        } else {
+            $url = 'https://github.com/miraqlum/miraqlum-operator-extra/releases/latest/download/miraqlum-operator-extra.zip';
+            $button = __( 'Download Extra ZIP', 'miraqlum-operator' );
+            $description = __( 'Use your existing AI connection to install and update supported plugins and themes, or restore a supported plugin version. With a compatible plugin, you can also add tracking codes, pixels, chat widgets and site verification tags.', 'miraqlum-operator' );
+        }
+        ?>
+        <section class="mqwc-card mqwc-extra" aria-labelledby="mqwc-extra-title">
+            <img class="mqwc-extra-icon" src="<?php echo esc_url( plugins_url( 'assets/miraqlum-operator-extra-icon.png', PLUGIN_FILE ) ); ?>" width="48" height="48" alt="">
+            <div class="mqwc-extra-copy">
+                <h2 id="mqwc-extra-title"><?php echo esc_html__( 'MiraQlum Operator Extra', 'miraqlum-operator' ); ?></h2>
+                <?php if ( ! $installed ) : ?><p class="mqwc-extra-intro"><?php echo esc_html__( 'Free, optional add-on', 'miraqlum-operator' ); ?></p><?php endif; ?>
+                <p><?php echo esc_html( $description ); ?></p>
+                <?php if ( ! $installed ) : ?><p class="description"><?php echo esc_html__( 'In WordPress: Plugins → Add New → Upload Plugin → Choose ZIP → Install Now → Activate → Choose permissions in Extra. Operator also works on its own.', 'miraqlum-operator' ); ?></p><?php endif; ?>
+            </div>
+            <?php if ( $url ) : ?><a class="button" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $button ); ?></a><?php endif; ?>
+        </section>
+        <?php
     }
 
     private function render_setup(): void {

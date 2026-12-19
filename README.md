@@ -9,14 +9,14 @@
 Connect WordPress to ChatGPT or Claude through the **Model Context Protocol (MCP)**.  
 Ask for real website work, keep control of permissions, and check the result.
 
-[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.40-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.40/miraqlum-operator-1.3.40.zip)
+[![Download free WordPress plugin](https://img.shields.io/badge/Download%20free%20plugin-v1.3.41-8055D6?style=for-the-badge&logo=wordpress&logoColor=white)](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip)
 
-[Install from WordPress.org](https://wordpress.org/plugins/miraqlum-operator/) · [Download GitHub ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.40/miraqlum-operator-1.3.40.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/) | [Product Hunt](https://www.producthunt.com/products/miraqlum-operator)
+[Install from WordPress.org](https://wordpress.org/plugins/miraqlum-operator/) · [Download GitHub ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip) · [Quick start](docs/getting-started.md) · [Install in Claude](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC) · [Official website](https://operator.miraqlum.com/) | [Product Hunt](https://www.producthunt.com/products/miraqlum-operator)
 
 [![GPL-2.0-or-later](https://img.shields.io/badge/Connector-GPL--2.0--or--later-238636)](LICENSE.txt)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-8055D6)](https://operator.miraqlum.com/how-it-works/)
 [![Free plan](https://img.shields.io/badge/Start-Free-238636)](https://operator.miraqlum.com/plans/)
-[![Release](https://img.shields.io/badge/Release-v1.3.40-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.40)
+[![Release](https://img.shields.io/badge/Release-v1.3.41-357CFA)](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.41)
 [![mcptry](https://mcptry.com/badge/io.github.miraqlum/miraqlum-operator)](https://mcptry.com/servers/io.github.miraqlum/miraqlum-operator)
 [![M8ven Score](https://m8ven.ai/badge/mcp/miraqlum-miraqlum-operator-xehuvu?v=3cc82d2e8a8130221a3d4b29e8dfeab0)](https://m8ven.ai/mcp/miraqlum-miraqlum-operator-xehuvu?s=readme)
 
@@ -51,7 +51,7 @@ Use natural language in a supported AI client to work with the native capabiliti
 | **WooCommerce** | Work with qualified product-content operations, where supported. |
 | **Software inventory & diagnostics** | Read installed plugin/theme inventories, check update information and inspect site health. |
 
-Capabilities depend on your WordPress installation, native provider interfaces, AI client and local permissions. The base plugin provides read-only software inventory and update checks. To delegate supported plugin or theme maintenance and approved website code tasks, install the optional free Extra add-on and choose its permissions in WordPress. Extra uses your existing Operator connection. [Extra repository](https://github.com/miraqlum/miraqlum-operator-extra) · [Extra 1.1.2 release](https://github.com/miraqlum/miraqlum-operator-extra/releases/tag/v1.1.2)
+Capabilities depend on your WordPress installation, native provider interfaces, AI client and local permissions. The base plugin provides read-only software inventory and update checks. To delegate supported plugin or theme maintenance and approved website code tasks, install the optional free Extra add-on and choose its permissions in WordPress. The **MiraQlum → Overview** screen shows the next step for Extra on your site. Extra uses your existing Operator connection. [Extra repository](https://github.com/miraqlum/miraqlum-operator-extra) · [Download the Extra ZIP](https://github.com/miraqlum/miraqlum-operator-extra/releases/latest/download/miraqlum-operator-extra.zip)
 
 ## Video tutorials: connect WordPress to ChatGPT or Claude
 
@@ -82,7 +82,7 @@ Supported images from AI conversations can be transferred directly into the Word
 
 ## Get started
 
-1. **[Download MiraQlum Operator 1.3.40](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.40/miraqlum-operator-1.3.40.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
+1. **[Download MiraQlum Operator 1.3.41](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip)** — the named installable ZIP, not GitHub's automatic Source code archive.
 2. In WordPress, open **Plugins → Add New → Upload Plugin**. Install and activate.
 3. In **MiraQlum → Connection**, choose the local permissions and link your MiraQlum account using Google.
 4. Follow **MiraQlum → Setup Guide**, or [install the Claude Community connector](https://claude.ai/plugins/id/plugin_01W4g4sYRKFDDb9NbdSasqQC). Use a compatible AI client.
@@ -100,7 +100,7 @@ Already using the same public Connector? See [update and migration guidance](doc
 - **Connection and local security preserved:** compatible same-channel updates keep existing connections, permissions and revocation safeguards.
 - **Non-administrative scope retained:** read-only software inventory, update checks and diagnostics remain; software changes are managed locally in WordPress.
 
-Supported native design controls remain available. The Connector does not provide a general custom-code insertion endpoint. MiraQlum Operator 1.3.40 is available in the WordPress Plugin Directory. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
+Supported native design controls remain available. The Connector does not provide a general custom-code insertion endpoint. You can install MiraQlum Operator from the WordPress Plugin Directory. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 
 ## Built for real work
 
@@ -143,7 +143,7 @@ The official MCP Registry record describes the same hosted MCP endpoint; its ver
 
 ## Releases and licensing
 
-[**Release v1.3.40**](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.40) includes the original installable ZIP, SHA-256 checksum and source manifest. The hosted service is separate from the public Connector.
+[**Release v1.3.41**](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.41) includes the original installable ZIP, SHA-256 checksum and source manifest. The hosted service is separate from the public Connector.
 
 [Changelog](CHANGELOG.md) · [GPL-2.0-or-later license](LICENSE.txt) · [Notices](connector/miraqlum-operator/NOTICE.txt)
 

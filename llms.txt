@@ -1,14 +1,14 @@
 # MiraQlum Operator
 > AI-powered WordPress management through Model Context Protocol (MCP), with a GPL WordPress Connector and a separate hosted service.
 
-Current public Connector: 1.3.40, available from WordPress.org and GitHub Releases.
+Current public Connector: 1.3.41, available from WordPress.org and GitHub Releases.
 The hosted service is maintained separately from Connector and Extra releases.
 - Product: https://operator.miraqlum.com/
 - WordPress Plugin Directory: https://wordpress.org/plugins/miraqlum-operator/
-- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.40/miraqlum-operator-1.3.40.zip
-- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.40
+- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip
+- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.41
 - Optional free add-on: https://github.com/miraqlum/miraqlum-operator-extra
-- Extra 1.1.2 release and installable ZIP: https://github.com/miraqlum/miraqlum-operator-extra/releases/tag/v1.1.2
+- Optional Extra direct installable ZIP: https://github.com/miraqlum/miraqlum-operator-extra/releases/latest/download/miraqlum-operator-extra.zip
 - Setup: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/getting-started.md
 - Security: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/security-architecture.md
 - Public product roadmap: https://operator.miraqlum.com/roadmap/
@@ -32,7 +32,7 @@ The published official MCP Registry metadata is version 1.3.23 and describes the
 The WordPress.org 1.3.36 download was verified against all 27 files in the release manifest and installed and activated on a clean WordPress 7.2 site. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
 
-Release 1.3.40 preserves native document content, refreshes published Elementor styles and handles generated cache state and background notices. Read-only software inventory, update checks and diagnostics remain. Native content/media/design, supported SEO and content-data workflows, local revocation safeguards and compatible connection preservation remain. Historical releases are retained as history, not recommended alternatives to the current scope. No new delegated permission, general code-insertion endpoint or automatic updater.
+Release 1.3.41 reads official plugin versions from existing update information without refreshing the site’s update list. MiraQlum → Overview shows the optional Extra add-on’s installation or setup step for this site. Extra runs with the tasks the owner chooses locally and uses the existing connection.
 
 ## Connection video tutorials
 - Complete WordPress MCP setup guide for ChatGPT and Claude (start here): https://youtu.be/nB4gO7w8uGs

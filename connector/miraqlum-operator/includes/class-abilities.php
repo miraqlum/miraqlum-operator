@@ -706,23 +706,26 @@ class Abilities {
 
     private function installed_plugin_for_wordpress_org_slug( string $slug ): string|\WP_Error|null {
         $this->load_plugin_api();
-        wp_update_plugins();
         $updates = get_site_transient( 'update_plugins' );
         $candidates = array();
+        $unverified = false;
         foreach ( get_plugins() as $plugin => $data ) {
+            $directory = dirname( $plugin );
+            if ( '.' !== $directory && $slug !== $directory ) { continue; }
             $entry = is_object( $updates ) && isset( $updates->response[ $plugin ] ) ? $updates->response[ $plugin ] : ( is_object( $updates ) && isset( $updates->no_update[ $plugin ] ) ? $updates->no_update[ $plugin ] : null );
             $entry_slug = is_object( $entry ) && isset( $entry->slug ) ? (string) $entry->slug : '';
-            $directory = dirname( $plugin );
-            if ( hash_equals( $slug, $entry_slug ) && ( '.' === $directory || hash_equals( $slug, $directory ) ) ) { $candidates[] = $plugin; }
+            if ( $slug === $entry_slug ) { $candidates[] = $plugin; }
+            elseif ( '' === $entry_slug || $slug === $directory ) { $unverified = true; }
         }
         $candidates = array_values( array_unique( $candidates ) );
         if ( count( $candidates ) > 1 ) {
             return $this->maintenance_error( 'miraqlum_wordpress_org_identity_ambiguous', __( 'More than one installed plugin matches the WordPress.org slug.', 'miraqlum-operator' ), 409 );
         }
+        if ( $unverified ) {
+            return $this->maintenance_error( 'miraqlum_wordpress_org_identity_unverified', __( 'The installed plugin cannot be bound unambiguously to a WordPress.org slug.', 'miraqlum-operator' ), 409 );
+        }
         return $candidates[0] ?? null;
     }
-
-
 
     private function official_wordpress_org_plugin_history( string $plugin ): array|\WP_Error {
         $this->load_plugin_api();
@@ -731,7 +734,6 @@ class Abilities {
         if ( ! isset( $plugins[ $plugin ] ) ) {
             return $this->maintenance_error( 'miraqlum_plugin_not_installed', __( 'The exact plugin is not installed.', 'miraqlum-operator' ), 404 );
         }
-        wp_update_plugins();
         $updates = get_site_transient( 'update_plugins' );
         $offer = is_object( $updates ) && isset( $updates->response[ $plugin ] ) ? $updates->response[ $plugin ] : null;
         if ( ! is_object( $offer ) && is_object( $updates ) && isset( $updates->no_update[ $plugin ] ) ) {
