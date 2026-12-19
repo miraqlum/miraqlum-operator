@@ -51,7 +51,7 @@ Use natural language in a supported AI client to work with the native capabiliti
 | **WooCommerce** | Work with qualified product-content operations, where supported. |
 | **Software inventory & diagnostics** | Read installed plugin/theme inventories, check update information and inspect site health. |
 
-Capabilities depend on your WordPress installation, native provider interfaces, AI client and local permissions. Plugin and theme installation, activation, deactivation, updates, rollback, switching and deletion are local WordPress administrator actions; remote software administration is not included in 1.3.40.
+Capabilities depend on your WordPress installation, native provider interfaces, AI client and local permissions. The base plugin provides read-only software inventory and update checks. To delegate supported plugin or theme maintenance and approved website code tasks, install the optional free Extra add-on and choose its permissions in WordPress. Extra uses your existing Operator connection. [Extra repository](https://github.com/miraqlum/miraqlum-operator-extra) · [Extra 1.1.2 release](https://github.com/miraqlum/miraqlum-operator-extra/releases/tag/v1.1.2)
 
 ## Video tutorials: connect WordPress to ChatGPT or Claude
 
@@ -128,7 +128,7 @@ flowchart LR
 
 **MCP endpoint:** `https://mcp.miraqlum-operator.com/mcp`
 
-WordPress-side authorization is locally granted and revocable. A Connector-specific credential is restricted to the plugin endpoint, not general WordPress authentication. The external service cannot expand its local grant or administer WordPress users, roles or credentials through that credential. A compromised service could misuse the already delegated scope until revoked; trusted installed third-party PHP is not sandboxed. Software administration is performed locally in WordPress; the Connector does not provide a remote software updater.
+WordPress-side authorization is locally granted and revocable. A Connector-specific credential is restricted to the plugin endpoint, not general WordPress authentication. The external service cannot expand its local grant or administer WordPress users, roles or credentials through that credential. A compromised service could misuse the already delegated scope until revoked; trusted installed third-party PHP is not sandboxed. The base Connector provides read-only software inventory and update checks. Extra requires separate local permission for maintenance tasks.
 
 | Technical documentation | Purpose |
 | --- | --- |

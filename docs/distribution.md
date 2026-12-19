@@ -2,6 +2,8 @@
 
 MiraQlum Operator 1.3.40 is available in the WordPress Plugin Directory. In WordPress, open **Plugins → Add New**, search for **MiraQlum Operator**, then install and activate it. WordPress handles Directory updates through its native plugin tools. GitHub Releases supplies the original named ZIP for manual installation. [WordPress Plugin Directory](https://wordpress.org/plugins/miraqlum-operator/) · [GitHub release](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.40)
 
+The optional free MiraQlum Operator Extra add-on has its own GitHub releases and WordPress update channel. For supported maintenance or website code tasks, install the named Extra ZIP on the already connected site, then choose its permissions under **MiraQlum → Extra**. [Extra repository](https://github.com/miraqlum/miraqlum-operator-extra) · [Extra 1.1.2 release](https://github.com/miraqlum/miraqlum-operator-extra/releases/tag/v1.1.2)
+
 ## Publish a release
 
 1. Publish a stable GitHub Release from its matching version tag, such as `v1.3.40`. Attach the named plugin ZIP, `SHA256SUMS.txt` and `release-manifest.json`. These files identify the exact package and its contents. [Release preparation](releases.md)

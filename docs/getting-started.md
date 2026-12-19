@@ -29,7 +29,7 @@ For supported native Elementor tools, enable Elementor's own MCP access if avail
 
 Delegate the supported content, design, SEO and content-data operations you want MiraQlum to perform. Save local permissions only when you intend to change that delegation.
 
-Plugin/theme inventories, update checks and diagnostics are read-only. Version 1.3.40 does not offer remote plugin/theme installation, activation, deactivation, updates, rollback, switching or deletion. Perform software changes in WordPress admin. The former software-maintenance selection controls are no longer part of this release.
+Plugin and theme inventory, update checks and diagnostics are read-only in the base plugin. To delegate supported maintenance tasks, install the optional free Extra add-on, choose **Manage plugins and themes** under **MiraQlum → Extra**, and continue in the same AI conversation. [Extra installation guide](https://github.com/miraqlum/miraqlum-operator-extra#installation) · [Extra 1.1.2 release](https://github.com/miraqlum/miraqlum-operator-extra/releases/tag/v1.1.2)
 
 ## First change
 
