@@ -1,10 +1,16 @@
 # Releases and integrity
 
-## Current release 1.3.41
+## Current release 1.3.42
+
+Everyday edits get stuck less often. Other plugins can finish their own background work while your AI edits a page, an embedded YouTube video no longer stops a save, and existing maps, forms and custom code stay in place when you change something else. [Changelog](../CHANGELOG.md)
+
+An update keeps the existing connection and saved permissions. The installable ZIP contains 28 files and is 564,547 bytes. Its SHA-256 is `ed38cc160ce566437b031b9e9b09cfe534a574abc4e3f3f800d7cde3a544e13c`. The manifest lists the checksum of each file. [Download the original ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.42/miraqlum-operator-1.3.42.zip) · [Release manifest](../release-manifest.json)
+
+## Previous public release 1.3.41
 
 The base plugin now reads official plugin versions without refreshing the site’s update list. Open **MiraQlum → Overview** to download the free optional Extra add-on, activate an installed copy or review its settings. The base plugin also works on its own. [Extra setup guide](getting-started.md#choose-local-permissions)
 
-The original installable ZIP contains 28 files and is 564,359 bytes. Its SHA-256 is `b62bd7f30792ede5276a6885d64991c1663a84bd9f3e9f310ef0b1e321b31dd0`. The manifest lists the checksum of each file. [Download the original ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip) · [Release manifest](../release-manifest.json)
+The original installable ZIP contains 28 files and is 564,359 bytes. Its SHA-256 is `b62bd7f30792ede5276a6885d64991c1663a84bd9f3e9f310ef0b1e321b31dd0`. The manifest lists the checksum of each file. [Download the original ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip) · [1.3.41 manifest](https://github.com/miraqlum/miraqlum-operator/blob/v1.3.41/release-manifest.json)
 
 ## Previous public release 1.3.40
 
@@ -36,7 +42,7 @@ WordPress.org published 1.3.35 in SVN revision 3869067. All 27 files in the Dire
 
 [Release v1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28) remains unchanged, including its original 115,787-byte ZIP and 27-file source manifest. Original ZIP SHA-256: `bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`.
 
-Earlier releases document historical functionality. Use 1.3.41 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
+Earlier releases document historical functionality. Use 1.3.42 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
 
 ## Historical release 1.3.27
 

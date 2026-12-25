@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.42
+
+* Content edits no longer stop when WordPress or another installed plugin updates its own data in the background, for example to clear a cache or schedule a task. User accounts, roles, the site address, active plugins and themes, updates and the MiraQlum connection stay protected.
+* Fixed a case where an embedded YouTube video could stop a page from being read or saved.
+* Fixed Elementor pages with icon lists, maps, forms or custom HTML that could not be read or retitled.
+* Existing maps, forms and custom code stay in place when you change the page title or edit a different Elementor element. New scripts are still refused.
+* An installed plugin can be looked up by its WordPress.org name when a single-file plugin is also installed.
+
 ## 1.3.41
 
 * Read official plugin versions without refreshing the site’s update list. Find the optional MiraQlum Operator Extra add-on and its settings on the Overview screen.

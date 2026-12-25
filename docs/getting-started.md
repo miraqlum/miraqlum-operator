@@ -13,7 +13,7 @@ All four tutorials have English narration and captions. ChatGPT custom MCP suppo
 
 ## Install
 
-Use the named **[miraqlum-operator-1.3.41.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip)** asset in [Release v1.3.41](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.41). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
+Use the named **[miraqlum-operator-1.3.42.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.42/miraqlum-operator-1.3.42.zip)** asset in [Release v1.3.42](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.42). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
 
 Requirements: WordPress 6.5+ (tested up to 7.2), PHP 8.0+, an HTTPS website, a WordPress administrator and a MiraQlum account. The hosted service is required. AI-client features and subscriptions are separate.
 

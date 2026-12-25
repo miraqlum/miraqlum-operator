@@ -11,13 +11,24 @@ require_once __DIR__ . '/class-local-state.php';
  * Trusted native PHP is not sandboxed. Admission precedes the bounded actor context.
  */
 final class Site_Authority {
+    /** WordPress's own Settings screens, besides Native_Core_Contract::settings_fields(). */
+    private const SITE_SETTINGS = array(
+        'gmt_offset', 'timezone_string', 'date_format', 'time_format', 'start_of_week', 'WPLANG', 'blog_charset',
+        'use_smilies', 'default_category', 'default_email_category', 'default_post_format', 'ping_sites', 'mailserver_url', 'mailserver_port', 'mailserver_login', 'mailserver_pass',
+        'posts_per_page', 'posts_per_rss', 'rss_use_excerpt', 'blog_public', 'wp_page_for_privacy_policy',
+        'default_pingback_flag', 'default_ping_status', 'require_name_email', 'comment_registration', 'comment_moderation', 'comment_previously_approved', 'comments_notify', 'moderation_notify', 'moderation_keys', 'disallowed_keys',
+        'comment_max_links', 'show_comments_cookies_opt_in', 'thread_comments', 'thread_comments_depth', 'page_comments', 'comments_per_page', 'default_comments_page', 'comment_order', 'close_comments_for_old_posts', 'close_comments_days_old', 'show_avatars', 'avatar_rating', 'avatar_default',
+        'thumbnail_size_w', 'thumbnail_size_h', 'thumbnail_crop', 'medium_size_w', 'medium_size_h', 'large_size_w', 'large_size_h', 'uploads_use_yearmonth_folders',
+        'permalink_structure', 'category_base', 'tag_base',
+    );
+
     private bool $executing = false;
     private static int $remote_depth = 0;
     private array $last_native_failure = array();
-    private array $background_notice_levels = array();
     private array $admitted = array();
     
     private array $plain_url_literals = array();
+    private array $requested_texts = array();
     private array $portal_baselines = array();
     private bool $observing_url_metadata = false;
     private array $metadata_preservation_baselines = array();
@@ -269,6 +280,7 @@ final class Site_Authority {
             $admission['actor_id'] = (int) $state['actor_id'];
             $admission['blog_id'] = (int) $state['blog_id'];
             $admission['generation'] = $state['generation'];
+            $admission['request'] = array( $query, $body );
             $this->admitted = $admission;
             $this->executing = true;
             self::$remote_depth++;
@@ -328,7 +340,6 @@ final class Site_Authority {
             // Complete the native sub-request response chain only after internal
             // outcome checks, as Core does for batch requests (including _fields).
             $response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $response ), rest_get_server(), $native );
-            if ( $this->background_notice_levels ) { $response->header( 'X-MiraQlum-Background-Notices', implode( ',', array_keys( $this->background_notice_levels ) ) ); }
             // Structural Connector revision report; not a permission grant or callback sandbox.
             if ( 'GET' === $method && str_starts_with( $route, '/wp-abilities/v1/abilities' ) && ! str_ends_with( $route, '/run' ) && $response->get_status() < 400 ) { $response->header( 'X-MiraQlum-Local-Contract', '1' ); }
             if ( 'GET' === $method && 'edit' === ( $query['context'] ?? '' ) && preg_match( '#^/wp/v2/pages/[1-9][0-9]*$#D', $route ) && 200 === $response->get_status() ) {
@@ -357,7 +368,6 @@ final class Site_Authority {
             self::$remote_depth--;
             $this->admitted = array();
             $this->last_native_failure = array();
-            $this->background_notice_levels = array();
             if ( function_exists( 'restore_current_blog' ) ) {
                 while ( get_current_blog_id() !== (int) $state['blog_id'] && ! empty( $GLOBALS['_wp_switched_stack'] ) ) { restore_current_blog(); }
             }
@@ -432,7 +442,9 @@ final class Site_Authority {
         if ( preg_match( '#^/wp/v2/(posts|pages|blocks|media|categories|tags|menus|menu-items|menu-locations|global-styles)(?:/[0-9]+)?(?:/revisions(?:/[0-9]+)?)?$#D', $route ) ) {
             $family = 'content';
         } elseif ( '/wp/v2/settings' === $route ) {
-            if ( array_diff( array_keys( $body ), array_keys( Native_Core_Contract::settings_fields() ) ) ) { return self::error( 'authority_settings_forbidden', 403 ); }
+            // Core reads a setting from the query as well as from the body.
+            $fields = $read ? $body : $body + array_diff_key( $query, array_flip( array( '_fields', '_locale', 'context' ) ) );
+            if ( array_diff( array_keys( $fields ), array_keys( Native_Core_Contract::settings_fields() ) ) ) { return self::error( 'authority_settings_forbidden', 403 ); }
             $family = 'content';
         } elseif ( $read && ( '/wp/v2/users/me' === $route || preg_match( '#^/wp/v2/(types|taxonomies|statuses|themes|plugins)(?:/[A-Za-z0-9_./-]+)?$#D', $route ) ) ) {
             $family = 'discovery';
@@ -541,68 +553,35 @@ final class Site_Authority {
         return ! empty( $state['active'] ) && ! empty( $state['content'] ) && ( $state['generation'] ?? '' ) === ( $this->admitted['generation'] ?? '' );
     }
 
-    /** No option/value is accepted from the caller: only effects inside the closed native lifecycle. */
-    private function native_lifecycle_option( string $option, mixed $value ): bool {
+    /** Accounts, roles, site address, active software, updates, this plugin's connection and the Extra add-on's permissions. */
+    private static function protected_option( string $option ): bool {
         global $wpdb;
-        if ( ! $this->active_content_mutation() ) { return false; }
-        // Access, identity, delegated policy and unrelated software selection remain outside the delegated lifecycle.
-        if ( str_ends_with( $option, '_user_roles' ) || $option === $wpdb->get_blog_prefix() . 'user_roles' || str_starts_with( $option, OPTION_CONNECTION ) || in_array( $option, array( 'siteurl', 'home', 'admin_email', 'new_admin_email', 'users_can_register', 'default_role', 'site_admins', 'registration', 'registrationnotification', 'illegal_names', 'banned_email_domains', 'upload_path', 'upload_url_path', 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock', 'template', 'stylesheet', 'current_theme', 'theme_switched', 'theme_switch_menu_locations', 'auto_update_plugins', 'auto_update_themes', 'auto_update_core_dev', 'auto_update_core_minor', 'auto_update_core_major' ), true ) ) { return false; }
-        foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 48 ) as $frame ) {
-            $function = $frame['function'] ?? '';
-            // Core content lifecycle owns its native callbacks and derived data.
-            // A discovered provider or a manually fired hook is not this origin.
-            if ( empty( $frame['class'] ) && in_array( $function, array( 'wp_insert_post', 'wp_trash_post', 'wp_untrash_post' ), true ) && wp_normalize_path( ( new \ReflectionFunction( $function ) )->getFileName() ) === wp_normalize_path( ABSPATH . WPINC . '/post.php' ) ) { return true; }
-        }
-        return self::native_css_purge_option( $option, $value );
+        return str_ends_with( $option, '_user_roles' ) || $option === $wpdb->get_blog_prefix() . 'user_roles' || str_starts_with( $option, OPTION_CONNECTION ) || str_starts_with( $option, 'mqextra_' )
+            || in_array( $option, array( 'siteurl', 'home', 'admin_email', 'new_admin_email', 'users_can_register', 'default_role', 'site_admins', 'registration', 'registrationnotification', 'illegal_names', 'banned_email_domains', 'upload_path', 'upload_url_path', 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock', 'template', 'stylesheet', 'current_theme', 'theme_switched', 'theme_switch_menu_locations', 'auto_update_plugins', 'auto_update_themes', 'auto_update_core_dev', 'auto_update_core_minor', 'auto_update_core_major' ), true );
     }
 
-    /** Match the native CSS generation change or an emptied generated-file summary after an Elementor edit. */
-    private static function native_css_purge_option( string $option, mixed $value ): bool {
-        if ( ! doing_action( 'elementor/core/files/clear_cache' ) || ! doing_action( 'litespeed_purge_all' ) ) { return false; }
-        $stamp = is_int( $value ) && defined( 'LiteSpeed\Optimize::ITEM_TIMESTAMP_PURGE_CSS' ) && $option === \LiteSpeed\Optimize::name( \LiteSpeed\Optimize::ITEM_TIMESTAMP_PURGE_CSS );
-        $summary = '[]' === $value && class_exists( 'LiteSpeed\CSS', false ) && $option === \LiteSpeed\CSS::name( '_summary' );
-        if ( ! $stamp && ! $summary ) { return false; }
-
-        $root = realpath( WP_PLUGIN_DIR . '/litespeed-cache/src/root.cls.php' );
-        $purge = realpath( WP_PLUGIN_DIR . '/litespeed-cache/src/purge.cls.php' );
-        if ( ! $root || ! $purge ) { return false; }
-        // Frame files are call sites. Bind the actual WP writer and the contiguous native calls that supplied its value.
-        $chain = array( array( '', 'update_option', $root ), array( 'LiteSpeed\Root', 'update_option', $stamp ? $purge : $root ) );
-        if ( $summary ) {
-            $chain[] = array( 'LiteSpeed\Root', 'save_summary', $root );
-            $chain[] = array( 'LiteSpeed\Root', 'rm_cache_folder', $purge );
-        }
-        $trace = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 48 );
-        $writer = null;
-        $listener = false;
-        $manager = false;
-        foreach ( $trace as $i => $frame ) {
-            $class = $frame['class'] ?? '';
+    /** Core's own save, trash and restore, including the callbacks that run inside them. */
+    private function native_lifecycle_option( string $option ): bool {
+        if ( ! $this->active_content_mutation() || self::protected_option( $option ) ) { return false; }
+        foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 48 ) as $frame ) {
             $function = $frame['function'] ?? '';
-            if ( null === $writer && '' === $class && in_array( $function, array( 'add_option', 'update_option' ), true ) ) {
-                if ( 'add_option' === $function ) {
-                    if ( 'update_option' !== ( $trace[ $i + 1 ]['function'] ?? '' ) || ! empty( $trace[ $i + 1 ]['class'] ) || realpath( ABSPATH . WPINC . '/option.php' ) !== ( $frame['file'] ?? '' ) ) { return false; }
-                    continue;
-                }
-                foreach ( $chain as $offset => $expected ) {
-                    $actual = $trace[ $i + $offset ] ?? array();
-                    if ( $expected !== array( $actual['class'] ?? '', $actual['function'] ?? '', $actual['file'] ?? '' ) ) { return false; }
-                }
-                $origin = $trace[ $i + count( $chain ) ] ?? array();
-                if ( 'LiteSpeed\Purge' !== ( $origin['class'] ?? '' ) || '_purge_all_cssjs' !== ( $origin['function'] ?? '' ) ) { return false; }
-                $writer = $i + 1;
-            }
-            if ( 'LiteSpeed\Thirdparty\Elementor' === $class && 'regenerate_litespeed_cache' === $function ) {
-                $listener = realpath( WP_PLUGIN_DIR . '/litespeed-cache/thirdparty/elementor.cls.php' ) === ( $trace[ $i - 1 ]['file'] ?? '' );
-            }
-            if ( 'Elementor\Core\Files\Manager' === $class && 'clear_cache' === $function ) {
-                $manager = realpath( WP_PLUGIN_DIR . '/elementor/core/files/manager.php' ) === ( $trace[ $i - 1 ]['file'] ?? '' );
-            }
+            if ( empty( $frame['class'] ) && in_array( $function, array( 'wp_insert_post', 'wp_trash_post', 'wp_untrash_post' ), true ) && wp_normalize_path( ( new \ReflectionFunction( $function ) )->getFileName() ) === wp_normalize_path( ABSPATH . WPINC . '/post.php' ) ) { return true; }
         }
-        if ( null === $writer || ! $listener || ! $manager ) { return false; }
-        // Read arguments only up to the verified LiteSpeed writer. Core filters can transform its proposed value.
-        $args = debug_backtrace( 0, $writer + 1 )[ $writer ]['args'];
-        return $stamp ? \LiteSpeed\Optimize::ITEM_TIMESTAMP_PURGE_CSS === $args[0] && $value === $args[1] : '_summary' === $args[0] && array() === $args[1];
+        return false;
+    }
+
+    /**
+     * Routine work of WordPress and installed plugins during one approved content edit,
+     * such as clearing a cache, scheduling a task or recording a generated file.
+     *
+     * Allowed: other options, written by code that is already installed and active on this site.
+     * Protected: everything in protected_option() and the options of WordPress's Settings screens.
+     * This is safe because the request was signed and admitted for a specific content action first,
+     * and the requester does not choose the option: one named anywhere in the request is refused.
+     */
+    private function background_option( string $option ): bool {
+        if ( ! $this->active_content_mutation() || self::protected_option( $option ) || in_array( $option, self::SITE_SETTINGS, true ) ) { return false; }
+        return ! str_contains( (string) wp_json_encode( $this->admitted['request'] ?? array() ), (string) wp_json_encode( $option ) );
     }
 
     /** Admission only: the installed provider still executes its own REST callback. */
@@ -695,6 +674,8 @@ final class Site_Authority {
                 } elseif ( ! $this->safe_input( $item, $depth + 1, $prior, $defer_preservation, $post_content ) ) { return false; }
             }
         } elseif ( is_string( $value ) ) {
+            // The exact value this field already holds adds nothing new, for example when a revision copies the page.
+            if ( $value === $baseline ) { return true; }
             // Native metadata may encode structured data whose leaf values contain HTML.
             // Validate the decoded values, not JSON escaping as if it were rendered markup.
             if ( strlen( $value ) > 1 && in_array( $value[0], array( '{', '[' ), true ) ) {
@@ -1010,7 +991,14 @@ final class Site_Authority {
         }
         $baseline = null;
         if ( ! $this->observed_metadata_baseline( $object_id, $key, $baseline ) ) { return $value; }
+        // Clearing a text counts as requested only when the request carries this whole field.
+        $this->requested_texts = array_diff( self::texts( $this->admitted['request'] ?? array() ), isset( $this->admitted['request'][1]['meta'][ $key ] ) ? array() : array( '' ) );
         return $this->preserve_metadata_leaves( $value, $baseline );
+    }
+    /** Every text in a request, including those inside JSON strings. */
+    private static function texts( mixed $value ): array {
+        if ( is_string( $value ) && strlen( $value ) > 1 && in_array( $value[0], array( '{', '[' ), true ) ) { $value = json_decode( $value, true ) ?? $value; }
+        return is_array( $value ) ? array_merge( array(), ...array_map( array( self::class, 'texts' ), array_values( $value ) ) ) : ( is_string( $value ) ? array( $value ) : array() );
     }
     private function observed_metadata_baseline( int $object_id, string $key, mixed &$baseline ): bool {
         $observed = array_key_exists( $key, $this->metadata_preservation_baselines[ $object_id ] ?? array() );
@@ -1053,9 +1041,11 @@ final class Site_Authority {
         }
         if ( ! is_string( $baseline ) ) { return $value; }
         $projection = wp_kses_post( $baseline );
-        if ( $projection !== $value && ( $projection === $baseline || ! str_contains( $baseline, '<' )
-            || ! self::same_markup_effect( $projection, $value ) ) ) { return $value; }
-        if ( ! $this->safe_input( $baseline, 0, $baseline, false, true ) ) { return $value; }
+        // This leaf only went through KSES while another part of the page was edited. Keep its existing map, form or script,
+        // unless the request itself asked for the text without it.
+        if ( $projection === $value ) { return in_array( $value, array_map( 'wp_kses_post', $this->requested_texts ), true ) && ! in_array( $baseline, $this->requested_texts, true ) ? $value : $baseline; }
+        if ( $projection === $baseline || ! str_contains( $baseline, '<' )
+            || ! self::same_markup_effect( $projection, $value ) ) { return $value; }
         // This is now bound to one observed object/key/leaf, so a different
         // field's HTML-normalized URL cannot make this exact source ambiguous.
         $plain_url = false !== filter_var( $baseline, FILTER_VALIDATE_URL ) && ! preg_match( '/[\x00-\x20\x7f<>"\'`]/', $baseline ) && esc_url_raw( $baseline, self::content_protocols() ) === $baseline && wp_kses_bad_protocol( $baseline, wp_allowed_protocols() ) === $baseline;
@@ -1243,6 +1233,8 @@ final class Site_Authority {
             if ( isset( $data[ $field ] ) ) {
                 $baseline = $this->portal_baseline( $data, $postarr, $field, $update );
                 $raw = wp_unslash( $unsanitized[ $field ] ?? $data[ $field ] );
+                // A title or status edit resubmits the stored text. Keep an existing map or form that KSES would drop from it.
+                if ( $raw === $baseline && wp_kses_post( $raw ) === wp_unslash( $data[ $field ] ) ) { $data[ $field ] = wp_slash( $baseline ); continue; }
                 // Validate the actual Core-filtered effect; native producers may emit harmless HTML that Core normalizes.
                 // Caller admission and exact prior-fragment checks remain independent and unchanged.
                 $stored_content = 'post_content' === $field ? $baseline : null;
@@ -1277,7 +1269,13 @@ final class Site_Authority {
             || in_array( $key, wp_post_revision_meta_keys( get_post_type( $parent ) ), true )
             || get_post_meta( $parent, $key ) !== array( $prior ) ) { return false; }
         // Only a transient render and its asset handles, never document data.
-        $cache = json_decode( $prior, true );
+        return self::rendered_cache( $key, $prior );
+    }
+
+    /** A stored rendering: Core's embed player, or a plugin's page output with its asset handles and expiry. */
+    private static function rendered_cache( string $key, mixed $value ): bool {
+        if ( str_starts_with( $key, '_oembed_' ) ) { return true; }
+        $cache = str_ends_with( $key, '_cache' ) && is_string( $value ) ? json_decode( $value, true ) : null;
         $render = $cache['value'] ?? null;
         return is_array( $cache ) && 2 === count( $cache ) && is_int( $cache['timeout'] ?? null )
             && is_array( $render ) && 3 === count( $render ) && is_string( $render['content'] ?? null )
@@ -1297,28 +1295,12 @@ final class Site_Authority {
         if ( 'revision' === get_post_type( $object_id ) && ! metadata_exists( 'post', $object_id, $key ) ) { $this->observed_metadata_baseline( $object_id, $key, $baseline ); }
         // A false short-circuit denies the metadata write. No cache bytes are restored or executed.
         if ( self::broken_render_cache_copy( $object_id, $key, $value, $baseline ) ) { return false; }
-        if ( ! $this->safe_input( array( $key => $value ), 0, array( $key => $baseline ), false, true ) ) { throw $this->violation( 'authority_meta_effect_forbidden' ); }
-        return $check;
-    }
-
-    /** Identify the installed one-time dashboard notice API without inspecting the message text. */
-    private function background_notice_level( string $option ): string {
-        if ( ! $this->executing || ! class_exists( 'LiteSpeed\Admin_Display', false ) || ! defined( 'LiteSpeed\Admin_Display::DB_MSG' ) || $option !== \LiteSpeed\Admin_Display::name( \LiteSpeed\Admin_Display::DB_MSG ) ) { return ''; }
-        if ( ! $this->active_content_mutation() || get_current_blog_id() !== (int) $this->admitted['blog_id'] ) { return ''; }
-        $trace = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 24 );
-        foreach ( $trace as $i => $frame ) {
-            if ( ! empty( $frame['class'] ) || 'update_option' !== ( $frame['function'] ?? '' ) ) { continue; }
-            $writer = $trace[ $i + 1 ] ?? array();
-            $producer = $trace[ $i + 2 ] ?? array();
-            if ( 'LiteSpeed\Root' !== ( $writer['class'] ?? '' ) || 'update_option' !== ( $writer['function'] ?? '' )
-                || 'LiteSpeed\Admin_Display' !== ( $producer['class'] ?? '' ) || 'add_notice' !== ( $producer['function'] ?? '' )
-                || realpath( WP_PLUGIN_DIR . '/litespeed-cache/src/root.cls.php' ) !== ( $frame['file'] ?? '' )
-                || realpath( WP_PLUGIN_DIR . '/litespeed-cache/src/admin-display.cls.php' ) !== ( $writer['file'] ?? '' ) ) { return ''; }
-            $caller = $trace[ $i + 3 ] ?? array();
-            $levels = array( 'success' => 'success', 'info' => 'info', 'note' => 'warning', 'error' => 'error' );
-            return 'LiteSpeed\Admin_Display' === ( $caller['class'] ?? '' ) ? ( $levels[ $caller['function'] ] ?? 'notice' ) : 'notice';
+        if ( ! $this->safe_input( array( $key => $value ), 0, array( $key => $baseline ), false, true ) ) {
+            // Active markup in a stored rendering is not saved here, and the edit goes on. The next page view builds it again.
+            if ( self::rendered_cache( $key, $value ) ) { return false; }
+            throw $this->violation( 'authority_meta_effect_forbidden' );
         }
-        return '';
+        return $check;
     }
 
     public function protect_option( mixed $value, string $option, mixed $old ): mixed {
@@ -1327,26 +1309,21 @@ final class Site_Authority {
         // This is not permission to change the option, including local policy or account/security state.
         if ( $this->executing && ( $value === $old || maybe_serialize( $value ) === maybe_serialize( $old ) ) ) { return $value; }
         $this->assert_frame_write();
-        $notice = $this->background_notice_level( $option );
-        if ( '' !== $notice ) {
-            $this->background_notice_levels[ $notice ] = true;
-            return $old; // Core short-circuits before creating or changing the dashboard queue.
-        }
         if ( $this->executing && 'active_plugins' === $option ) { $this->assert_plugin_activation_changes( $value, $old ); }
         if ( $this->native_initial_identifier( $option, $value, $old ) ) { return $value; }
-        if ( $this->executing && ! $this->option_allowed( $option, 'write', $value ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
+        if ( $this->executing && ! $this->option_allowed( $option ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
         return $value;
     }
-    public function protect_option_add( string $option, mixed $value, string $operation = 'write' ): void {
+    public function protect_option_add( string $option, mixed $value ): void {
         $this->assert_frame_write();
         if ( $this->executing && 'active_plugins' === $option ) { $this->assert_plugin_activation_changes( $value, get_option( $option, array() ) ); }
         if ( $this->native_initial_identifier( $option, $value, null, true ) ) { return; }
         $this->assert_bound_actor();
-        if ( $this->executing && ! $this->option_allowed( $option, $operation, $value ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
+        if ( $this->executing && ! $this->option_allowed( $option ) ) { throw $this->violation( 'authority_option_effect_forbidden', esc_html( hash( 'sha256', $option ) ) ); }
     }
     public function protect_option_delete( string $option ): void {
         $this->assert_bound_actor();
-        $this->protect_option_add( $option, null, 'delete' );
+        $this->protect_option_add( $option, null );
     }
     private function native_initial_identifier( string $option, mixed $value, mixed $old, bool $load_old = false ): bool {
         if ( ! $this->executing || 'content' !== ( $this->admitted['family'] ?? '' ) || ! is_string( $value ) ) { return false; }
@@ -1364,7 +1341,7 @@ final class Site_Authority {
         if ( $value !== $old ) { $this->deny_software_effect(); }
     }
 
-    private function option_allowed( string $option, string $operation = 'write', mixed $value = null ): bool {
+    private function option_allowed( string $option ): bool {
         global $wpdb;
         // Security state takes precedence over every content/cache prefix.
         if ( in_array( $option, array( 'active_plugins', 'recently_activated', 'uninstall_plugins', 'auto_updater.lock', 'stylesheet', 'template', 'current_theme', 'theme_switched', 'theme_switch_menu_locations' ), true ) ) { return false; }
@@ -1372,20 +1349,17 @@ final class Site_Authority {
         if ( str_starts_with( $option, OPTION_REPLAY_PREFIX . 'trust_' ) ) { return false; }
         if ( str_starts_with( $option, OPTION_REPLAY_PREFIX ) ) { return true; }
         if ( str_starts_with( $option, '_transient_' ) || str_starts_with( $option, '_site_transient_' ) ) { return true; }
-        if ( $this->native_lifecycle_option( $option, $value ) ) { return true; }
+        if ( $this->native_lifecycle_option( $option ) ) { return true; }
         if ( in_array( $option, array( OPTION_AUDIT, 'fresh_site', 'nav_menu_options' ), true ) ) { return true; }
         // Exact native content targets do not authorize site-wide settings side effects.
         if ( in_array( $option, array_merge( array_values( Native_Core_Contract::settings_fields() ), array( 'miraqlum_sitewide_layout_v1' ) ), true ) || str_starts_with( $option, 'theme_mods_' ) ) { return empty( $this->admitted['native_content_frame'] ); }
         $bindings = require __DIR__ . '/authority-transports.php';
         $effects = $bindings['_compatibility_option_effects'] ?? array();
-        // Only invalidation of locally reviewed derived metadata, never setting
-        // its value or granting a generic options writer.
-        if ( 'delete' === $operation && 'content' === ( $this->admitted['family'] ?? '' ) && ! empty( $this->admitted['mutation'] ) && in_array( $option, $effects['delete_exact'] ?? array(), true ) ) { return true; }
         if ( in_array( $option, $effects['exact'] ?? array(), true ) ) { return true; }
         foreach ( $effects['prefixes'] ?? array() as $prefix ) {
             if ( is_string( $prefix ) && '' !== $prefix && str_starts_with( $option, $prefix ) ) { return true; }
         }
-        return false;
+        return $this->background_option( $option );
     }
 
     /** Return a bounded logical source label, never a server filesystem path. */

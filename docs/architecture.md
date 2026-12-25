@@ -1,6 +1,6 @@
 # MiraQlum Operator — architecture and MCP
 
-Public Connector: **1.3.41**. The hosted service is released independently.
+Public Connector: **1.3.42**. The hosted service is released independently.
 
 ## Components and responsibilities
 

@@ -1,12 +1,12 @@
 # MiraQlum Operator
 > AI-powered WordPress management through Model Context Protocol (MCP), with a GPL WordPress Connector and a separate hosted service.
 
-Current public Connector: 1.3.41, available from WordPress.org and GitHub Releases.
+Current public Connector: 1.3.42, available from WordPress.org and GitHub Releases.
 The hosted service is maintained separately from Connector and Extra releases.
 - Product: https://operator.miraqlum.com/
 - WordPress Plugin Directory: https://wordpress.org/plugins/miraqlum-operator/
-- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.41/miraqlum-operator-1.3.41.zip
-- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.41
+- Installable ZIP: https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.42/miraqlum-operator-1.3.42.zip
+- Release: https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.42
 - Optional free add-on: https://github.com/miraqlum/miraqlum-operator-extra
 - Optional Extra direct installable ZIP: https://github.com/miraqlum/miraqlum-operator-extra/releases/latest/download/miraqlum-operator-extra.zip
 - Setup: https://github.com/miraqlum/miraqlum-operator/blob/main/docs/getting-started.md
@@ -32,7 +32,7 @@ The published official MCP Registry metadata is version 1.3.23 and describes the
 The WordPress.org 1.3.36 download was verified against all 27 files in the release manifest and installed and activated on a clean WordPress 7.2 site. ChatGPT custom MCP setup is separate from any OpenAI Directory review.
 ChatGPT custom MCP setup (account/workspace eligibility applies): https://operator.miraqlum.com/how-it-works/
 
-Release 1.3.41 reads official plugin versions from existing update information without refreshing the site’s update list. MiraQlum → Overview shows the optional Extra add-on’s installation or setup step for this site. Extra runs with the tasks the owner chooses locally and uses the existing connection.
+Release 1.3.42 lets WordPress and installed plugins finish their own background work, such as cache clearing, during an approved content edit. User accounts, roles, the site address, active plugins and themes, updates and the MiraQlum connection stay protected. Pages with YouTube videos and Elementor pages with maps, forms or custom HTML can be read and retitled. Existing embedded content is kept when another part of the page changes.
 
 ## Connection video tutorials
 - Complete WordPress MCP setup guide for ChatGPT and Claude (start here): https://youtu.be/nB4gO7w8uGs
