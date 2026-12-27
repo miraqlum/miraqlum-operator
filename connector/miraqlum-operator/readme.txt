@@ -1,26 +1,28 @@
-=== MiraQlum Operator ===
+=== MiraQlum Operator – MCP for ChatGPT & Claude ===
 Contributors: miraqlum
-Tags: mcp, chatgpt, claude, elementor, seo
+Tags: mcp, chatgpt, claude, elementor, ai-agent
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.3.42
+Stable tag: 1.3.43
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect WordPress to ChatGPT and Claude via MCP. Edit content, media, native design and supported SEO with checked results.
+Edit WordPress and Elementor with ChatGPT or Claude. Your AI does the work. MiraQlum verifies the result.
 
 == Description ==
 
-= Tell your AI what you want to do in WordPress =
+= Ask in plain words. Your AI does the work. MiraQlum checks the result. =
 
-MiraQlum Operator connects your WordPress website to ChatGPT and Claude using the Model Context Protocol (MCP). Ask for a supported task in plain English. MiraQlum discovers what your site allows, coordinates the authorized work and checks the result.
+MiraQlum Operator connects your WordPress website to ChatGPT or Claude through the Model Context Protocol (MCP). Ask for what you need in an ordinary conversation, for example:
 
-= A Connector for a hosted management service =
+* "Change the headline on my homepage."
+* "Write a draft post about our winter opening hours."
+* "Which of my plugins have an update available?"
 
-The required MiraQlum hosted service runs at https://mcp.miraqlum-operator.com . It provides account and site authorization, capability discovery, task planning, exact task acceptance, durable execution coordination and result verification. WordPress performs the native operations on your site under its current local permissions.
+You choose what your AI may do on your site, and you can withdraw that permission at any time. If a change cannot be confirmed, MiraQlum tells you instead of calling it done.
 
-You request and approve work in your chosen AI client, outside the WordPress dashboard. The WordPress plugin provides the connection, locally revocable permissions, setup guidance and diagnostics. It does not provide a plugin/theme shop, a software catalogue or a separate external-code distribution service. The hosted service is not just a license-key check, and this plugin does not run a standalone AI model.
+A MiraQlum account is required, and a Free plan is available. Your ChatGPT or Claude account must support custom MCP connections.
 
 = What can MiraQlum help you do? =
 
@@ -40,6 +42,12 @@ Supported native editors handle their own structured design properties and valid
 Your AI client uses one MiraQlum MCP connection. You choose which actions the site permits under **MiraQlum > Connection**. Approved tasks can then run within that scope without repeated wp-admin clicks for every internal step.
 
 This release supports non-administrative work: content, media, native design, supported SEO and content data, metrics, cache and non-sensitive settings. Read-only plugin/theme inventories and update checks remain available. Native permissions, schemas and result checks still apply to every supported task.
+
+= A Connector for a hosted management service =
+
+The required MiraQlum hosted service runs at https://mcp.miraqlum-operator.com . It provides account and site authorization, capability discovery, task planning, exact task acceptance, durable execution coordination and result verification. WordPress performs the native operations on your site under its current local permissions.
+
+You request and approve work in your chosen AI client, outside the WordPress dashboard. The WordPress plugin provides the connection, locally revocable permissions, setup guidance and diagnostics. It does not provide a plugin/theme shop, a software catalogue or a separate external-code distribution service. The hosted service is not just a license-key check, and this plugin does not run a standalone AI model.
 
 = Software administration stays in WordPress =
 
@@ -122,12 +130,28 @@ The service offers an eligible Free experience. See [current plans and allowance
 Activation by itself does not connect the site. Authorized connection and tasks exchange relevant information with the required MiraQlum service and your AI provider, as explained above.
 
 = How do I revoke access or update the plugin? =
-Use **MiraQlum > Connection** to revoke local permissions or disconnect. For a normal compatible update, replace the plugin without disconnecting first. Existing content stays in WordPress. Changing local permissions requires reconnecting; ordinary compatible version updates preserve the existing connection.
+Use **MiraQlum > Connection** to revoke local permissions or disconnect. Update MiraQlum Operator on the WordPress Plugins screen, like any other plugin. Existing content stays in WordPress. Changing local permissions requires reconnecting; ordinary compatible version updates preserve the existing connection.
 
 = Where can I get help? =
 Contact support@operator.miraqlum.com, or privacy@miraqlum.com for privacy requests. See the [legal and support information](https://operator.miraqlum.com/legal-compliance/).
 
+== Screenshots ==
+
+1. The MiraQlum overview in WordPress shows your connection and the next step.
+2. ChatGPT reports a new draft page with its verified result.
+3. The draft page in Elementor, made of regular editable elements.
+4. A post in the block editor with an image, caption and alternative text.
+5. A product page on the WooCommerce demo site.
+6. The finished homepage of the demo site.
+
 == Changelog ==
+
+= 1.3.43 =
+* MiraQlum opens right after you activate the plugin, so you can see the next step. The Plugins list now has a Settings link and the MiraQlum icon.
+* Messages explain what happened and what you can do next. The activity log uses your site's own time and plain descriptions.
+* Every MiraQlum tab name can be read on a phone, and each tab has a link to Help.
+* The update instructions now point to the WordPress Plugins screen. Your connection and permissions stay in place.
+* After your AI has completed several changes, the Overview may ask for an optional review. One click hides it for good.
 
 = 1.3.42 =
 * Content edits no longer stop when WordPress or another installed plugin updates its own data in the background, for example to clear a cache or schedule a task. User accounts, roles, the site address, active plugins and themes, updates and the MiraQlum connection stay protected.

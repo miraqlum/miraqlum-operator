@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: MiraQlum Operator
+ * Plugin Name: MiraQlum Operator – MCP for ChatGPT & Claude
  * Plugin URI: https://operator.miraqlum.com/
- * Description: Connect WordPress to ChatGPT and Claude with MCP. Edit content, media, native design and supported SEO with checked results.
- * Version: 1.3.42
+ * Description: Edit WordPress and Elementor with ChatGPT or Claude. Your AI does the work. MiraQlum verifies the result.
+ * Version: 1.3.43
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Author: Márkus Péter / MiraQlum
@@ -40,6 +40,7 @@ define( __NAMESPACE__ . '\\OPTION_AUDIT', (string) $miraqlum_operator_profile['o
 define( __NAMESPACE__ . '\\GATEWAY_URL', (string) $miraqlum_operator_profile['gateway_url'] );
 unset( $miraqlum_operator_profile );
 
+require_once __DIR__ . '/includes/class-messages.php';
 require_once __DIR__ . '/includes/class-audit.php';
 require_once __DIR__ . '/includes/class-gateway-client.php';
 require_once __DIR__ . '/includes/class-portal-integrity.php';
@@ -65,9 +66,9 @@ add_action( 'plugins_loaded', static function (): void {
     ( new Admin( $connection, $health, $gateway, $audit ) )->register_hooks();
 } );
 
-
+register_activation_hook( __FILE__, array( Admin::class, 'on_activation' ) );
 
 register_deactivation_hook( __FILE__, static function (): void {
     $result = Site_Authority::revoke();
-    if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_code() ) ); }
+    if ( is_wp_error( $result ) ) { wp_die( esc_html( Messages::for_error( $result ) ), '', array( 'back_link' => true ) ); }
 } );

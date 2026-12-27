@@ -1,10 +1,16 @@
 # Releases and integrity
 
-## Current release 1.3.42
+## Current release 1.3.43
+
+It is now easier to start and to find your way. MiraQlum opens after you activate it, messages say what happened and what to do next, and the WordPress plugin list has a Settings link and the MiraQlum icon. [Changelog](../CHANGELOG.md)
+
+An update keeps the existing connection and saved permissions. The installable ZIP contains 29 files and is 570,238 bytes. Its SHA-256 is `27c4e78bc640bce9f77dccf36dff6e0a8877461b04da518ede25011d8b71d7ea`. The manifest lists the checksum of each file. [Download the original ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.43/miraqlum-operator-1.3.43.zip) · [Release manifest](../release-manifest.json)
+
+## Previous public release 1.3.42
 
 Everyday edits get stuck less often. Other plugins can finish their own background work while your AI edits a page, an embedded YouTube video no longer stops a save, and existing maps, forms and custom code stay in place when you change something else. [Changelog](../CHANGELOG.md)
 
-An update keeps the existing connection and saved permissions. The installable ZIP contains 28 files and is 564,547 bytes. Its SHA-256 is `ed38cc160ce566437b031b9e9b09cfe534a574abc4e3f3f800d7cde3a544e13c`. The manifest lists the checksum of each file. [Download the original ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.42/miraqlum-operator-1.3.42.zip) · [Release manifest](../release-manifest.json)
+An update keeps the existing connection and saved permissions. The installable ZIP contains 28 files and is 564,547 bytes. Its SHA-256 is `ed38cc160ce566437b031b9e9b09cfe534a574abc4e3f3f800d7cde3a544e13c`. The manifest lists the checksum of each file. [Download the original ZIP](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.42/miraqlum-operator-1.3.42.zip) · [1.3.42 manifest](https://github.com/miraqlum/miraqlum-operator/blob/v1.3.42/release-manifest.json)
 
 ## Previous public release 1.3.41
 
@@ -42,7 +48,7 @@ WordPress.org published 1.3.35 in SVN revision 3869067. All 27 files in the Dire
 
 [Release v1.3.28](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.28) remains unchanged, including its original 115,787-byte ZIP and 27-file source manifest. Original ZIP SHA-256: `bcd1667a12377be037e4bf285ab30741e47e2e65522eed0f5003d321c827f11e`.
 
-Earlier releases document historical functionality. Use 1.3.42 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
+Earlier releases document historical functionality. Use 1.3.43 as the current recommended download; historical packages are not suggested workarounds for removed remote administration.
 
 ## Historical release 1.3.27
 

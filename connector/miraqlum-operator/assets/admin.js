@@ -42,6 +42,16 @@
         return copied;
     }
 
+    // The review page opens in a new tab; the request is already closed for this user.
+    document.addEventListener('submit', function (event) {
+        if (event.submitter && event.submitter.hasAttribute('data-mqwc-review')) {
+            var card = event.target.closest('.mqwc-review');
+            setTimeout(function () {
+                card.hidden = true;
+            }, 0);
+        }
+    });
+
     document.addEventListener('click', function (event) {
         var button = event.target.closest('[data-mqwc-copy],[data-mqwc-value]');
         if (button) {

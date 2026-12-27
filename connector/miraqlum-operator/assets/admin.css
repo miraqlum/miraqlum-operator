@@ -17,3 +17,10 @@
 .mqwc-extra-copy .mqwc-extra-intro{margin:2px 0 0;color:#6059a9;font-size:13px;font-weight:600}
 .mqwc-extra .button{justify-self:start;white-space:normal;text-align:center}
 @media(max-width:782px){.mqwc-admin .mqwc-extra{grid-template-columns:40px minmax(0,1fr);align-items:start;gap:10px 14px}.mqwc-extra-icon{width:40px;height:40px}.mqwc-extra .button{grid-column:2}}
+
+.mqwc-header-side{display:flex;align-items:center;gap:14px}.mqwc-help{font-weight:600}
+.mqwc-code{color:var(--muted);font-size:12px}
+.mqwc-admin .mqwc-review{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}.mqwc-admin .mqwc-review[hidden]{display:none}.mqwc-review p{margin:0}.mqwc-review form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+@media(max-width:782px){.mqwc-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.mqwc-tabs a{display:flex;align-items:center;justify-content:center;padding:9px 8px;text-align:center;overflow-wrap:anywhere}}
+.mqwc-admin main{grid-template-columns:minmax(0,1fr)}.mqwc-log code{overflow-wrap:anywhere}
+@media(max-width:782px){.mqwc-table-wrap table{min-width:0}.mqwc-log thead{display:none}.mqwc-log.widefat,.mqwc-log tbody,.mqwc-log tr,.mqwc-log td{display:block;width:auto;min-width:0}.mqwc-log tr{padding:8px 0}.mqwc-log td{padding:2px 10px}}

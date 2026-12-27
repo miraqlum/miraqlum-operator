@@ -4,6 +4,9 @@ namespace MiraQlum\Operator;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class Admin {
+    private const HELP_URL = 'https://operator.miraqlum.com/help/';
+    private const REVIEW_URL = 'https://wordpress.org/support/plugin/miraqlum-operator/reviews/#new-post';
+    private const REVIEW_AFTER_CHANGES = 5;
     private Connection $connection;
     private Health $health;
     private Gateway_Client $gateway;
@@ -25,6 +28,68 @@ class Admin {
         add_action( 'admin_post_mqwc_test_draft', array( $this, 'handle_test_draft' ) );
         add_action( 'admin_post_mqwc_health', array( $this, 'handle_health' ) );
         add_action( 'admin_post_mqwc_link_account', array( $this, 'handle_link_account' ) );
+        add_action( 'admin_post_mqwc_review', array( $this, 'handle_review' ) );
+        add_action( 'admin_init', array( $this, 'open_after_activation' ) );
+        add_action( 'admin_enqueue_scripts', array( $this, 'plugin_list_icon' ) );
+        add_filter( 'plugin_action_links_' . plugin_basename( PLUGIN_FILE ), array( $this, 'action_links' ) );
+    }
+
+    /** Open the Overview after an administrator activates this one plugin by hand. */
+    public static function on_activation( bool $network_wide ): void {
+        global $pagenow;
+        if ( $network_wide || is_network_admin() || ! is_admin() || ! current_user_can( 'manage_options' ) ) { return; }
+        $file = plugin_basename( PLUGIN_FILE );
+        // The Activate links of the Plugins and Add Plugin screens both end here.
+        if ( 'plugins.php' === $pagenow && ! wp_doing_ajax() ) {
+            if ( ! isset( $_GET['_wpnonce'], $_GET['action'], $_GET['plugin'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'activate-plugin_' . $file )
+                || 'activate' !== $_GET['action'] || sanitize_text_field( wp_unslash( $_GET['plugin'] ) ) !== $file ) { return; }
+            // Core sends this redirect only after a successful activation. Error redirects stay as they are.
+            add_filter( 'wp_redirect', static function ( $location ) {
+                $parts = explode( '?', (string) $location, 2 );
+                if ( self_admin_url( 'plugins.php' ) !== $parts[0] ) { return $location; }
+                wp_parse_str( $parts[1] ?? '', $query );
+                return 'true' === ( $query['activate'] ?? '' ) ? self::overview_url() : $location;
+            } );
+            return;
+        }
+        // WordPress 6.5.0 to 6.5.3 activate from Add Plugin in the background and stay on that screen.
+        if ( wp_doing_ajax() && isset( $_POST['action'], $_POST['plugin'] ) && check_ajax_referer( 'updates', false, false )
+            && 'activate-plugin' === $_POST['action'] && sanitize_text_field( wp_unslash( $_POST['plugin'] ) ) === $file ) {
+            set_transient( self::opening_key(), 1, 5 * MINUTE_IN_SECONDS );
+        }
+    }
+
+    /** Finish a background activation on the next ordinary screen the same administrator opens. */
+    public function open_after_activation(): void {
+        global $pagenow;
+        if ( wp_doing_ajax() || wp_doing_cron() || is_network_admin() || defined( 'IFRAME_REQUEST' ) || ! current_user_can( 'manage_options' ) || ! get_transient( self::opening_key() ) ) { return; }
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only reads which screen was requested.
+        $other_action = isset( $_REQUEST['action'] ) || isset( $_REQUEST['activate'] );
+        $on_overview  = 'admin.php' === $pagenow && isset( $_GET['page'] ) && ADMIN_SLUG === $_GET['page'];
+        // phpcs:enable
+        $ordinary = in_array( $pagenow, array( 'index.php', 'plugins.php', 'plugin-install.php' ), true );
+        if ( ! $ordinary && ! $other_action && ! $on_overview ) { return; }
+        delete_transient( self::opening_key() );
+        // Never replace another action, such as activating a different plugin.
+        if ( ! $ordinary || $other_action ) { return; }
+        wp_safe_redirect( self::overview_url() );
+        exit;
+    }
+    private static function opening_key(): string { return OPTION_CONNECTION . '_open_' . get_current_user_id(); }
+    private static function overview_url(): string { return add_query_arg( 'page', ADMIN_SLUG, admin_url( 'admin.php' ) ); }
+
+    public function plugin_list_icon( string $hook_suffix ): void {
+        if ( 'plugins.php' !== $hook_suffix ) { return; }
+        $selector = '.plugins tr[data-plugin=' . wp_json_encode( plugin_basename( PLUGIN_FILE ) ) . '] .plugin-title > strong::before';
+        $url      = wp_json_encode( plugins_url( 'assets/miraqlum-symbol.png', PLUGIN_FILE ) );
+        wp_add_inline_style( 'common', $selector . '{content:"";display:inline-block;width:28px;height:28px;vertical-align:middle;margin-inline-end:7px;background:center/contain no-repeat url(' . $url . ')}' );
+    }
+
+    public function action_links( array $links ): array {
+        if ( current_user_can( 'manage_options' ) ) {
+            array_unshift( $links, '<a href="' . esc_url( self::overview_url() ) . '">' . esc_html__( 'Settings', 'miraqlum-operator' ) . '</a>' );
+        }
+        return $links;
     }
 
     public function admin_menu(): void {
@@ -81,18 +146,30 @@ class Admin {
         wp_safe_redirect( $this->page_url( array( 'mqwc_notice' => 'health_checked' ), 'diagnostics' ) ); exit;
     }
 
+    /** Either button closes the request for this user for good. The answer itself is not stored. */
+    public function handle_review(): void {
+        $this->require_admin(); check_admin_referer( 'mqwc_review' );
+        update_user_meta( get_current_user_id(), $this->review_key(), 1 );
+        if ( isset( $_POST['write'] ) ) {
+            add_filter( 'allowed_redirect_hosts', static fn( array $hosts ): array => array_merge( $hosts, array( 'wordpress.org' ) ) );
+            wp_safe_redirect( self::REVIEW_URL ); exit;
+        }
+        wp_safe_redirect( self::overview_url() ); exit;
+    }
+    private function review_key(): string { return OPTION_CONNECTION . '_review_closed'; }
+
     private function start_account_link_or_return( array $connection ): void {
         $site_id = (string) ( $connection['site_id'] ?? '' ); $control_token = (string) ( $connection['control_token'] ?? '' );
         if ( '' === $site_id || '' === $control_token ) { $this->redirect_error( 'mqwc_not_connected', __( 'The site is not connected.', 'miraqlum-operator' ), 'connection' ); }
         $claim = $this->gateway->start_account_link( $site_id, $control_token, $this->page_url( array( 'mqwc_notice' => 'account_linked' ), 'connection' ) );
         if ( is_wp_error( $claim ) ) { $this->audit->add( 'account_link_start', 'failed', wp_generate_uuid4(), (string) $claim->get_error_code() ); wp_safe_redirect( $this->page_url( array( 'mqwc_notice' => 'connected_account_pending', 'mqwc_info' => sanitize_key( (string) $claim->get_error_code() ) ), 'connection' ) ); exit; }
         $claim_url = isset( $claim['claim_url'] ) ? esc_url_raw( (string) $claim['claim_url'] ) : '';
-        if ( '' === $claim_url || ! $this->is_gateway_url( $claim_url ) ) { $this->audit->add( 'account_link_start', 'failed', wp_generate_uuid4(), 'mqwc_invalid_claim_url' ); $this->redirect_error( 'mqwc_invalid_claim_url', __( 'The MiraQlum gateway returned an invalid account-link URL.', 'miraqlum-operator' ), 'connection' ); }
+        if ( '' === $claim_url || ! $this->is_gateway_url( $claim_url ) ) { $this->audit->add( 'account_link_start', 'failed', wp_generate_uuid4(), 'mqwc_invalid_claim_url' ); $this->redirect_error( 'mqwc_invalid_claim_url', Messages::explain( 'mqwc_invalid_claim_url' ), 'connection' ); }
         $this->audit->add( 'account_link_start', 'success', wp_generate_uuid4() ); wp_redirect( $claim_url, 302, DISPLAY_NAME ); exit;
     }
     private function clear_health_cache(): void { delete_transient( 'mqwc_health_' . get_current_user_id() ); }
     private function is_gateway_url( string $url ): bool { return 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) && hash_equals( strtolower( (string) wp_parse_url( GATEWAY_URL, PHP_URL_HOST ) ), strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) ); }
-    private function redirect_result( array|\WP_Error $result, string $success, string $tab ): void { if ( is_wp_error( $result ) ) { $this->redirect_error( (string) $result->get_error_code(), (string) $result->get_error_message(), $tab ); } wp_safe_redirect( $this->page_url( array( 'mqwc_notice' => $success ), $tab ) ); exit; }
+    private function redirect_result( array|\WP_Error $result, string $success, string $tab ): void { if ( is_wp_error( $result ) ) { $this->redirect_error( (string) $result->get_error_code(), Messages::for_error( $result ), $tab ); } wp_safe_redirect( $this->page_url( array( 'mqwc_notice' => $success ), $tab ) ); exit; }
     private function redirect_error( string $code, string $message, string $tab ): void { wp_safe_redirect( $this->page_url( array( 'mqwc_error' => sanitize_key( $code ), 'mqwc_message' => rawurlencode( $message ) ), $tab ) ); exit; }
     private function page_url( array $args = array(), string $tab = 'overview' ): string { return add_query_arg( array_merge( array( 'page' => ADMIN_SLUG, 'tab' => $tab ), $args ), admin_url( 'admin.php' ) ); }
     private function current_tab(): string { $tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; return in_array( $tab, array( 'overview', 'setup', 'connection', 'diagnostics' ), true ) ? $tab : 'overview'; }
@@ -110,9 +187,9 @@ class Admin {
         if ( is_wp_error( $remote ) ) {
             $code = (string) $remote->get_error_code();
             if ( 'site_not_connected' === $code ) {
-                return array( 'status' => 'revoked', 'label' => __( 'Connection unavailable', 'miraqlum-operator' ), 'description' => __( 'The local connection exists, but the Gateway no longer accepts it. Review recovery options before continuing.', 'miraqlum-operator' ), 'class' => 'is-error' );
+                return array( 'status' => 'revoked', 'label' => __( 'Connection unavailable', 'miraqlum-operator' ), 'description' => __( 'MiraQlum no longer accepts this site’s connection. Open Connection, disconnect the site, save your permissions again and connect. Your content stays in WordPress.', 'miraqlum-operator' ), 'class' => 'is-error' );
             }
-            return array( 'status' => 'unknown', 'label' => __( 'Verification needed', 'miraqlum-operator' ), 'description' => __( 'The current MiraQlum account-link state could not be verified. No completed connection is claimed.', 'miraqlum-operator' ), 'class' => 'is-unknown' );
+            return array( 'status' => 'unknown', 'label' => __( 'Verification needed', 'miraqlum-operator' ), 'description' => __( 'MiraQlum could not check this connection just now. Nothing was changed. Reload this page in a few minutes.', 'miraqlum-operator' ), 'class' => 'is-unknown' );
         }
 
         $evidence        = is_array( $remote['miraqlum_connection'] ?? null ) ? $remote['miraqlum_connection'] : array();
@@ -124,7 +201,7 @@ class Admin {
         if ( $exact_site && $access_verified && 'pending' === ( $evidence['account_link_status'] ?? '' ) ) {
             return array( 'status' => 'gateway_connected', 'label' => __( 'WordPress connected — account link required', 'miraqlum-operator' ), 'description' => __( 'Secure WordPress access is ready. Complete the browser sign-in to link this site to the correct MiraQlum account.', 'miraqlum-operator' ), 'class' => 'is-pending' );
         }
-        return array( 'status' => 'unknown', 'label' => __( 'Verification needed', 'miraqlum-operator' ), 'description' => __( 'The Gateway response did not prove a complete account-linked connection.', 'miraqlum-operator' ), 'class' => 'is-unknown' );
+        return array( 'status' => 'unknown', 'label' => __( 'Verification needed', 'miraqlum-operator' ), 'description' => __( 'MiraQlum could not confirm the full connection. Open Connection and continue with account sign-in. If this does not help, run a Health Check under Diagnostics & Audit.', 'miraqlum-operator' ), 'class' => 'is-unknown' );
     }
 
     public function render_page(): void {
@@ -133,10 +210,11 @@ class Admin {
         if ( 'account_linked' === $notice ) { $this->clear_health_cache(); }
         ?>
         <div class="wrap mqwc-admin">
-            <header class="mqwc-header"><div class="mqwc-brand"><img src="<?php echo esc_url( plugin_dir_url( PLUGIN_FILE ) . 'assets/miraqlum-menu-icon.png' ); ?>" width="40" height="40" alt=""><div><h1><?php echo esc_html( DISPLAY_NAME ); ?></h1><p><?php echo esc_html__( 'AI-powered WordPress management through MCP', 'miraqlum-operator' ); ?></p></div></div><span class="mqwc-version"><?php
+            <header class="mqwc-header"><div class="mqwc-brand"><img src="<?php echo esc_url( plugin_dir_url( PLUGIN_FILE ) . 'assets/miraqlum-menu-icon.png' ); ?>" width="40" height="40" alt=""><div><h1><?php echo esc_html( DISPLAY_NAME ); ?></h1><p><?php echo esc_html__( 'AI-powered WordPress management through MCP', 'miraqlum-operator' ); ?></p></div></div><div class="mqwc-header-side"><a class="mqwc-help" href="<?php echo esc_url( self::HELP_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Help', 'miraqlum-operator' ); ?></a><span class="mqwc-version"><?php
                 /* translators: %s: plugin version number. */
                 echo esc_html( sprintf( __( 'Plugin version v%s', 'miraqlum-operator' ), VERSION ) . ( 'dev' === CHANNEL ? ' · DEV' : '' ) );
-            ?></span></header>
+            ?></span></div></header>
+            <hr class="wp-header-end">
             <nav class="mqwc-tabs" aria-label="<?php echo esc_attr__( 'MiraQlum sections', 'miraqlum-operator' ); ?>"><?php foreach ( array( 'overview' => __( 'Overview', 'miraqlum-operator' ), 'setup' => __( 'Setup Guide', 'miraqlum-operator' ), 'connection' => __( 'Connection', 'miraqlum-operator' ), 'diagnostics' => __( 'Diagnostics & Audit', 'miraqlum-operator' ) ) as $key => $label ) : ?><a href="<?php echo esc_url( $this->page_url( array(), $key ) ); ?>" <?php echo $tab === $key ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a><?php endforeach; ?></nav>
             <?php $this->render_notices( $error, $message, $notice, $info, $connection_state ); ?>
             <main><?php if ( 'setup' === $tab ) { $this->render_setup(); } elseif ( 'connection' === $tab ) { $this->render_connection( $connection, $connection_state ); } elseif ( 'diagnostics' === $tab ) { $this->render_diagnostics( is_array( $health ) ? $health : array() ); } else { $this->render_overview( $connection, $connection_state ); } ?></main>
@@ -144,13 +222,15 @@ class Admin {
     }
 
     private function render_notices( string $error, string $message, string $notice, string $info, array $connection_state ): void {
-        if ( $error ) { echo '<div class="notice notice-error"><p><strong>' . esc_html( $error ) . '</strong> — ' . esc_html( $message ) . '</p></div>'; }
+        if ( $error ) { $known = Messages::explain( $error ); echo '<div class="notice notice-error"><p>' . esc_html( '' !== $known ? $known : $message ) . '</p>'; $this->code_line( $error ); echo '</div>'; }
         $messages = array( 'access_reconnected' => __( 'WordPress access reconnected for the existing MiraQlum Site ID.', 'miraqlum-operator' ), 'draft_created' => __( 'The unpublished test draft was created.', 'miraqlum-operator' ), 'health_checked' => __( 'The connection checks finished.', 'miraqlum-operator' ), 'disconnected' => __( 'Local access and server-side revocation were confirmed.', 'miraqlum-operator' ) );
         if ( isset( $messages[ $notice ] ) ) { echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>'; }
         if ( 'account_linked' === $notice && 'connected' === ( $connection_state['status'] ?? '' ) ) { echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'MiraQlum account linked and verified successfully.', 'miraqlum-operator' ) . '</p></div>'; }
-        if ( 'account_linked' === $notice && 'connected' !== ( $connection_state['status'] ?? '' ) ) { echo '<div class="notice notice-warning"><p>' . esc_html__( 'The account-link callback returned, but the complete linked state could not be verified yet. Retry from Connection if needed.', 'miraqlum-operator' ) . '</p></div>'; }
-        if ( 'connected_account_pending' === $notice ) { echo '<div class="notice notice-warning"><p>' . esc_html__( 'The WordPress connection is active, but MiraQlum account linking has not completed yet. Use Link MiraQlum Account to retry.', 'miraqlum-operator' ) . ( $info ? ' <code>' . esc_html( $info ) . '</code>' : '' ) . '</p></div>'; }
+        if ( 'account_linked' === $notice && 'connected' !== ( $connection_state['status'] ?? '' ) ) { echo '<div class="notice notice-warning"><p>' . esc_html__( 'You signed in, but MiraQlum could not confirm the account link yet. Reload this page. If the status stays the same, use Continue with account sign-in below.', 'miraqlum-operator' ) . '</p></div>'; }
+        if ( 'connected_account_pending' === $notice ) { echo '<div class="notice notice-warning"><p>' . esc_html__( 'WordPress is connected, but your MiraQlum account is not linked yet. Use Continue with account sign-in below to try again.', 'miraqlum-operator' ) . '</p>'; if ( $info ) { $known = Messages::explain( $info ); if ( '' !== $known ) { echo '<p>' . esc_html( $known ) . '</p>'; } $this->code_line( $info ); } echo '</div>'; }
     }
+
+    private function code_line( string $code ): void { echo '<p class="mqwc-code">' . esc_html__( 'Technical code:', 'miraqlum-operator' ) . ' <code>' . esc_html( $code ) . '</code></p>'; }
 
     private function render_overview( array $connection, array $connection_state ): void {
         $connected = 'connected' === ( $connection_state['status'] ?? '' ); $local_connected = $this->connection->is_connected(); $site_id = (string) ( $connection['site_id'] ?? '' ); ?>
@@ -158,6 +238,21 @@ class Admin {
         <div class="mqwc-journey" aria-label="<?php echo esc_attr__( 'WordPress connects to ChatGPT and Claude AI through MiraQlum', 'miraqlum-operator' ); ?>"><div class="mqwc-node"><span class="dashicons dashicons-wordpress"></span><strong><?php echo esc_html__( 'WordPress site', 'miraqlum-operator' ); ?></strong><small><?php echo esc_html__( 'Secure site connection', 'miraqlum-operator' ); ?></small></div><span class="mqwc-arrow">→</span><div class="mqwc-node mqwc-node-hub"><img src="<?php echo esc_url( plugin_dir_url( PLUGIN_FILE ) . 'assets/miraqlum-symbol.png' ); ?>" alt=""><strong>MiraQlum</strong><small><?php echo esc_html__( 'Controlled MCP hub', 'miraqlum-operator' ); ?></small></div><span class="mqwc-arrow mqwc-arrow-back">←</span><div class="mqwc-ai-stack"><div><strong>ChatGPT</strong></div><div><strong><?php echo esc_html__( 'Claude AI', 'miraqlum-operator' ); ?></strong></div><small><?php echo esc_html__( 'Connect with Google', 'miraqlum-operator' ); ?></small></div><p class="mqwc-trust"><span class="dashicons dashicons-shield"></span><?php echo esc_html__( 'Secure OAuth 2.0 sign-in', 'miraqlum-operator' ); ?></p></div></section>
         <section class="mqwc-card-grid"><article class="mqwc-card"><span class="mqwc-kicker"><?php echo esc_html__( 'Connection', 'miraqlum-operator' ); ?></span><div class="mqwc-status <?php echo esc_attr( (string) ( $connection_state['class'] ?? 'is-unknown' ) ); ?>"><span></span><?php echo esc_html( (string) ( $connection_state['label'] ?? '' ) ); ?></div><p><?php echo esc_html( (string) ( $connection_state['description'] ?? '' ) ); ?></p><?php if ( $local_connected && $site_id ) : ?><div class="mqwc-compact-id"><code><?php echo esc_html( $site_id ); ?></code><?php $this->copy_button( $site_id ); ?></div><?php endif; ?></article><article class="mqwc-card"><span class="mqwc-kicker"><?php echo esc_html__( 'Next step', 'miraqlum-operator' ); ?></span><h3><?php echo esc_html( $connected ? __( 'Connect your AI assistant', 'miraqlum-operator' ) : __( 'Finish the MiraQlum connection', 'miraqlum-operator' ) ); ?></h3><p><?php echo esc_html( $connected ? __( 'Use the guided ChatGPT or Claude AI instructions, then start with a read-only WordPress request.', 'miraqlum-operator' ) : __( 'Open Connection to complete or verify WordPress access and MiraQlum account linking.', 'miraqlum-operator' ) ); ?></p><a href="<?php echo esc_url( $this->page_url( array(), $connected ? 'setup' : 'connection' ) ); ?>"><?php echo esc_html( $connected ? __( 'View setup guide', 'miraqlum-operator' ) : __( 'Open connection', 'miraqlum-operator' ) ); ?> →</a></article></section><?php
         $this->render_extra_card( $connected );
+        if ( $connected && ! get_user_meta( get_current_user_id(), $this->review_key(), true ) && Site_Authority::has_completed_changes( self::REVIEW_AFTER_CHANGES ) ) { $this->render_review_card(); }
+    }
+
+    private function render_review_card(): void {
+        ?>
+        <section class="mqwc-card mqwc-review">
+            <p><?php echo esc_html__( 'Is MiraQlum useful to you? We would appreciate an honest review on WordPress.org.', 'miraqlum-operator' ); ?></p>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                <input type="hidden" name="action" value="mqwc_review">
+                <?php wp_nonce_field( 'mqwc_review' ); ?>
+                <button type="submit" class="button" name="write" value="1" formtarget="_blank" data-mqwc-review><?php echo esc_html__( 'Write a review', 'miraqlum-operator' ); ?></button>
+                <button type="submit" class="button-link"><?php echo esc_html__( 'Don\'t show again', 'miraqlum-operator' ); ?></button>
+            </form>
+        </section>
+        <?php
     }
 
     private function render_extra_card( bool $connected ): void {
@@ -232,8 +327,8 @@ class Admin {
         <section class="mqwc-section-heading"><span class="mqwc-eyebrow"><?php echo esc_html__( 'Site access', 'miraqlum-operator' ); ?></span><h2><?php echo esc_html__( 'Connection', 'miraqlum-operator' ); ?></h2><p><?php echo esc_html__( 'Manage this WordPress site’s MiraQlum connection and account link.', 'miraqlum-operator' ); ?></p></section>
         <section class="mqwc-card mqwc-status-card"><div><span class="mqwc-status <?php echo esc_attr( (string) ( $connection_state['class'] ?? 'is-unknown' ) ); ?>"><span></span><?php echo esc_html( (string) ( $connection_state['label'] ?? '' ) ); ?></span><h3><?php echo esc_html__( 'MiraQlum WordPress connection', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html( (string) ( $connection_state['description'] ?? '' ) ); ?></p></div><dl><div><dt><?php echo esc_html__( 'Plugin version', 'miraqlum-operator' ); ?></dt><dd><code>v<?php echo esc_html( VERSION ); ?></code></dd></div><?php if ( $local_connected && $site_id ) : ?><div><dt><?php echo esc_html__( 'Site ID', 'miraqlum-operator' ); ?></dt><dd class="mqwc-inline-copy"><code><?php echo esc_html( $site_id ); ?></code><?php $this->copy_button( $site_id ); ?></dd></div><?php endif; ?></dl></section>
         <section class="mqwc-card mqwc-connection-steps"><h3><?php echo esc_html__( 'Complete the connection', 'miraqlum-operator' ); ?></h3><ol><li class="<?php echo $local_connected ? 'is-complete' : 'is-current'; ?>"><strong><?php echo esc_html__( 'Connect WordPress access', 'miraqlum-operator' ); ?></strong><span><?php echo esc_html( $local_connected ? __( 'Gateway access is configured.', 'miraqlum-operator' ) : __( 'Creates dedicated, revocable WordPress access.', 'miraqlum-operator' ) ); ?></span></li><li class="<?php echo $fully_connected ? 'is-complete' : ( $local_connected ? 'is-current' : '' ); ?>"><strong><?php echo esc_html__( 'Link the MiraQlum account', 'miraqlum-operator' ); ?></strong><span><?php echo esc_html( $fully_connected ? __( 'Account ownership is verified.', 'miraqlum-operator' ) : __( 'Requires browser sign-in and consent for the correct account.', 'miraqlum-operator' ) ); ?></span></li></ol><?php if ( ! $local_connected ) : ?><?php $this->action_form( 'mqwc_connect', __( 'Connect WordPress and continue', 'miraqlum-operator' ), 'button button-primary' ); ?><?php elseif ( ! $fully_connected ) : ?><?php $this->action_form( 'mqwc_link_account', __( 'Continue with account sign-in', 'miraqlum-operator' ), 'button button-primary' ); ?><?php else : ?><p class="mqwc-callout mqwc-callout-success"><?php echo esc_html__( 'The WordPress site and MiraQlum account link are both verified. AI client sessions are managed separately in ChatGPT or Claude AI.', 'miraqlum-operator' ); ?></p><?php endif; ?><details class="mqwc-details"><summary><?php echo esc_html__( 'Advanced / Recovery', 'miraqlum-operator' ); ?></summary><?php if ( $local_connected ) : ?><p><?php echo esc_html__( 'Repair the existing WordPress access if the credential needs recovery. Your Site ID stays the same.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_reconnect_access', __( 'Reconnect WordPress access', 'miraqlum-operator' ) ); ?><?php else : ?><p><?php echo esc_html__( 'Recovery actions become available after WordPress access has been created.', 'miraqlum-operator' ); ?></p><?php endif; ?></details></section>
-        <section class="mqwc-card"><h3><?php echo esc_html__( 'Updating or removing MiraQlum Operator', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'For a normal compatible update of this same plugin and channel, replace the installed plugin with the new ZIP. Do not Disconnect, save permissions again or Reconnect: your existing Site ID and connection are preserved. Plugin and theme administration stays in your local WordPress dashboard. To stop site access or remove the plugin, use Disconnect first, wait for confirmed server-side revocation, then deactivate/remove it. Deactivation closes the local Connector entry and invalidates its grant. Native website content is preserved. Disconnect does not necessarily cancel a subscription or erase historical account, security or task records.', 'miraqlum-operator' ); ?></p></section>
-        <?php if ( $local_connected || $revocation_pending ) : ?><section class="mqwc-card mqwc-danger"><h3><?php echo esc_html__( 'Disconnect site', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Disconnect the site and revoke its dedicated WordPress access. Existing content stays in WordPress.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_disconnect', $revocation_pending ? __( 'Retry server-side revocation', 'miraqlum-operator' ) : __( 'Disconnect', 'miraqlum-operator' ), 'button mqwc-button-danger' ); ?></section><?php endif;
+        <section class="mqwc-card"><h3><?php echo esc_html__( 'Updating or removing MiraQlum Operator', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Update MiraQlum Operator on the WordPress Plugins screen, like any other plugin.', 'miraqlum-operator' ); ?></p><p><?php echo esc_html__( 'Do not Disconnect, save permissions again or Reconnect: your existing Site ID and connection are preserved. Plugin and theme administration stays in your local WordPress dashboard. To stop site access or remove the plugin, use Disconnect first, wait for confirmed server-side revocation, then deactivate/remove it. Deactivation closes the local Connector entry and invalidates its grant. Native website content is preserved. Disconnect does not necessarily cancel a subscription or erase historical account, security or task records.', 'miraqlum-operator' ); ?></p></section>
+        <?php if ( $local_connected || $revocation_pending || ( $site_id && ! empty( $connection['control_token'] ) ) ) : ?><section class="mqwc-card mqwc-danger"><h3><?php echo esc_html__( 'Disconnect site', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Disconnect the site and revoke its dedicated WordPress access. Existing content stays in WordPress.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_disconnect', $revocation_pending ? __( 'Retry server-side revocation', 'miraqlum-operator' ) : __( 'Disconnect', 'miraqlum-operator' ), 'button mqwc-button-danger' ); ?></section><?php endif;
     }
 
     private function render_diagnostics( array $health ): void {
@@ -245,9 +340,11 @@ class Admin {
         ?>
         <section class="mqwc-section-heading"><span class="mqwc-eyebrow"><?php echo esc_html__( 'Technical checks', 'miraqlum-operator' ); ?></span><h2><?php echo esc_html__( 'Diagnostics & Audit', 'miraqlum-operator' ); ?></h2><p><?php echo esc_html__( 'Check the connection and review recent local connector activity.', 'miraqlum-operator' ); ?></p></section>
         <div class="mqwc-card-grid"><section class="mqwc-card"><h3><?php echo esc_html__( 'Connection health', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Check the connection and supported WordPress access.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_health', __( 'Run Health Check', 'miraqlum-operator' ) ); ?></section><?php if ( $this->connection->is_connected() ) : ?><section class="mqwc-card"><h3><?php echo esc_html__( 'Write-access test', 'miraqlum-operator' ); ?></h3><p><?php echo esc_html__( 'Create one unpublished test post to verify write access. The draft stays in WordPress until you remove it.', 'miraqlum-operator' ); ?></p><?php $this->action_form( 'mqwc_test_draft', __( 'Create Test Draft', 'miraqlum-operator' ) ); ?></section><?php endif; ?></div>
-        <section class="mqwc-card"><h3><?php echo esc_html__( 'Health Check results', 'miraqlum-operator' ); ?></h3><?php $this->render_health( $health ); ?></section><section class="mqwc-card"><h3><?php echo esc_html__( 'Recent local audit', 'miraqlum-operator' ); ?></h3><div class="mqwc-table-wrap"><table class="widefat striped"><thead><tr><th><?php echo esc_html__( 'Time', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Action', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Status', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Info', 'miraqlum-operator' ); ?></th></tr></thead><tbody><?php foreach ( array_slice( $this->audit->all(), 0, 10 ) as $entry ) :
+        <section class="mqwc-card"><h3><?php echo esc_html__( 'Health Check results', 'miraqlum-operator' ); ?></h3><?php $this->render_health( $health ); ?></section><section class="mqwc-card"><h3><?php echo esc_html__( 'Recent local audit', 'miraqlum-operator' ); ?></h3><div class="mqwc-table-wrap"><table class="widefat striped mqwc-log"><thead><tr><th><?php echo esc_html__( 'Time', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Action', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Status', 'miraqlum-operator' ); ?></th><th><?php echo esc_html__( 'Info', 'miraqlum-operator' ); ?></th></tr></thead><tbody><?php foreach ( array_slice( $this->audit->all(), 0, 10 ) as $entry ) :
             $state = (string) ( $entry['status'] ?? '' );
-            ?><tr><td><?php echo esc_html( (string) ( $entry['time'] ?? '' ) ); ?></td><td><?php echo esc_html( (string) ( $entry['action'] ?? '' ) ); ?></td><td title="<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $statuses[ $state ] ?? $state ); ?></td><td><?php echo esc_html( (string) ( $entry['error_code'] ?? '' ) ); ?></td></tr><?php endforeach; ?></tbody></table></div></section><?php
+            $code  = (string) ( $entry['error_code'] ?? '' );
+            $about = Messages::explain( $code );
+            ?><tr><td title="<?php echo esc_attr( (string) ( $entry['time'] ?? '' ) ); ?>"><?php echo esc_html( Messages::local_time( (string) ( $entry['time'] ?? '' ) ) ); ?></td><td title="<?php echo esc_attr( (string) ( $entry['action'] ?? '' ) ); ?>"><?php echo esc_html( Messages::action( (string) ( $entry['action'] ?? '' ) ) ); ?></td><td title="<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $statuses[ $state ] ?? $state ); ?></td><td><?php echo esc_html( $about ); ?><?php if ( '' !== $code ) : ?> <code class="mqwc-code"><?php echo esc_html( $code ); ?></code><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div></section><?php
     }
 
     private function action_form( string $action, string $label, string $class = 'button' ): void { ?><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mqwc-action-form"><input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>"><?php wp_nonce_field( $action ); ?><button type="submit" class="<?php echo esc_attr( $class ); ?>"><?php echo esc_html( $label ); ?></button></form><?php }
@@ -280,6 +377,7 @@ class Admin {
         echo '<tr><td>' . esc_html__( 'Native WordPress Abilities (optional)', 'miraqlum-operator' ) . '</td><td>' . esc_html( $availability ) . '</td></tr>';
         $unknown = __( 'unknown', 'miraqlum-operator' );
         echo '<tr><td>' . esc_html__( 'WordPress version', 'miraqlum-operator' ) . '</td><td><code>' . esc_html( (string) ( $local['wp_version'] ?? $unknown ) ) . '</code></td></tr><tr><td>' . esc_html__( 'Environment type', 'miraqlum-operator' ) . '</td><td><code>' . esc_html( (string) ( $local['environment_type'] ?? $unknown ) ) . '</code></td></tr></tbody></table></div>';
-        $diagnosis = is_array( $local['diagnosis'] ?? null ) ? $local['diagnosis'] : array(); if ( ! empty( $diagnosis['code'] ) ) { echo '<p><strong>' . esc_html__( 'Diagnosis:', 'miraqlum-operator' ) . '</strong> <code>' . esc_html( (string) $diagnosis['code'] ) . '</code> — ' . esc_html( (string) ( $diagnosis['message'] ?? '' ) ) . '</p>'; }
+        $diagnosis = is_array( $local['diagnosis'] ?? null ) ? $local['diagnosis'] : array(); if ( ! empty( $diagnosis['code'] ) ) { echo '<p><strong>' . esc_html__( 'Diagnosis:', 'miraqlum-operator' ) . '</strong> ' . esc_html( (string) ( $diagnosis['message'] ?? '' ) ) . '</p>'; $this->code_line( (string) $diagnosis['code'] ); }
+        foreach ( array( $gateway, $remote ) as $problem ) { if ( is_wp_error( $problem ) ) { echo '<p>' . esc_html( Messages::for_error( $problem ) ) . '</p>'; $this->code_line( (string) $problem->get_error_code() ); } }
     }
 }

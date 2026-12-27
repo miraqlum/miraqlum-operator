@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.43
+
+* MiraQlum opens right after you activate the plugin, so you can see the next step. The Plugins list now has a Settings link and the MiraQlum icon.
+* Messages explain what happened and what you can do next. The activity log uses your site's own time and plain descriptions.
+* Every MiraQlum tab name can be read on a phone, and each tab has a link to Help.
+* The update instructions now point to the WordPress Plugins screen. Your connection and permissions stay in place.
+* After your AI has completed several changes, the Overview may ask for an optional review. One click hides it for good.
+
 ## 1.3.42
 
 * Content edits no longer stop when WordPress or another installed plugin updates its own data in the background, for example to clear a cache or schedule a task. User accounts, roles, the site address, active plugins and themes, updates and the MiraQlum connection stay protected.

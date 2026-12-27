@@ -129,9 +129,9 @@ final class Site_Authority {
         if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Local administrator permission is required.', 'miraqlum-operator' ) ); }
         check_admin_referer( 'mqwc_authority_save' );
         $secured = Portal_Integrity::secure_existing();
-        if ( is_wp_error( $secured ) ) { wp_die( esc_html( $secured->get_error_code() ) ); }
+        if ( is_wp_error( $secured ) ) { wp_die( esc_html( Messages::for_error( $secured ) ), '', array( 'back_link' => true ) ); }
         $result = self::consent( ! empty( $_POST['content'] ) );
-        if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_code() ) ); }
+        if ( is_wp_error( $result ) ) { wp_die( esc_html( Messages::for_error( $result ) ), '', array( 'back_link' => true ) ); }
         wp_safe_redirect( admin_url( 'admin.php?page=' . ADMIN_SLUG . '&tab=connection' ) );
         exit;
     }
@@ -140,7 +140,7 @@ final class Site_Authority {
         if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Local administrator permission is required.', 'miraqlum-operator' ) ); }
         check_admin_referer( 'mqwc_authority_revoke' );
         $result = self::revoke();
-        if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_code() ) ); }
+        if ( is_wp_error( $result ) ) { wp_die( esc_html( Messages::for_error( $result ) ), '', array( 'back_link' => true ) ); }
         wp_safe_redirect( admin_url( 'admin.php?page=' . ADMIN_SLUG . '&tab=connection' ) );
         exit;
     }
@@ -351,7 +351,7 @@ final class Site_Authority {
                 }
             }
             if ( 'OPTIONS' === $method && '/wp/v2/media' === $route && $response->get_status() < 400 ) { $response->header( 'X-MiraQlum-Media-Transport', 'raw-sha256-v1' ); }
-            if ( $key ) { update_option( $key, array( 'state' => 'returned', 'at' => time(), 'status' => $response->get_status() ), false ); }
+            if ( $key ) { update_option( $key, array( 'state' => '/miraqlum/v1/create-test-draft' === $route ? 'tested' : 'returned', 'at' => time(), 'status' => $response->get_status() ), false ); }
             return $response;
         } catch ( \Throwable $error ) {
             // Keep the started marker. Caller must inspect native state before another intent.
@@ -389,6 +389,14 @@ final class Site_Authority {
             $record = get_option( $name, array() );
             if ( is_array( $record ) && ! in_array( $record['state'] ?? '', array( 'package_binding', 'installed_trust' ), true ) && (int) ( $record['at'] ?? PHP_INT_MAX ) < time() - 30 * DAY_IN_SECONDS ) { delete_option( $name ); }
         }
+    }
+
+    /** Whether this site's own records show at least this many completed changes. Reads only, stores nothing. */
+    public static function has_completed_changes( int $minimum ): bool {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A bounded count over this plugin's own request records, only on its Overview screen.
+        $found = $wpdb->get_col( $wpdb->prepare( "SELECT option_id FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value LIKE %s LIMIT %d", $wpdb->esc_like( OPTION_REPLAY_PREFIX ) . '%', '%' . $wpdb->esc_like( '"state";s:8:"returned"' ) . '%', $minimum ) );
+        return count( $found ) >= $minimum;
     }
 
     private function native_query( mixed $query ): array|\WP_Error {

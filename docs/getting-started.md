@@ -13,7 +13,7 @@ All four tutorials have English narration and captions. ChatGPT custom MCP suppo
 
 ## Install
 
-Use the named **[miraqlum-operator-1.3.42.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.42/miraqlum-operator-1.3.42.zip)** asset in [Release v1.3.42](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.42). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
+Use the named **[miraqlum-operator-1.3.43.zip](https://github.com/miraqlum/miraqlum-operator/releases/download/v1.3.43/miraqlum-operator-1.3.43.zip)** asset in [Release v1.3.43](https://github.com/miraqlum/miraqlum-operator/releases/tag/v1.3.43). GitHub's automatic Source code archives include repository documentation and are not the supported WordPress upload.
 
 Requirements: WordPress 6.5+ (tested up to 7.2), PHP 8.0+, an HTTPS website, a WordPress administrator and a MiraQlum account. The hosted service is required. AI-client features and subscriptions are separate.
 
@@ -43,7 +43,7 @@ Ask for one clearly scoped draft, then check its result. Specify the website whe
 
 ## Existing and legacy installations
 
-- For an ordinary compatible update of this **same public Connector**, upload the new named ZIP and choose replacement. Keep the existing connection and permissions; do not Disconnect first.
+- For an ordinary compatible update of this **same public Connector**, update MiraQlum Operator on the WordPress **Plugins** screen, like any other plugin. Keep the existing connection and permissions; do not Disconnect first.
 - Only one MiraQlum Connector channel can be active on a site.
 - A legacy 0.2.x installation or a change between channels is not an ordinary same-channel update. Use support for a controlled migration, preserving site ownership. Do not blindly copy old credentials or retry failed account linking.
 - Back up the site before software updates. A plugin file rollback is not a database rollback.

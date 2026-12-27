@@ -19,7 +19,7 @@ $miraqlum_local_grant = Site_Authority::state();
         <?php submit_button( __( 'Save local permissions', 'miraqlum-operator' ), 'primary', 'submit', false ); ?>
     </form>
     <?php if ( ! empty( $miraqlum_local_grant['consented_at'] ) ) : ?>
-        <p><?php echo esc_html( sprintf( /* translators: 1: local user ID, 2: consent date. */ __( 'Granted by WordPress user %1$d on %2$s.', 'miraqlum-operator' ), (int) $miraqlum_local_grant['actor_id'], $miraqlum_local_grant['consented_at'] ) ); ?></p>
+        <p><?php echo esc_html( sprintf( /* translators: 1: local user ID, 2: consent date. */ __( 'Granted by WordPress user %1$d on %2$s.', 'miraqlum-operator' ), (int) $miraqlum_local_grant['actor_id'], Messages::local_time( (string) $miraqlum_local_grant['consented_at'] ) ) ); ?></p>
     <?php endif; ?>
     <?php if ( ! empty( $miraqlum_local_grant['active'] ) ) : ?>
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
